@@ -1,0 +1,21 @@
+import * as SecureStore from 'expo-secure-store';
+
+/** The only file that touches expo-secure-store. */
+const SECURE_KEYS = {
+  REFRESH_TOKEN: 'refresh_token',
+} as const;
+
+type SecureKey = (typeof SECURE_KEYS)[keyof typeof SECURE_KEYS];
+
+const OPTIONS: SecureStore.SecureStoreOptions = {
+  // Never copied to iCloud or another device.
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+};
+
+export const secureStorage = {
+  keys: SECURE_KEYS,
+  get: (key: SecureKey): Promise<string | null> => SecureStore.getItemAsync(key, OPTIONS),
+  set: (key: SecureKey, value: string): Promise<void> =>
+    SecureStore.setItemAsync(key, value, OPTIONS),
+  remove: (key: SecureKey): Promise<void> => SecureStore.deleteItemAsync(key, OPTIONS),
+};

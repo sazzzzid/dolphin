@@ -1,33 +1,23 @@
 import { QueryClient } from '@tanstack/react-query';
 
+import { AppError, type AppErrorCode } from '../errors';
+
 const STALE_TIME_MS = 60_000;
 const GC_TIME_MS = 5 * 60_000;
 const MAX_QUERY_RETRIES = 2;
 
-function httpStatus(error: unknown): number | undefined {
-  if (typeof error !== "object" || error === null || !("response" in error)) {
-    return undefined;
-  }
+const RETRYABLE_CODES: ReadonlySet<AppErrorCode> = new Set([
+  'NETWORK',
+  'TIMEOUT',
+  'SERVER',
+  'RATE_LIMITED',
+]);
 
-  const { response } = error;
-  if (
-    typeof response !== "object" ||
-    response === null ||
-    !("status" in response)
-  ) {
-    return undefined;
-  }
-
-  return typeof response.status === "number" ? response.status : undefined;
-}
-
-function shouldRetryQuery(failureCount: number, error: unknown): boolean {
-  const status = httpStatus(error);
-  if (status !== undefined && status >= 400 && status < 500) {
-    return false;
-  }
-
-  return failureCount < MAX_QUERY_RETRIES;
+/** Retrying can't fix a 404, a 403 or a wrong response shape. */
+export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  return (
+    failureCount < MAX_QUERY_RETRIES && error instanceof AppError && RETRYABLE_CODES.has(error.code)
+  );
 }
 
 export const queryClient = new QueryClient({

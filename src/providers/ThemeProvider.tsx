@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { View } from "react-native";
+import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { View } from 'react-native';
 
-import { StatusBar } from "expo-status-bar";
-import * as SystemUI from "expo-system-ui";
-import { useColorScheme, vars } from "nativewind";
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useColorScheme, vars } from 'nativewind';
 
-import {
-  usePreferencesStore,
-  type ThemePreference,
-} from "@/features/preferences";
+import { usePreferencesStore, type ThemePreference } from '@/features/preferences';
 import {
   DEFAULT_THEME,
   THEME_NAMES,
@@ -16,18 +13,18 @@ import {
   themes,
   toCssVars,
   type ThemeName,
-} from "@/shared/theme";
+} from '@/shared/theme';
 
 function resolveThemeName(
   preference: ThemePreference,
-  colorScheme: "light" | "dark" | undefined,
+  colorScheme: 'light' | 'dark' | undefined,
 ): ThemeName {
-  if (preference !== "system") {
+  if (preference !== 'system') {
     return preference;
   }
 
-  if (colorScheme === "light") {
-    return "light";
+  if (colorScheme === 'light') {
+    return 'light';
   }
 
   return DEFAULT_THEME;
@@ -52,9 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolvedPreference = isClient ? preference : DEFAULT_THEME;
 
   useEffect(() => {
-    setColorScheme(
-      preference === "system" ? "system" : themes[preference].colorScheme,
-    );
+    setColorScheme(preference === 'system' ? 'system' : themes[preference].colorScheme);
   }, [preference, setColorScheme]);
 
   const themeName = resolveThemeName(resolvedPreference, colorScheme);
@@ -71,7 +66,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return (
     <ThemeContext value={value}>
-      <StatusBar style={theme.colorScheme === "dark" ? "light" : "dark"} />
+      <StatusBar style={theme.colorScheme === 'dark' ? 'light' : 'dark'} />
       <View style={themeVars[themeName]} className="flex-1 bg-background">
         {children}
       </View>

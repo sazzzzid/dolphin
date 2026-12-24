@@ -1,10 +1,10 @@
-import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { kvStorage } from "@/core/storage/kv";
-import type { ThemeName } from "@/shared/theme";
+import { kvStorage } from '@/core/storage/kv';
+import type { ThemeName } from '@/shared/theme';
 
-export type ThemePreference = ThemeName | "system";
+export type ThemePreference = ThemeName | 'system';
 
 type PreferencesState = {
   theme: ThemePreference;
@@ -12,7 +12,7 @@ type PreferencesState = {
   reset: () => void;
 };
 
-const initialState = { theme: "system" as ThemePreference };
+const initialState = { theme: 'system' as ThemePreference };
 
 export const usePreferencesStore = create<PreferencesState>()(
   persist(
@@ -22,7 +22,7 @@ export const usePreferencesStore = create<PreferencesState>()(
       reset: () => set(initialState),
     }),
     {
-      name: "preferences",
+      name: 'preferences',
       storage: createJSONStorage(() => kvStorage),
       partialize: ({ theme }) => ({ theme }),
       version: 1,

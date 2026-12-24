@@ -1,7 +1,8 @@
 module.exports = {
-  preset: "jest-expo",
+  preset: 'jest-expo',
+  setupFiles: ['<rootDir>/jest.env.js'],
   moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/src/$1",
-    "^@assets/(.*)$": "<rootDir>/assets/$1",
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '^@assets/(.*)$': '<rootDir>/assets/$1',
   },
 };
