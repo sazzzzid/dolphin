@@ -281,7 +281,7 @@ What belongs in Zustand, and how to avoid prop drilling: `state-management.md`. 
       select: (data) => data.pages.flatMap((p) => p.items),
     });
   ```
-- FlashList triggers the next page with `onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}`, shows a footer loader while fetching, and does pull-to-refresh with `refetch`.
+- FlashList triggers the next page with `onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}`, shows 2 or 3 skeleton rows in the footer while fetching (`skeleton-loading.md`), and does pull-to-refresh with `refetch`.
 - `PAGE_SIZE` is a constant (default 20). Never request unbounded lists. Never fetch all pages up front.
 - Use `maxPages` to cap memory on long feeds.
 - Numbered or offset views use `useQuery` with `page` in the key + `placeholderData: keepPreviousData`.

@@ -187,14 +187,14 @@ Rules:
 - Choose the indicator by context:
   | Situation                                       | Indicator                                                           |
   | ----------------------------------------------- | ------------------------------------------------------------------- |
-  | First load of a screen/list (`isPending`)       | `Skeleton` matching final layout                                    |
+  | First load of a screen/list (`isLoading`)       | `Skeleton` matching final layout (`skeleton-loading.md`)            |
   | Background refetch (`isFetching && !isPending`) | No blocking UI; optional subtle header indicator                    |
   | Pull to refresh                                 | `RefreshControl` bound to `isRefetching`                            |
-  | Pagination (`isFetchingNextPage`)               | Small `Loader` in `ListFooterComponent`                             |
+  | Pagination (`isFetchingNextPage`)               | 2 or 3 skeleton rows in `ListFooterComponent`                       |
   | Button-triggered mutation (`isPending`)         | `Button isLoading` (spinner + disabled), never a full-screen loader |
   | Blocking app-level work (auth bootstrap)        | Splash screen stays visible                                         |
-- Skeletons copy the real layout's dimensions so nothing shifts when content arrives. They use a Reanimated shimmer/pulse that becomes static when Reduce Motion is on, and set `accessibilityState={{ busy: true }}` with an `accessibilityLabel="Loading workouts"`.
-- Avoid flicker. Don't show a loader for fast responses (delay the indicator ~300ms or use `placeholderData` / cached data).
+- Skeleton look, motion, timing, states and accessibility: `skeleton-loading.md`.
+- Avoid flicker. Don't show a loader for fast responses (delay the indicator 250 ms or use `placeholderData` / cached data).
 - Never block the whole screen while cached data is available. Show the stale data and refresh in the background.
 - Use optimistic updates for quick, reversible actions (like, toggle, check-off), with rollback on error.
 

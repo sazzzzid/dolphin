@@ -15,6 +15,7 @@ How to work in this repository. These apply to every task.
 | Login, tokens, secrets, logging | `security-auth.md` |
 | Forms and keyboard | `forms.md` |
 | Theme, components, accessibility, loading/empty/error | `ui-design-system.md`, `tailwind-config.md` |
+| Skeleton (shimmer) loading: look, timing, states | `skeleton-loading.md` |
 | User-facing text and languages | `user-text.md` |
 | Lists, images, rendering, animation basics | `performance.md` |
 | Expo, native config, lifecycle, deep links | `react-native-expo.md` |

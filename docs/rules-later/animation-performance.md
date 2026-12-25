@@ -9,7 +9,8 @@ Targets: **60 fps** on a mid-range Android phone (and 120 fps on ProMotion/high-
   | Need                                                                 | Tool                                                                           |
   | -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
   | Simple state-driven transition (opacity, color, size on prop change) | Reanimated 4 **CSS transitions** (`transitionProperty`, `transitionDuration`)  |
-  | Declarative keyframe loops (pulse, shimmer, spinner)                 | Reanimated 4 **CSS animations** (`animationName`, `animationDuration`)         |
+  | Declarative keyframe loops (pulse, spinner)                          | Reanimated 4 **CSS animations** (`animationName`, `animationDuration`)         |
+  | Skeleton shimmer                                                     | One shared value per screen (`skeleton-loading.md`)                            |
   | Gesture-driven, interruptible, physics-based                         | Shared values + `useAnimatedStyle` + `withSpring` / `withTiming` / `withDecay` |
   | Mount/unmount, list reorder                                          | Layout animations (`entering`, `exiting`, `layout={LinearTransition}`)         |
   | Custom drawing / charts / particles                                  | Skia driven by shared values                                                   |
