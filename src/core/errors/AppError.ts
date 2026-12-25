@@ -20,6 +20,8 @@ type AppErrorOptions = {
   /** Keyed by field name. The text is the backend's, so never show it to users. */
   fieldErrors?: Record<string, string>;
   requestId?: string;
+  /** How long to wait before trying again, from the `Retry-After` header. */
+  retryAfterSec?: number;
   cause?: unknown;
 };
 

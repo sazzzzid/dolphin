@@ -16,11 +16,11 @@ const TEXT_VARIANT_CLASS = {
   button: 'text-button font-semibold',
 } as const;
 
-export type TextVariant = keyof typeof TEXT_VARIANT_CLASS;
+type TextVariant = keyof typeof TEXT_VARIANT_CLASS;
 
 const HEADING_VARIANTS: ReadonlySet<TextVariant> = new Set(['display', 'h1', 'h2', 'h3']);
 
-export type TextProps = RNTextProps & {
+type TextProps = RNTextProps & {
   variant?: TextVariant;
   className?: string;
 };

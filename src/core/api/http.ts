@@ -58,11 +58,14 @@ function toFetchOptions({ method, body, headers, accessToken }: HttpRequest): Re
   };
 }
 
-type RawReply = { status: number; isOk: boolean; text: string };
+type RawReply = { status: number; isOk: boolean; text: string; retryAfter: string | null };
 
 /** fetch has no timeout, so this adds one. It covers reading the body too. */
 async function fetchWithTimeout(request: HttpRequest): Promise<RawReply> {
   const { path, params, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = request;
+  // Built before the try, so a mistake in a request is never reported as "offline".
+  const url = `${API_BASE_URL}${path}${toQueryString(params)}`;
+  const options = toFetchOptions(request);
   const controller = new AbortController();
   const cancel = () => controller.abort();
   let hasTimedOut = false;
@@ -77,12 +80,14 @@ async function fetchWithTimeout(request: HttpRequest): Promise<RawReply> {
   signal?.addEventListener('abort', cancel);
 
   try {
-    const response = await fetch(`${API_BASE_URL}${path}${toQueryString(params)}`, {
-      ...toFetchOptions(request),
-      signal: controller.signal,
-    });
+    const response = await fetch(url, { ...options, signal: controller.signal });
     syncServerClock(response.headers.get('date'));
-    return { status: response.status, isOk: response.ok, text: await response.text() };
+    return {
+      status: response.status,
+      isOk: response.ok,
+      text: await response.text(),
+      retryAfter: response.headers.get('retry-after'),
+    };
   } catch {
     if (hasTimedOut) {
       throw new AppError('TIMEOUT', 'Request timed out');
@@ -110,9 +115,9 @@ function parseJson(text: string): unknown {
  * rejects with an AppError. Knows nothing about login.
  */
 export async function sendRequest(request: HttpRequest): Promise<unknown> {
-  const { status, isOk, text } = await fetchWithTimeout(request);
+  const { status, isOk, text, retryAfter } = await fetchWithTimeout(request);
   if (!isOk) {
-    throw appErrorFromResponse(status, parseJson(text));
+    throw appErrorFromResponse(status, parseJson(text), retryAfter);
   }
   if (status === NO_CONTENT_STATUS) {
     return null;

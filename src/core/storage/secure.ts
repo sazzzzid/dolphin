@@ -3,6 +3,8 @@ import * as SecureStore from 'expo-secure-store';
 /** The only file that touches expo-secure-store. */
 const SECURE_KEYS = {
   REFRESH_TOKEN: 'refresh_token',
+  /** Fills in the sign-in form when a session ends. Removed when the user signs out. */
+  LAST_EMAIL: 'last_email',
 } as const;
 
 type SecureKey = (typeof SECURE_KEYS)[keyof typeof SECURE_KEYS];

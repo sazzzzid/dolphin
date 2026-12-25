@@ -6,9 +6,10 @@ Expo SDK 58 app. Routes are files in `src/app`. Providers compose gesture handli
 
 State ownership today:
 
-- Server data: TanStack Query client is configured. No feature queries yet.
+- Server data: TanStack Query client is configured. No feature has a query yet, only mutations.
 - Client preferences: `usePreferencesStore` (theme), persisted with expo-sqlite kv-store.
-- Secrets: refresh token in SecureStore through `secureStorage`, access token in memory (`src/core/auth/tokens.ts`). No session store yet.
+- Session: `useSessionStore` in `core/auth` holds the login status and user, never tokens. `core/auth/session.ts` is the only code that changes it.
+- Secrets: the refresh token and the last email are in SecureStore. Signing out removes both. The access token is in memory only.
 
 Dependency direction: `app` → `providers` → `features` → `core` → `shared`.
 
@@ -18,9 +19,9 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| auth | in progress | `/login` and `/register` render empty screens. No session and no auth guard. |
+| auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
 | onboarding | planned | Folder and empty public barrel only. |
-| workouts | in progress | List and detail routes exist. Detail checks `workoutId` with Zod. No API or data. |
+| workouts | planned | Folder and empty public barrel only. |
 | nutrition | planned | Folder and empty public barrel only. |
 | progress | planned | Folder and empty public barrel only. |
 | profile | planned | Folder and empty public barrel only. |
@@ -38,24 +39,224 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 ## Dependencies & environment
 
 - Added `clsx` and `tailwind-merge` for `cn`.
-- Env vars: `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`. Copy `.env.example` to `.env.local`.
+- Env vars: `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, and optional `EXPO_PUBLIC_SUPPORT_EMAIL`. Copy `.env.example` to `.env.local`.
 - `@sentry/react-native` is listed in `app.config.ts` plugins but is not installed.
 
 ## Backend dependencies
 
-- `dolphin-backend` `POST /v1/auth/refresh`, used by the API client.
+- `dolphin-backend` `/v1/auth/*`: all ten endpoints have a fetcher and a hook. screens use all of them except `logout-all`. Only `core/auth` calls `/auth/refresh` and `/auth/session`.
+- Email links open `/verify-email` and `/reset-password` on `FRONTEND_URL`. Nothing opens the app from there yet, so both screens are only reachable with a `fitmyfeat://` link.
 
 ## Tech debt & known issues
 
 - Expo config does not load until `@sentry/react-native` is installed or removed from `plugins`.
-- `(app)/_layout.tsx` does not redirect signed-out users. There is no session.
-- Auth and workout screens are shells. They do not fetch or submit anything.
+- Development builds show the logo twice, because Expo's dev launcher starts first. Release builds show it once.
+- With pnpm, a release build started directly with `gradlew` or Android Studio can't find `babel-preset-expo`. Starting it with `npx expo run:android --variant release` avoids that. Not checked on EAS.
+- The app icon is still Expo's default one.
+- A release build can't reach an `http://` backend on Android, so it needs an `https://` address. Development builds can.
+- `security-auth.md` still says to clear the password after every attempt. The user's designs keep it unless the backend refused what was typed.
+- `react-native-expo.md` section 10 says Android resizes for the keyboard and needs no `behavior`. That is no longer true: `KeyboardAvoider` uses `padding` on both platforms.
+- `EXPO_PUBLIC_SUPPORT_EMAIL` is not in `.env.example` yet, and the "Contact support" button is hidden until it is set.
+- `primary` text on the `light` theme background has too little contrast (every link).
+- "Open email app" opens a new message on Android, not the inbox. The inbox needs `expo-intent-launcher`.
+- Jest loads Reanimated through mocks in `jest.env.js`, because its own resolver doesn't work with pnpm.
+- Register page text is plain English, not `t()`, because `i18next` is not installed.
 - `src/core/db`, `logger` and `notifications` are empty modules.
 - Custom font files are not loaded. `Text` uses weight utilities (`font-bold`, `font-semibold`) until a real font family is embedded with `expo-font`.
 - Query focus is wired to `AppState`. Network online state is not wired (`expo-network` is not installed).
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-25 — fix(auth): check every backend reply
+
+- **Type:** fix, test
+- **Summary:** Turned the backend's documented replies (captured by the user from a running API) into tests, and fixed the three cases that were not handled well.
+- **Fixed:** a refused request that says nothing about the link was shown as "This link no longer works" · an app version over 32 characters blocked every sign-in · signing out of a session that had already ended showed "You've been signed out".
+- **Areas:** `src/features/auth/{services,hooks,constants,schemas,__tests__}/**`, `src/core/auth/session.ts`
+- **Architecture impact:** `signOut` takes the backend request, so `core/auth` knows that the user is leaving.
+- **Decisions & assumptions:** `GET /health` is not used by the app.
+- **Verification:** format, lint, types and tests ✅ (262) · replies replayed in tests, not sent to a running backend ⚠️ · device ⚠️ not run for this change
+- **Release impact:** JS only.
+- **Follow-ups:** None.
+
+### 2026-12-25 — feat(auth): loader on the opening screen
+
+- **Type:** feat
+- **Summary:** Every start now shows the logo with a loader (design B1), always dark, which fades out over the first screen. Before, it only showed while a stored login was checked, and in the phone's theme.
+- **Areas:** `src/app/_layout.tsx`, `src/features/auth/screens/{OpeningScreen,LaunchProblemScreen}.tsx`, `src/features/auth/components/Logo.tsx`
+- **Architecture impact:** `LaunchScreen` is split into `OpeningScreen` (on top of the app) and `LaunchProblemScreen` (offline, server error).
+- **Decisions & assumptions:** The loader stays at least 0.8 s (`MIN_OPENING_MS`), because a signed-out start is otherwise too fast to show it.
+- **Verification:** format, lint, types and tests ✅ (209) · release build on the Android emulator, recorded signed out, light and dark ✅ · with a stored login, and iOS ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** None.
+
+### 2026-12-25 — fix(app): smooth start
+
+- **Type:** fix
+- **Summary:** The splash screen now stays until the first real screen is there and fades into it. The background behind the app is dark instead of white.
+- **Areas:** `src/app/_layout.tsx`, `src/providers/AppProviders.tsx`, `src/features/auth/screens/LaunchScreen.tsx`, `app.config.ts`, `test/navigation.test.tsx`
+- **Architecture impact:** None. The router now uses the app's theme colours.
+- **Decisions & assumptions:** Switching between signed out and signed in has no slide animation. The launch screen ignores the safe area, so its logo sits where the splash screen had it.
+- **Verification:** format, lint, types and tests ✅ (208) · release build on the Android emulator, recorded before and after, light and dark ✅ · launch with a stored login and iOS ⚠️ not run
+- **Release impact:** Native build required (`backgroundColor`).
+- **Follow-ups:** App icon.
+
+### 2026-12-25 — refactor(auth): full review, bug fixes and less duplication
+
+- **Type:** fix, refactor
+- **Summary:** Reviewed every source file and compared all endpoints with `openapi/v1.json`. Fixed the bugs below and moved what the four forms repeated into shared pieces.
+- **Fixed:** a late "session revoked" reply could sign out the next user · launch could hang when the secure store failed halfway · `EMAIL_NOT_VERIFIED` from `/auth/session` showed a server error instead of signing out · valid emails such as `a&b@…` and `maya@münchen.de` were refused · email links were ignored while signed in · a refused device field was shown as a wrong password · a mistake in building a request was reported as "offline" · field errors were not read out on iOS.
+- **Added:** the app checks its login when it comes back to the front, and tries again by itself after an offline launch · queries wait for `Retry-After` · an Android emulator reaches the backend without `adb reverse`.
+- **Removed:** `useSession`, `useRefreshTokens` and their fetchers and schemas, because `core/auth` does that work and a second refresh would end the session · the unused `hint` option of `FormInput` and `className` of `Banner` · `splash-icon.png`.
+- **Areas:** `src/core/**`, `src/features/auth/**`, `src/shared/{hooks,components}/**`, `src/app/{_layout,(links)/*}.tsx`, `test/navigation.test.tsx`
+- **Architecture impact:** `/verify-email` and `/reset-password` moved to a `(links)` route group without a guard. Their URLs did not change.
+- **Verification:** format, lint, types and tests ✅ (206) · Android emulator with a fake backend: sign in, reset request, link while signed in, session ended elsewhere, sign out ✅ · real backend, iOS and screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** `useLogoutAll` has no button yet.
+
+### 2026-12-25 — fix(auth): offline, server error, keyboard and small phones
+
+- **Type:** fix, feat
+- **Summary:** Built the user's edge cases, F1 to F7. Fixed the keyboard covering the main button on Android, where the page couldn't be scrolled to it either.
+- **Areas:** `src/features/auth/**`, `src/shared/components/{layout/KeyboardAvoider,feedback/Banner}.tsx`, `src/shared/hooks/useKeyboardVisible.ts`
+- **Architecture impact:** `KeyboardAvoider` now works on Android, for every screen that uses it. `AuthScreen` takes a `footer` and hides it while the keyboard is open.
+- **Decisions & assumptions:** Offline and server errors keep everything typed on all four forms, not only the two in the designs. A timeout counts as a server error. Very small screens (360×640) scroll to the button, so the title and a message above the form can be out of view.
+- **Verification:** format, lint, types and tests ✅ (184) · Android emulator with a fake backend: F1 to F7, 360×740, 360×640 with the keyboard, text at 200% ✅ · real backend, iOS and screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Check the keyboard on iOS.
+
+### 2026-12-25 — feat(auth): password reset
+
+- **Type:** feat
+- **Summary:** Built the user's reset designs, D1 to D4: ask for a link, check your email, choose a new password, dead link, and password updated.
+- **Areas:** `src/features/auth/**`, `src/app/(auth)/reset-password.tsx`, `src/core/auth/session.ts`, `src/shared/components/{ui/IconButton,form/FormInput}.tsx`
+- **Architecture impact:** The signed-out session carries the typed email between the forms, in memory only. `CheckEmail` and `DeadLink` serve both kinds of link.
+- **Decisions & assumptions:** The new password starts visible, as in the designs. After a lost reply, "already used" says the password may already be saved, because the backend rejects a second try. That text has no design. The new invalid-email wording is used on every form. Offline clears the new password; too many attempts keeps it.
+- **Verification:** format, lint, types and tests ✅ (178) · Android emulator with a fake backend: every state ✅ · real backend, iOS and screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Make email links open the app.
+
+### 2026-12-25 — feat(auth): every sign-in state, splash screen
+
+- **Type:** feat
+- **Summary:** Matched sign in to the user's designs B3a to C1g: session expired and ended, wrong login, unverified, suspended, deleted, and both lockouts. The splash screen now uses the logo on the dark background.
+- **Areas:** `src/core/{auth,config,storage}/**`, `src/features/auth/**`, `src/shared/components/feedback/Banner.tsx`, `app.config.ts`
+- **Architecture impact:** The signed-out session holds the last email, so the form can fill it in.
+- **Decisions & assumptions:** The user chose to keep the password after "Too many attempts", to make the support address a setting, and to change the splash screen. The last email is kept in SecureStore until sign-out.
+- **Verification:** format, lint, types and tests ✅ (163) · Android emulator with a fake backend: every state ✅ · splash config generated in a throwaway copy ✅, not seen on a device ⚠️ · real backend, iOS and screen reader ⚠️ not run
+- **Release impact:** Native build required (splash). New optional env var.
+- **Follow-ups:** Set the support email. Screens for the reset link.
+
+### 2026-12-25 — feat(auth): sessions, launch and sign in
+
+- **Type:** feat
+- **Summary:** Built the user's designs for launch, sign in and the verification results. The app now keeps the user signed in: it stores the refresh token, checks it on launch and guards the routes.
+- **Areas:** `src/core/{auth,api}/**`, `src/features/auth/**`, `src/app/**`, `src/shared/components/**`, `assets/images/logo.png`, `test/navigation.test.tsx`, `jest.{config,env}.js`
+- **Architecture impact:** `core/auth` is back. The token and refresh code is the user's own from commit `7b4da38`; the session manager is new. `isPublic` requests send no token.
+- **Decisions & assumptions:** Offline on launch shows the designed page, not the read-only mode in `security-auth.md`. A timeout counts as a server problem. Signed-in users land on a basic account page, because there is no home yet. The logo is copied from the `fitmyfeat` website.
+- **Verification:** format, lint, types and tests ✅ (159) · Android emulator with a fake backend: launch, offline, server error, revoked, sign in and its errors, sign out, reset request, verify results ✅ · link that starts the app: router test ✅, device ⚠️ · real backend, iOS and screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Replace the splash screen (native build). Make email links open the app. Screens for the reset link. Move the text into `t()`.
+
+### 2026-12-25 — feat(auth): sign-up states and email verification
+
+- **Type:** feat, fix
+- **Summary:** Fixed the button's loading state and built the user's designs for the locked form, rate limit, "Check your email", new link sent, too many links, and verifying. Added the screens that follow verifying.
+- **Areas:** `src/features/auth/**`, `src/app/(auth)/verify-email.tsx`, `src/shared/components/{ui,feedback,form}/**`, `src/core/{api,errors}/**`, `jest.config.js`
+- **Architecture impact:** `AppError` now has `retryAfterSec`, from the `Retry-After` header. New shared `Banner` and `Spinner`; `Button` has variants.
+- **Decisions & assumptions:** After verifying, the screens and error texts follow `dolphin-backend/docs/design/auth-screens`. "We couldn't verify your email" and "This account was deleted" have no design. The password is cleared after a failed attempt, as `security-auth.md` requires, although the design shows it kept. The email stays out of navigation params.
+- **Verification:** format, lint, types and tests ✅ (111) · Android emulator with a fake backend: every state, dark; main states, light ✅ · real backend, iOS, screen reader and large text ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Make email links open the app. Build the login screen. Move the text into `t()`.
+
+### 2026-12-25 — feat(auth): create account page, new design
+
+- **Type:** feat, fix
+- **Summary:** Built `/register` from the user's new design, starting from the earlier version in `dolphin-register-backup`. It calls `useRegister`, then asks the user to check their email. Fixed NativeWind using 14px per rem on phones, which made all spacing 12.5% too small.
+- **Areas:** `src/app/{index,(auth)/register}.tsx`, `src/features/auth/**`, `src/shared/components/{ui/Button,form/FormInput}.tsx`, `metro.config.js`
+- **Architecture impact:** None.
+- **Decisions & assumptions:** The app opens on `/register` again, because `/login` is blank. The "Check your email" text and the error texts are not in the design. Button text is now 14px, and fields are 48 high. Text is plain English until `i18next` is installed.
+- **Verification:** format, lint, types and tests ✅ (77) · Android emulator: layout, field errors, typing, show password, Sign in link ✅ · real registration, iOS and screen reader ⚠️ not run
+- **Release impact:** JS only. Restart Metro to pick up `metro.config.js`.
+- **Follow-ups:** Build the login screen. Move the text into `t()`.
+
+### 2026-12-25 — docs(rules): skeleton loading rule
+
+- **Type:** docs
+- **Summary:** Added `.claude/rules/skeleton-loading.md`, the user's shimmer rules fitted to this project's folders, themes and TanStack Query. No component is built yet.
+- **Areas:** `.claude/rules/{skeleton-loading,ui-design-system,api-data,ai-development}.md`, `docs/rules-later/animation-performance.md`
+- **Architecture impact:** None.
+- **Decisions & assumptions:** Next-page loading uses skeleton rows, not a `Loader`. The indicator delay is 250 ms, not 300. The `midnight` and `crimson` skeleton colours were chosen to match the pattern in `neon`.
+- **Verification:** Retry, state fields and gradient support checked against the installed packages ✅ · `pnpm run check` not run, because only Markdown changed
+- **Release impact:** None.
+- **Follow-ups:** Build `Skeleton` with the first screen that loads data. Offline states need `expo-network`.
+
+### 2026-12-24 — refactor(auth): remove the register screen
+
+- **Type:** refactor
+- **Summary:** Deleted the register route, screen, form, error mapping, form schema and screen test, at the user's request. The app now opens on `/login`.
+- **Areas:** `src/app/index.tsx`, `src/app/(auth)/register.tsx`, `src/features/auth/**`
+- **Architecture impact:** None.
+- **Decisions & assumptions:** The auth fetchers and hooks, and the shared form components, stay for the next auth screen.
+- **Verification:** format, lint, types and tests ✅ (68, after removing the 9 register screen tests) · Android emulator: app starts without errors ✅ · iOS ⚠️ not run
+- **Release impact:** JS only. `/register` links no longer open a screen.
+- **Follow-ups:** Build the login screen.
+
+### 2026-12-24 — refactor(app): open on the register screen
+
+- **Type:** refactor
+- **Summary:** Removed the empty Home and Workouts screens and the tab bar. The app now opens on `/register`.
+- **Areas:** `src/app/index.tsx`, `src/app/(app)/**` (deleted), `src/features/workouts/**`
+- **Architecture impact:** The `(app)` route group is gone until there is a signed-in screen to put in it.
+- **Decisions & assumptions:** The `workouts` feature folder stays with an empty barrel, like the other planned features.
+- **Verification:** format, lint, types and tests ✅ (77) · Android emulator: cold start opens Register, Back leaves the app ✅ · no automated test for the redirect ⚠️ · iOS ⚠️ not run
+- **Release impact:** JS only. `/workouts` links no longer open a screen.
+- **Follow-ups:** Build the login screen. Add `(app)` back with an auth guard when sessions exist.
+
+### 2026-12-24 — build: Android package and iOS bundle ID
+
+- **Type:** build
+- **Summary:** Set `com.fitmyfeat.app` as `android.package` and `ios.bundleIdentifier`. Expo could not open or build the app without them.
+- **Areas:** `app.config.ts`
+- **Architecture impact:** None.
+- **Decisions & assumptions:** One ID for every environment for now. The `.dev` and `.staging` IDs wait until release builds are set up. The ID is permanent once the app is published.
+- **Verification:** `pnpm run check` ✅ (77 tests) · `expo config` shows both IDs ✅ · Android development build runs on the emulator ✅ · iOS ⚠️ not run
+- **Release impact:** Native build required.
+- **Follow-ups:** `expo run:android` rewrites the `android` and `ios` scripts in `package.json` when it creates the native folder.
+
+### 2026-12-24 — feat(auth): create account page
+
+- **Type:** feat
+- **Summary:** Built `/register` from the user's design. It checks the fields, calls `POST /auth/register`, and then asks the user to check their email.
+- **Areas:** `src/features/auth/{screens,components,schemas,services,__tests__}/**`, `src/features/auth/constants.ts`, `src/shared/components/{ui/Button,layout/KeyboardAvoider,form/*}.tsx`, `jest.config.js`
+- **Architecture impact:** First shared form pieces: `FormInput`, `FormError`, `Button`, `KeyboardAvoider`.
+- **Decisions & assumptions:** Side padding is 24 to match the design, not the usual 16. The "Check your email" text after success was not in the design. The form shows connection errors above the button, because there is no toast yet. Jest maps `lucide-react-native` to its CommonJS build.
+- **Verification:** format, lint, types and tests ✅ (77) · Chrome at 393×852 with a fake backend, dark and light ✅ · iPhone, Android, screen reader and real backend ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Install `i18next` and move the text into `t()`. The email link does not open the app yet.
+
+### 2026-12-24 — feat(auth): fetchers and hooks
+
+- **Type:** feat
+- **Summary:** Added a fetcher and a hook for each of the ten auth endpoints, with Zod schemas for the requests and replies.
+- **Areas:** `src/features/auth/{fetchers,hooks,schemas,__tests__}/**`, `src/features/auth/constants.ts`
+- **Architecture impact:** None.
+- **Decisions & assumptions:** Hooks don't store tokens. Invalid input fails as `VALIDATION` with `fieldErrors`, before any request. Logout clears the Query cache even when the request fails. Mutations that carry passwords or tokens are dropped from the Query cache at once. `GET /health` is left out, because its reply has no `success`/`data` wrapper and `apiClient` rejects it.
+- **Verification:** `pnpm run check` ✅ (68 tests) · fields compared with `dolphin-backend/openapi/v1.json` ✅ · real backend and device ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** `useSession`, `useLogout` and `useLogoutAll` return 401 until `apiClient` sends an access token. `core` can't import `refreshTokens` from this feature, so decide where refresh lives.
+
+### 2026-12-24 — refactor(auth): remove token and refresh code
+
+- **Type:** refactor
+- **Summary:** Removed token storage and token refresh, because the user will rewrite them. `apiClient` now sends requests without a login token.
+- **Areas:** `src/core/auth/**` (deleted), `src/core/api/client.ts`, `src/core/api/__tests__/client.test.ts`
+- **Architecture impact:** `src/core/auth` no longer exists. The `isPublic` request option is gone.
+- **Decisions & assumptions:** Kept `secureStorage`, `serverClock.ts` and the `accessToken` option in `http.ts` for the rewrite. The old code is in commit `7b4da38`.
+- **Verification:** `pnpm run check` ✅ (48 tests) · real backend and device ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Rewrite token handling, then update the rules.
 
 ### 2026-12-24 — refactor: fetchers and hooks folders in features
 

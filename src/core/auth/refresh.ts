@@ -15,14 +15,15 @@ import {
  */
 const REFRESH_TIMEOUT_MS = 4_000;
 
-const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
-  'SESSION_EXPIRED',
+/** This login is over, whichever token was sent. */
+export const LOGIN_ENDED_CODES: ReadonlySet<string> = new Set([
   'SESSION_REVOKED',
-  'INVALID_TOKEN',
   'ACCOUNT_SUSPENDED',
   'ACCOUNT_DELETED',
   'EMAIL_NOT_VERIFIED',
 ]);
+/** Only this token is over. For an access token that means "refresh", for a refresh token the end. */
+export const TOKEN_ENDED_CODES: ReadonlySet<string> = new Set(['SESSION_EXPIRED', 'INVALID_TOKEN']);
 
 type SessionEndedListener = (error: AppError) => void;
 let sessionEndedListener: SessionEndedListener | null = null;
@@ -90,8 +91,11 @@ async function doRefresh(): Promise<string> {
     return pair.accessToken;
   } catch (error) {
     const appError = toAppError(error);
+    const { serverCode = '' } = appError.options;
     // Only a rejection from the server ends the session. Being offline never does.
-    if (SESSION_ENDED_CODES.has(appError.options.serverCode ?? '')) {
+    const isRejected = LOGIN_ENDED_CODES.has(serverCode) || TOKEN_ENDED_CODES.has(serverCode);
+    // Someone else may have signed in while this was in flight. Leave their login alone.
+    if (isRejected && (await getRefreshToken()) === refreshToken) {
       await endSession(appError);
     }
     throw appError;

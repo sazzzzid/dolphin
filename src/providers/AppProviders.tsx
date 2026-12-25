@@ -17,13 +17,22 @@ type AppProvidersProps = {
 };
 
 function NavigationTheme({ children }: { children: ReactNode }): ReactElement {
-  const { colorScheme } = useTheme();
+  const { colorScheme, colors } = useTheme();
+  const base = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+  // Without our colours, the router's own background shows for a moment between two screens.
+  const theme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.foreground,
+      border: colors.border,
+      primary: colors.primary,
+    },
+  };
 
-  return (
-    <NavigationThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      {children}
-    </NavigationThemeProvider>
-  );
+  return <NavigationThemeProvider value={theme}>{children}</NavigationThemeProvider>;
 }
 
 export function AppProviders({ children }: AppProvidersProps): ReactElement {

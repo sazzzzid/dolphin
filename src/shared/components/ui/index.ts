@@ -1,2 +1,4 @@
+export { Button } from './Button';
+export { IconButton } from './IconButton';
+export { Spinner } from './Spinner';
 export { Text } from './Text';
-export type { TextProps, TextVariant } from './Text';

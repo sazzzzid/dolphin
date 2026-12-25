@@ -1,25 +1,24 @@
 import type { z } from 'zod';
 
-import { endSession, refreshAccessToken } from '../auth/refresh';
-import { getFreshAccessToken } from '../auth/tokens';
+import {
+  endSession,
+  LOGIN_ENDED_CODES,
+  refreshAccessToken,
+  TOKEN_ENDED_CODES,
+} from '../auth/refresh';
+import { getFreshAccessToken, isCurrentAccessToken } from '../auth/tokens';
 import { toAppError } from '../errors';
 
 import { type ApiPath, type HttpMethod, type HttpRequest, sendRequest } from './http';
-
-/** The backend sends SESSION_EXPIRED for an expired access token too, so these mean "refresh". */
-const REFRESHABLE_CODES: ReadonlySet<string> = new Set(['SESSION_EXPIRED', 'INVALID_TOKEN']);
-const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
-  'SESSION_REVOKED',
-  'ACCOUNT_SUSPENDED',
-  'ACCOUNT_DELETED',
-]);
 
 async function sendWithToken(request: HttpRequest, accessToken: string): Promise<unknown> {
   try {
     return await sendRequest({ ...request, accessToken });
   } catch (error) {
     const appError = toAppError(error);
-    if (SESSION_ENDED_CODES.has(appError.options.serverCode ?? '')) {
+    const isLoginOver = LOGIN_ENDED_CODES.has(appError.options.serverCode ?? '');
+    // A late reply about an old login must not sign out whoever is signed in now.
+    if (isLoginOver && isCurrentAccessToken(accessToken)) {
       await endSession(appError);
     }
     throw appError;
@@ -33,7 +32,7 @@ async function sendAuthenticated(request: HttpRequest): Promise<unknown> {
     return await sendWithToken(request, usedToken);
   } catch (error) {
     const { status, serverCode = '' } = toAppError(error).options;
-    if (status !== 401 || !REFRESHABLE_CODES.has(serverCode)) {
+    if (status !== 401 || !TOKEN_ENDED_CODES.has(serverCode)) {
       throw error;
     }
     // Another request may have refreshed already while this one was in flight.

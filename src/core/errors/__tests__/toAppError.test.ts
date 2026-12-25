@@ -36,6 +36,15 @@ describe('toAppError', () => {
     });
   });
 
+  it.each([
+    ['900', 900],
+    ['Wed, 21 Oct 2026 07:28:00 GMT', undefined],
+    ['0', undefined],
+    [null, undefined],
+  ])('reads Retry-After %s as %s seconds', (header, seconds) => {
+    expect(appErrorFromResponse(429, undefined, header).options.retryAfterSec).toBe(seconds);
+  });
+
   it('maps a Zod error to CONTRACT without its values', () => {
     const { error } = z.object({ email: z.email() }).safeParse({ email: 'secret-value' });
     const appError = toAppError(error);

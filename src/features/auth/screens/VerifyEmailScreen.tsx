@@ -1,0 +1,54 @@
+import { type ReactElement, useEffect } from 'react';
+
+import { CircleCheck } from 'lucide-react-native';
+
+import { useSessionStore } from '@/core/auth';
+import { toAppError } from '@/core/errors';
+import { Button } from '@/shared/components/ui';
+
+import { AuthStatus } from '../components/AuthStatus';
+import { ClosedAccount } from '../components/ClosedAccount';
+import { DeadLink } from '../components/DeadLink';
+import { VerifyFailed } from '../components/VerifyFailed';
+import { VerifyingEmail } from '../components/VerifyingEmail';
+import { useResendVerification } from '../hooks/useResendVerification';
+import { useVerifyEmail } from '../hooks/useVerifyEmail';
+import { leaveAuthStep } from '../navigation';
+import { toVerifyFailure } from '../services/authErrors.service';
+
+type VerifyEmailScreenProps = {
+  /** From the email link. `null` when the link had none. */
+  token: string | null;
+};
+
+export function VerifyEmailScreen({ token }: VerifyEmailScreenProps): ReactElement {
+  const { mutate: verifyEmail, error, isPending, isSuccess } = useVerifyEmail();
+  const resendRequest = useResendVerification();
+  const isSignedIn = useSessionStore((session) => session.status === 'signedIn');
+
+  // Opening the link is the user's action, so there is no button to start this from.
+  useEffect(() => {
+    if (token) verifyEmail({ token });
+  }, [token, verifyEmail]);
+
+  if (!token) return <DeadLink kind="verification" request={resendRequest} />;
+  if (isSuccess) {
+    return (
+      <AuthStatus
+        icon={CircleCheck}
+        title="Email verified"
+        description={
+          isSignedIn ? 'That account is ready.' : 'Your account is ready. Sign in to get started.'
+        }
+        footer={<Button title={isSignedIn ? 'Continue' : 'Sign in'} onPress={leaveAuthStep} />}
+      />
+    );
+  }
+  if (isPending || !error) return <VerifyingEmail />;
+
+  const appError = toAppError(error);
+  const failure = toVerifyFailure(appError);
+  if (failure === 'deadLink') return <DeadLink kind="verification" request={resendRequest} />;
+  if (failure === 'suspended' || failure === 'deleted') return <ClosedAccount kind={failure} />;
+  return <VerifyFailed error={appError} onRetry={() => verifyEmail({ token })} />;
+}

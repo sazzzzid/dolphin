@@ -36,6 +36,11 @@ export function getRefreshToken(): Promise<string | null> {
   return secureStorage.get(secureStorage.keys.REFRESH_TOKEN);
 }
 
+/** False once someone signed out, signed in again, or the token was refreshed. */
+export function isCurrentAccessToken(value: string): boolean {
+  return accessToken?.value === value;
+}
+
 /** The access token, or null when it is missing or about to expire. */
 export function getFreshAccessToken(): string | null {
   if (!accessToken || accessToken.expiresAtMs - REFRESH_MARGIN_MS <= serverNowMs()) {

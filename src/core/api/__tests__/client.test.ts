@@ -307,3 +307,29 @@ it('encodes query params and repeats arrays', async () => {
   await apiClient.get('/things', { params: { q: 'a&b', tag: ['x', 'y'], none: undefined } });
   expect(api.mock.calls[0]?.[0].url).toMatch(/\?q=a%26b&tag=x&tag=y$/);
 });
+
+describe('a late reply about a login that is already gone', () => {
+  it('does not sign out the next user when a request is refused', async () => {
+    await saveTokens(pair('first'));
+    api.mockImplementation(() => {
+      void saveTokens(pair('second'));
+      return fail(401, 'SESSION_REVOKED');
+    });
+
+    await expect(apiClient.get('/things')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(await getRefreshToken()).toBe('refresh-second');
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
+  it('does not sign out the next user when a refresh is refused', async () => {
+    await saveTokens(pair('first', 0));
+    refresh.mockImplementation(() => {
+      void saveTokens(pair('second'));
+      return fail(401, 'SESSION_REVOKED');
+    });
+
+    await expect(apiClient.get('/things')).rejects.toBeDefined();
+    expect(await getRefreshToken()).toBe('refresh-second');
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+});

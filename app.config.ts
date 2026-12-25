@@ -8,10 +8,14 @@ const config = {
   icon: './assets/images/icon.png',
   scheme: 'fitmyfeat',
   userInterfaceStyle: 'automatic',
+  // Behind the app while it loads. The default is white, which flashes after the splash screen.
+  backgroundColor: '#0D0F10',
   ios: {
+    bundleIdentifier: 'com.fitmyfeat.app',
     icon: './assets/expo.icon',
   },
   android: {
+    package: 'com.fitmyfeat.app',
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
       foregroundImage: './assets/images/android-icon-foreground.png',
@@ -29,9 +33,10 @@ const config = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#208AEF',
-        image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        // The same colour, logo and size as the launch screen, so one turns into the other.
+        backgroundColor: '#0D0F10',
+        image: './assets/images/logo.png',
+        imageWidth: 176,
       },
     ],
     'expo-image',

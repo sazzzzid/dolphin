@@ -1,7 +1,81 @@
-import type { ReactElement } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
+import { View } from 'react-native';
 
-import { Screen } from '@/shared/components/layout/Screen';
+import { router } from 'expo-router';
+
+import { forgetEndReason, type SessionEndReason, useSessionStore } from '@/core/auth';
+import { Text } from '@/shared/components/ui';
+import { useKeyboardVisible } from '@/shared/hooks';
+
+import { AuthScreen } from '../components/AuthScreen';
+import { ClosedAccount } from '../components/ClosedAccount';
+import { LinkPrompt } from '../components/LinkPrompt';
+import { LoginForm } from '../components/LoginForm';
+import { Logo } from '../components/Logo';
+import { VerifyFirst } from '../components/VerifyFirst';
+import { AUTH_ERRORS } from '../constants';
+import type { LoginBlock } from '../services/authErrors.service';
+
+const NOTICE = {
+  expired: AUTH_ERRORS.sessionExpired,
+  revoked: AUTH_ERRORS.sessionRevoked,
+} as const;
+
+function readLastSession(): { reason: SessionEndReason | null; email: string } {
+  const session = useSessionStore.getState();
+  return session.status === 'signedOut'
+    ? { reason: session.reason, email: session.email ?? '' }
+    : { reason: null, email: '' };
+}
+
+/** A suspended or deleted account gets its own page, not a notice. */
+function toFirstBlock(reason: SessionEndReason | null): LoginBlock | null {
+  return reason === 'suspended' || reason === 'deleted' ? reason : null;
+}
 
 export function LoginScreen(): ReactElement {
-  return <Screen accessibilityLabel="Login" />;
+  // Kept here, because the store forgets it as soon as this screen shows it.
+  const [lastSession] = useState(readLastSession);
+  const [endReason, setEndReason] = useState(lastSession.reason);
+  const [block, setBlock] = useState(() => toFirstBlock(endReason));
+  const [email, setEmail] = useState(lastSession.email);
+  const isKeyboardVisible = useKeyboardVisible();
+  const showForm = () => setBlock(null);
+
+  useEffect(() => forgetEndReason(), []);
+
+  if (block === 'unverified') return <VerifyFirst email={email} onBack={showForm} />;
+  if (block) return <ClosedAccount kind={block} onBack={showForm} />;
+
+  const showBlock = (nextBlock: LoginBlock, blockedEmail: string) => {
+    setEmail(blockedEmail);
+    setEndReason(null);
+    setBlock(nextBlock);
+  };
+
+  return (
+    <AuthScreen
+      footer={
+        <LinkPrompt
+          question="New to FitMyFeat?"
+          linkTitle="Create account"
+          onPress={() => router.push('/register')}
+        />
+      }
+    >
+      {isKeyboardVisible ? null : (
+        <View className="mb-3 mt-5">
+          <Logo />
+        </View>
+      )}
+      <Text variant="h1" className="mb-6 mt-5">
+        Sign in
+      </Text>
+      <LoginForm
+        defaultEmail={email}
+        notice={endReason === 'expired' || endReason === 'revoked' ? NOTICE[endReason] : null}
+        onBlocked={showBlock}
+      />
+    </AuthScreen>
+  );
 }
