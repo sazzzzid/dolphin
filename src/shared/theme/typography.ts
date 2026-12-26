@@ -1,6 +1,8 @@
 type TypeStyle = { size: number; lineHeight: number; letterSpacing?: string };
 
 export const typeScale = {
+  /** One big number that a page is about. */
+  hero: { size: 72, lineHeight: 80, letterSpacing: '-0.02em' },
   display: { size: 36, lineHeight: 44, letterSpacing: '-0.04em' },
   h1: { size: 30, lineHeight: 36, letterSpacing: '-0.02em' },
   h2: { size: 24, lineHeight: 32, letterSpacing: '-0.02em' },

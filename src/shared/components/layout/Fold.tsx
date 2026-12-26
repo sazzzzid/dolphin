@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
@@ -37,6 +37,17 @@ export function Fold({ isOpen, children }: FoldProps): ReactElement {
   const { content, openings } = useKeptContent(children);
   const isMeasured = height !== undefined;
 
+  // Pixel rounding depends on where the content sits, and that depends on this height. So the same
+  // content can measure 32 and 32.38 in turn, and following that would never end.
+  const measure = ({ nativeEvent }: LayoutChangeEvent) => {
+    const nextHeight = nativeEvent.layout.height;
+    setHeight((current) =>
+      current !== undefined && Math.abs(current - nextHeight) <= 1
+        ? current
+        : Math.ceil(nextHeight),
+    );
+  };
+
   return (
     <Animated.View
       accessibilityElementsHidden={!isOpen}
@@ -54,7 +65,7 @@ export function Fold({ isOpen, children }: FoldProps): ReactElement {
       <View
         // New content starts over, so a message that comes back is read out again.
         key={openings}
-        onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
+        onLayout={measure}
         style={isMeasured ? styles.measured : undefined}
       >
         {content}

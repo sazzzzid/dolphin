@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_HEIGHT_CM, MIN_HEIGHT_CM } from '../constants';
 import { toLocalPlainDate, toPlainDate } from '../services/birthDate.service';
 
 const NAME_MAX_LENGTH = 100;
@@ -46,3 +47,30 @@ export const birthDateStepFormSchema = z.object({
 
 export type BirthDateStepFormInput = z.input<typeof birthDateStepFormSchema>;
 export type BirthDateStepFormValues = z.output<typeof birthDateStepFormSchema>;
+
+/** In the order they are shown. */
+export const SEX_ANSWERS = ['female', 'male', 'preferNotToSay'] as const;
+
+export type Sex = (typeof SEX_ANSWERS)[number];
+
+const sexSchema = z.enum(SEX_ANSWERS, 'Pick an answer to continue.');
+
+export const sexStepFormSchema = z.object({
+  // Nothing is picked at first, as with the goal.
+  sex: z.custom<Sex | null>().pipe(sexSchema),
+});
+
+export type SexStepFormInput = z.input<typeof sexStepFormSchema>;
+export type SexStepFormValues = z.output<typeof sexStepFormSchema>;
+
+const HEIGHT_RANGE = 'Enter a height from 120 to 220 cm, or 4 ft to 7 ft 2 in.';
+
+export const heightStepFormSchema = z.object({
+  // `null` while the number is empty, such as just before typing a new one.
+  heightCm: z
+    .custom<number | null>()
+    .pipe(z.number(HEIGHT_RANGE).min(MIN_HEIGHT_CM, HEIGHT_RANGE).max(MAX_HEIGHT_CM, HEIGHT_RANGE)),
+});
+
+export type HeightStepFormInput = z.input<typeof heightStepFormSchema>;
+export type HeightStepFormValues = z.output<typeof heightStepFormSchema>;

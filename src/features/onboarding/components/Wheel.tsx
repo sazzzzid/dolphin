@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react';
 import { type AccessibilityActionEvent, StyleSheet, View } from 'react-native';
 
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { WHEEL_ROW_HEIGHT, WHEEL_ROWS_BESIDE_BAND } from '../constants';
-import { useWheel } from '../hooks/useWheel';
+import { useSnapScroll } from '../hooks/useSnapScroll';
 
 /** Rows have a fixed height, so larger text would be cut off. */
 const MAX_FONT_SCALE = 1.3;
@@ -30,7 +30,7 @@ type WheelProps = {
   items: readonly string[];
   /** The item in the band. Changing it turns the wheel. */
   index: number;
-  /** See `useWheel`. Don't set state before `isSettled`. */
+  /** See `useSnapScroll`. Don't set state before `isSettled`. */
   onChange: (index: number, isSettled: boolean) => void;
   /** Items after this one are faded, such as the 31st in a short month. */
   lastIndex?: number;
@@ -51,11 +51,13 @@ export function Wheel({
   className,
   bandClassName,
 }: WheelProps): ReactElement {
-  const { scrollView, startOffset, copyStyle, ...scrollHandlers } = useWheel({
+  const { scrollView, offset, scrollProps } = useSnapScroll({
     itemCount: items.length,
+    itemSize: WHEEL_ROW_HEIGHT,
     index,
     onChange,
   });
+  const copyStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -offset.get() }] }));
 
   const handleAccessibilityAction = ({ nativeEvent }: AccessibilityActionEvent) => {
     const nextIndex = index + (nativeEvent.actionName === 'increment' ? 1 : -1);
@@ -75,9 +77,7 @@ export function Wheel({
     >
       <Animated.ScrollView
         ref={scrollView}
-        contentOffset={startOffset}
-        {...scrollHandlers}
-        snapToInterval={WHEEL_ROW_HEIGHT}
+        {...scrollProps}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
         nestedScrollEnabled

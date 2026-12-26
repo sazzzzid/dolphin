@@ -1,4 +1,8 @@
-/** Read from the bar in the designs of the first three steps. Update it when all steps are known. */
+import { CM_PER_IN, type HeightUnit, IN_PER_FT } from '@/shared/utils';
+
+import type { RulerScale } from './types/ruler.types';
+
+/** Read from the bar in the designs of the first nine steps. Update it when all steps are known. */
 export const PROFILE_SETUP_STEP_COUNT = 13;
 
 export const MONTH_NAMES = [
@@ -25,3 +29,28 @@ export const FIRST_SHOWN_BIRTH_DATE = { day: 14, month: 3, year: 1998 } as const
 export const WHEEL_ROW_HEIGHT = 48;
 /** The band is in the middle, with this many rows above and below it. */
 export const WHEEL_ROWS_BESIDE_BAND = 2;
+
+export const MIN_HEIGHT_CM = 120;
+export const MAX_HEIGHT_CM = 220;
+/** Where the ruler starts, as in the design. */
+export const FIRST_SHOWN_HEIGHT_CM = 172;
+
+export const HEIGHT_SCALE: Record<HeightUnit, RulerScale> = {
+  cm: {
+    min: MIN_HEIGHT_CM,
+    max: MAX_HEIGHT_CM,
+    step: 10,
+    middleEvery: 5,
+    labelEvery: 10,
+    toLabel: String,
+  },
+  // In inches. Only whole ones that are inside the range.
+  ft: {
+    min: Math.ceil(MIN_HEIGHT_CM / CM_PER_IN),
+    max: Math.floor(MAX_HEIGHT_CM / CM_PER_IN),
+    step: 16,
+    middleEvery: IN_PER_FT / 2,
+    labelEvery: IN_PER_FT,
+    toLabel: (inches) => `${inches / IN_PER_FT} ft`,
+  },
+};

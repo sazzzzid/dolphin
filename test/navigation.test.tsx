@@ -8,7 +8,9 @@ import AccountRoute from '@/app/(app)/account';
 import JoinGymRoute from '@/app/(app)/join-gym';
 import BirthDateStepRoute from '@/app/(app)/profile-setup/birth-date';
 import GoalStepRoute from '@/app/(app)/profile-setup/goal';
+import HeightStepRoute from '@/app/(app)/profile-setup/height';
 import NameStepRoute from '@/app/(app)/profile-setup/name';
+import SexStepRoute from '@/app/(app)/profile-setup/sex';
 import AuthLayout from '@/app/(auth)/_layout';
 import ForgotPasswordRoute from '@/app/(auth)/forgot-password';
 import LoginRoute from '@/app/(auth)/login';
@@ -65,6 +67,8 @@ const ROUTES = {
   '(app)/profile-setup/name': NameStepRoute,
   '(app)/profile-setup/goal': GoalStepRoute,
   '(app)/profile-setup/birth-date': BirthDateStepRoute,
+  '(app)/profile-setup/sex': SexStepRoute,
+  '(app)/profile-setup/height': HeightStepRoute,
   '(auth)/_layout': AuthLayout,
   '(auth)/login': LoginRoute,
   '(auth)/forgot-password': ForgotPasswordRoute,
@@ -291,6 +295,11 @@ describe('joining a gym', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen).toHavePathname('/profile-setup/birth-date'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/sex'));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Female' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/height'));
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen).toHavePathname('/account'));
 

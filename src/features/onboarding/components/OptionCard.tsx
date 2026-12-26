@@ -31,7 +31,7 @@ function FadingLayer({ isVisible, children }: FadingLayerProps): ReactElement {
 }
 
 type OptionCardProps = {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   title: string;
   isSelected: boolean;
   onPress: () => void;
@@ -59,12 +59,14 @@ export function OptionCard({
       <FadingLayer isVisible={isSelected}>
         <View className="absolute -inset-px rounded-lg border-2 border-primary bg-primary-subtle" />
       </FadingLayer>
-      <View>
-        <Icon size={24} color={colors.foregroundSecondary} />
-        <FadingLayer isVisible={isSelected}>
-          <Icon size={24} color={colors.primary} />
-        </FadingLayer>
-      </View>
+      {Icon ? (
+        <View>
+          <Icon size={24} color={colors.foregroundSecondary} />
+          <FadingLayer isVisible={isSelected}>
+            <Icon size={24} color={colors.primary} />
+          </FadingLayer>
+        </View>
+      ) : null}
       <Text className="flex-1 font-semibold">{title}</Text>
       <View className="size-6 rounded-full border-2 border-border-strong">
         <FadingLayer isVisible={isSelected}>

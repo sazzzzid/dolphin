@@ -21,7 +21,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | --- | --- | --- |
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
 | gym | in progress | "Join your gym" screen only (`/join-gym`). It opens after sign-in and on every start, checks both codes, but sends nothing. |
-| onboarding | in progress | First three steps of profile setup (`/profile-setup/name`, `/goal` and `/birth-date`), opened by "Skip for now". The answers are checked but not saved. |
+| onboarding | in progress | First five steps of profile setup (`/profile-setup/name`, `/goal`, `/birth-date`, `/sex` and `/height`), opened by "Skip for now". The answers are checked but not saved. |
 | workouts | planned | Folder and empty public barrel only. |
 | nutrition | planned | Folder and empty public barrel only. |
 | progress | planned | Folder and empty public barrel only. |
@@ -53,7 +53,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 ## Tech debt & known issues
 
 - `app.config.ts` does not set `android.allowBackup: false`, which `security-auth.md` asks for. It needs a new native build.
-- 60 empty `.gitkeep` files remain in planned features, although `architecture.md` says to have none.
+- 59 empty `.gitkeep` files remain in planned features, although `architecture.md` says to have none.
 - Android can empty a page that is removed while it is on screen, before its slide starts. So never use `router.replace` on a visible page: push the new one and remove the old one after the slide (`useRouteGuard`, `useLeaveAuthStep`).
 - When an email link starts the app, the first page may still show a short gap on leaving. Not checked with a real cold start.
 - On Android, the underline of "Skip for now" can disappear when the phone changes from light to dark while the screen is open.
@@ -75,6 +75,41 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — fix(onboarding): typed height and ruler stay together
+
+- **Type:** fix, test
+- **Summary:** The user reported that the ruler didn't follow the typed height. Tested every way of typing on an emulator and fixed what was found.
+- **Fixed:** keys were ignored when the number was already active, such as after Android's Back · a glide that was still going could replace the typed number · the ruler ignored numbers outside its range, and now goes to the nearest end · Android's `selectTextOnFocus` made the second digit replace the first · dragging with the keyboard open moved the ruler under the finger · the error came and went while typing · cm / ft changed without a fade.
+- **Also fixed, for every screen:** `Fold` could measure itself forever because of pixel rounding, which redrew the page about 20 times a second.
+- **Areas:** `src/features/onboarding/**`, `src/shared/components/layout/Fold.tsx`
+- **Architecture impact:** `useSnapScroll` has `isLed`, for a value that is typed.
+- **Decisions & assumptions:** The ruler waits while a number is half typed (1, 18, 180). After the feet, the cursor goes on to the inches.
+- **Verification:** format, lint, types and tests ✅ (401) · Android emulator with a fake backend, with the on-screen keyboard: all cases above ✅ · the ruler following a typed number: 1 late frame in 42 · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Check typing on iOS.
+
+### 2026-12-26 — feat(onboarding): height step of profile setup
+
+- **Type:** feat, refactor
+- **Summary:** Built the user's "How tall are you?" design, UI only: a ruler, a number that can be typed, and a cm / ft switch. No new package.
+- **Areas:** `src/features/onboarding/**`, `src/shared/utils/format/units.ts`, `src/shared/theme/typography.ts`, `src/app/(app)/profile-setup/height.tsx`
+- **Architecture impact:** `useWheel` is now `useSnapScroll`, shared by the date wheels and the new `Ruler`. `BigNumberInput` and `UnitSwitch` are ready for the weight steps. New text size `hero`.
+- **Decisions & assumptions:** 120 to 220 cm, from the design. Starts at 172 cm, as in the design. The height is always kept in centimetres; the switch only changes how it is shown, and isn't remembered. The error text has no design.
+- **Verification:** format, lint, types and tests ✅ (364) · Android emulator with a fake backend, light and dark: ruler, typing, error, feet, 360×640 with text at 200%, date wheels again ✅ · 102 frames of a moving ruler, 2 of them one step late · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Remember the unit once the weight steps exist. Saving the answers.
+
+### 2026-12-26 — feat(onboarding): sex step of profile setup
+
+- **Type:** feat
+- **Summary:** Built the user's "What's your sex?" design, UI only, with the cards of the goal step.
+- **Areas:** `src/features/onboarding/**`, `src/app/(app)/profile-setup/sex.tsx`
+- **Architecture impact:** None. The icon of `OptionCard` is optional.
+- **Decisions & assumptions:** No answer is picked at first. The error text has no design.
+- **Verification:** format, lint, types and tests ✅ (339) · Android emulator with a fake backend, light and dark ✅ · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Saving the answers.
 
 ### 2026-12-26 — fix(app): review against the project rules
 

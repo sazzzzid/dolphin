@@ -48,11 +48,11 @@ export function BirthDateStepScreen(): ReactElement {
     field.onChange(withExistingDay({ ...form.getValues('birthDate'), [part]: value }));
   };
 
-  // The backend can't store a profile yet, and the next step has no design. So this keeps nothing.
+  // Only checks the date. The backend can't store a profile yet.
   const submit = () => {
     // Takes what is in the band right now, also when a wheel still turns.
     form.setValue('birthDate', { ...form.getValues('birthDate'), ...turningParts.current });
-    void form.handleSubmit(() => router.navigate('/account'))();
+    void form.handleSubmit(() => router.navigate('/profile-setup/sex'))();
   };
 
   return (

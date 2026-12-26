@@ -3,6 +3,7 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 import { cn } from '@/shared/utils/cn';
 
 const TEXT_VARIANT_CLASS = {
+  hero: 'text-hero font-bold',
   display: 'text-display font-bold',
   h1: 'text-h1 font-bold',
   h2: 'text-h2 font-bold',
