@@ -28,6 +28,7 @@ export function Banner({ variant, message }: BannerProps): ReactElement {
 
   return (
     <View
+      accessible
       accessibilityRole={variant === 'error' || variant === 'offline' ? 'alert' : undefined}
       className="flex-row gap-3 rounded-md border border-border-strong bg-surface-elevated px-4 py-3"
     >

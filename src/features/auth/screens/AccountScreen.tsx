@@ -3,16 +3,16 @@ import { View } from 'react-native';
 
 import { CircleCheck } from 'lucide-react-native';
 
-import { useSessionStore } from '@/core/auth';
 import { Screen } from '@/shared/components/layout/Screen';
 import { Button, Text } from '@/shared/components/ui';
 import { useTheme } from '@/shared/theme';
 
 import { useLogout } from '../hooks/useLogout';
+import { useSignedInEmail } from '../hooks/useSignedInEmail';
 
 export function AccountScreen(): ReactElement {
   const { colors } = useTheme();
-  const email = useSessionStore((state) => (state.status === 'signedIn' ? state.user.email : null));
+  const email = useSignedInEmail();
   const { mutate: logout, isPending } = useLogout();
 
   return (

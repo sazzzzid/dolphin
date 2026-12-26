@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react';
 
+import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
+import { StepTransition } from '@/shared/components/layout/StepTransition';
+
 import { AuthHeader } from '../components/AuthHeader';
-import { AuthScreen } from '../components/AuthScreen';
 import { CheckEmail } from '../components/CheckEmail';
 import { EmailForm } from '../components/EmailForm';
 import { useEmailStep } from '../hooks/useEmailStep';
@@ -14,25 +16,31 @@ export function ForgotPasswordScreen(): ReactElement {
   const knownEmail = useKnownEmail();
   const { sentTo, isSent, markSent, changeEmail } = useEmailStep();
 
-  if (sentTo && isSent) {
-    return <CheckEmail kind="reset" email={sentTo} request={request} onChangeEmail={changeEmail} />;
-  }
+  const renderStep = () => {
+    if (sentTo && isSent) {
+      return (
+        <CheckEmail kind="reset" email={sentTo} request={request} onChangeEmail={changeEmail} />
+      );
+    }
 
-  return (
-    <AuthScreen>
-      <AuthHeader
-        leave="back"
-        onLeave={returnToSignIn}
-        title="Forgot password"
-        description="Enter your account email and we’ll send you a reset link."
-      />
-      <EmailForm
-        defaultEmail={sentTo ?? knownEmail}
-        submitTitle="Send reset link"
-        request={request}
-        isUnderTitle
-        onSent={markSent}
-      />
-    </AuthScreen>
-  );
+    return (
+      <ScrollScreen>
+        <AuthHeader
+          leave="back"
+          onLeave={returnToSignIn}
+          title="Forgot password"
+          description="Enter your account email and we’ll send you a reset link."
+        />
+        <EmailForm
+          defaultEmail={sentTo ?? knownEmail}
+          submitTitle="Send reset link"
+          request={request}
+          isUnderTitle
+          onSent={markSent}
+        />
+      </ScrollScreen>
+    );
+  };
+
+  return <StepTransition step={sentTo && isSent ? 'sent' : 'form'}>{renderStep()}</StepTransition>;
 }

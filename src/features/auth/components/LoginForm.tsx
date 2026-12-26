@@ -5,9 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 
-import { setSignInEmail } from '@/core/auth';
+import { setSignInEmail, useSessionStore } from '@/core/auth';
 import { type AppError, toAppError } from '@/core/errors';
-import { Banner } from '@/shared/components/feedback/Banner';
 import { FormInput } from '@/shared/components/form/FormInput';
 import { Button } from '@/shared/components/ui';
 import { useSubmitOnce } from '@/shared/hooks';
@@ -42,7 +41,10 @@ export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): 
     defaultValues: { email: defaultEmail, password: '' },
     mode: 'onTouched',
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors } = form.formState;
+  // Stays busy after signing in, so the form doesn't wake up for a moment before the page changes.
+  const isSignedIn = useSessionStore((session) => session.status === 'signedIn');
+  const isSubmitting = form.formState.isSubmitting || isSignedIn;
   const isLockedOut = secondsLeft > 0;
   // This message is about the timer, so it goes when the timer ends.
   const isLockoutOver = errors.root?.type === 'lockout' && !isLockedOut;
@@ -86,18 +88,18 @@ export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): 
 
   const openForgotPassword = () => {
     setSignInEmail(form.getValues('email').trim());
-    router.push('/forgot-password');
+    router.navigate('/forgot-password');
   };
 
   return (
     <AuthForm
       error={isLockoutOver ? undefined : errors.root}
+      notice={errors.root ? null : notice}
       submitTitle={isLockedOut ? `Try again in ${formatCountdown(secondsLeft)}` : 'Sign in'}
       isSubmitting={isSubmitting}
       isSubmitDisabled={isLockedOut}
       onSubmit={submit}
     >
-      {notice && !errors.root ? <Banner variant="info" message={notice} /> : null}
       <View>
         <View className="gap-4">
           <FormInput

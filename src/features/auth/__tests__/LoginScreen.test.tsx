@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Linking from 'expo-linking';
 import { Keyboard } from 'react-native';
+
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { type SessionEndReason, useSessionStore } from '@/core/auth';
@@ -18,7 +19,11 @@ jest.mock('expo-secure-store', () => ({
 }));
 jest.mock('expo-sqlite/kv-store', () => ({}));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useFocusEffect: jest.fn() }));
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
+  useFocusEffect: jest.fn(),
+  useNavigationContainerRef: jest.fn(),
+}));
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 393, height: 852 },

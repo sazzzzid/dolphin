@@ -1,14 +1,11 @@
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 
 /**
- * Leaves a finished step, such as a used link, so Back can't return to it. The start route then opens
- * sign in, or the app when someone is signed in.
+ * The first page. Everyone who is signed in gets the gym page, because the backend can't say yet who
+ * has a gym.
  */
-export function leaveAuthStep(): void {
-  if (router.canDismiss()) {
-    router.dismissAll();
-  }
-  router.replace('/');
+export function startPath(isSignedIn: boolean): Href {
+  return isSignedIn ? '/account' : '/login';
 }
 
 /** Returns to the login screen that is already open, with what was typed. */

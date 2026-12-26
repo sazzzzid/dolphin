@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
 import { Text } from '@/shared/components/ui';
+import { useFocusRing } from '@/shared/hooks';
 import { useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
@@ -32,6 +33,7 @@ export function FormInput<Input extends FieldValues, Output>({
   ...rest
 }: FormInputProps<Input, Output>): ReactElement {
   const { colors, colorScheme } = useTheme();
+  const revealFocusRing = useFocusRing();
   const {
     field: { ref, value, onChange, onBlur },
     fieldState,
@@ -42,58 +44,61 @@ export function FormInput<Input extends FieldValues, Output>({
   const RevealIcon = isRevealed ? EyeOff : Eye;
 
   return (
-    <View className="gap-2">
-      <Text variant="label">{label}</Text>
-      <View
-        className={cn(
-          'min-h-12 flex-row items-center rounded-md border border-border-strong bg-surface',
-          !editable && 'border-border bg-surface-muted',
-          error && 'border-destructive',
-        )}
-      >
-        <TextInput
-          ref={ref}
-          value={value}
-          onChangeText={onChange}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => {
-            setIsFocused(false);
-            onBlur();
-          }}
-          editable={editable}
-          secureTextEntry={secureTextEntry && !isRevealed}
-          accessibilityLabel={label}
-          accessibilityHint={error}
-          keyboardAppearance={colorScheme}
-          selectionColor={colors.primary}
+    <View>
+      <View className="gap-2">
+        <Text variant="label">{label}</Text>
+        <View
           className={cn(
-            'min-h-11 flex-1 px-4 text-base text-foreground',
-            !editable && 'text-foreground-secondary',
+            'min-h-12 flex-row items-center rounded-md border border-border-strong bg-surface',
+            !editable && 'border-border bg-surface-muted',
+            error && 'border-destructive',
           )}
-          {...rest}
-        />
-        {secureTextEntry ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={isRevealed ? 'Hide password' : 'Show password'}
-            onPress={() => setIsRevealed((wasRevealed) => !wasRevealed)}
-            className="w-12 items-center justify-center self-stretch active:opacity-pressed"
-          >
-            <RevealIcon size={20} color={colors.foregroundSecondary} />
-          </Pressable>
-        ) : null}
-        {isFocused ? (
-          // Drawn on top, so the thicker line doesn't move the text.
-          <View
-            pointerEvents="none"
+        >
+          <TextInput
+            ref={ref}
+            value={value}
+            onChangeText={onChange}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => {
+              setIsFocused(false);
+              onBlur();
+            }}
+            editable={editable}
+            secureTextEntry={secureTextEntry && !isRevealed}
+            accessibilityLabel={label}
+            accessibilityHint={error}
+            keyboardAppearance={colorScheme}
+            selectionColor={colors.primary}
             className={cn(
-              'absolute -inset-px rounded-md border-2 border-primary',
-              error && 'border-destructive',
+              'min-h-11 flex-1 px-4 text-body text-foreground',
+              !editable && 'text-foreground-secondary',
             )}
+            {...rest}
           />
-        ) : null}
+          {secureTextEntry ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isRevealed ? 'Hide password' : 'Show password'}
+              onPress={() => setIsRevealed((wasRevealed) => !wasRevealed)}
+              {...revealFocusRing}
+              className="w-12 items-center justify-center self-stretch rounded-md active:opacity-pressed"
+            >
+              <RevealIcon size={20} color={colors.foregroundSecondary} />
+            </Pressable>
+          ) : null}
+          {isFocused ? (
+            // Drawn on top, so the thicker line doesn't move the text.
+            <View
+              pointerEvents="none"
+              className={cn(
+                'absolute -inset-px rounded-md border-2 border-primary',
+                error && 'border-destructive',
+              )}
+            />
+          ) : null}
+        </View>
       </View>
-      {error ? <FormError message={error} /> : null}
+      <FormError message={error} />
     </View>
   );
 }

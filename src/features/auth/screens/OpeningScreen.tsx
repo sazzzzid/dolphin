@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { StatusBar } from 'expo-status-bar';
-import Animated, { FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { Spinner } from '@/shared/components/ui';
 import { DEFAULT_THEME, motion, themes } from '@/shared/theme';
@@ -18,15 +18,21 @@ type OpeningScreenProps = {
    * is drawn: Android draws nothing while the splash screen is up, so that would never happen.
    */
   onLogoReady: () => void;
+  /** For a retry. The first time it must be there at once, because it continues the splash screen. */
+  fadesIn?: boolean;
 };
 
 /**
  * Lies on top of the app while it starts and while the stored login is checked, then fades out. The
  * logo has the size and place it has on the splash screen (`app.config.ts`).
  */
-export function OpeningScreen({ onLogoReady }: OpeningScreenProps): ReactElement {
+export function OpeningScreen({ onLogoReady, fadesIn = false }: OpeningScreenProps): ReactElement {
   return (
-    <Animated.View exiting={FadeOut.duration(motion.base)} style={styles.cover}>
+    <Animated.View
+      entering={fadesIn ? FadeIn.duration(motion.base) : undefined}
+      exiting={FadeOut.duration(motion.base)}
+      style={styles.cover}
+    >
       <StatusBar style="light" />
       <View>
         <Logo onReady={onLogoReady} />

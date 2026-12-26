@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { StatusBar } from 'expo-status-bar';
@@ -59,10 +59,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     void SystemUI.setBackgroundColorAsync(theme.colors.background);
   }, [theme.colors.background]);
 
-  const value = useMemo(
-    () => ({ themeName, colorScheme: theme.colorScheme, colors: theme.colors }),
-    [themeName, theme],
-  );
+  const value = { themeName, colorScheme: theme.colorScheme, colors: theme.colors };
 
   return (
     <ThemeContext value={value}>

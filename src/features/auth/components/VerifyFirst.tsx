@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
 
 import { Mail } from 'lucide-react-native';
 
-import { Banner } from '@/shared/components/feedback/Banner';
+import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
+import { Fold } from '@/shared/components/layout/Fold';
+import { StepTransition } from '@/shared/components/layout/StepTransition';
 import { Button, Text } from '@/shared/components/ui';
 
 import { useHardwareBack } from '../hooks/useHardwareBack';
@@ -25,45 +26,47 @@ export function VerifyFirst({ email, onBack }: VerifyFirstProps): ReactElement {
 
   useHardwareBack(onBack);
 
-  // The same request carries over, so the next page shows "New link sent" and the countdown.
-  if (resend.hasSentLink) {
-    return (
-      <LinkSent
-        kind="verification"
-        email={email}
-        resend={resend}
-        onChangeEmail={onBack}
-        onBack={onBack}
-      />
-    );
-  }
+  const renderStep = () => {
+    // The same request carries over, so the next page shows "New link sent" and the countdown.
+    if (resend.hasSentLink) {
+      return (
+        <LinkSent
+          kind="verification"
+          email={email}
+          resend={resend}
+          onChangeEmail={onBack}
+          onBack={onBack}
+        />
+      );
+    }
 
-  return (
-    <AuthStatus
-      icon={Mail}
-      title="Verify your email first"
-      description="You need to verify your email before you can sign in. We can send you a new link."
-      footer={
-        <>
-          <Button
-            title="Send a new link"
-            isLoading={resend.status === 'sending'}
-            disabled={resend.secondsLeft > 0}
-            onPress={resend.sendLink}
-          />
-          <BackToSignIn onPress={onBack} />
-        </>
-      }
-    >
-      <View className="gap-4">
+    return (
+      <AuthStatus
+        icon={Mail}
+        title="Verify your email first"
+        description="You need to verify your email before you can sign in. We can send you a new link."
+        footer={
+          <>
+            <Button
+              title="Send a new link"
+              isLoading={resend.status === 'sending'}
+              disabled={resend.secondsLeft > 0}
+              onPress={resend.sendLink}
+            />
+            <BackToSignIn onPress={onBack} />
+          </>
+        }
+      >
         <EmailCard label="Email" email={email} onChange={onBack} />
-        {resend.problem ? <Banner {...resend.problem} /> : null}
-        {resend.status === 'blocked' ? null : (
-          <Text variant="bodySm" className="text-foreground-secondary">
+        <BannerSlot banner={resend.problem} className="pt-4" />
+        <Fold isOpen={resend.status !== 'blocked'}>
+          <Text variant="bodySm" className="pt-4 text-foreground-secondary">
             Your first link may be in your spam folder.
           </Text>
-        )}
-      </View>
-    </AuthStatus>
-  );
+        </Fold>
+      </AuthStatus>
+    );
+  };
+
+  return <StepTransition step={resend.hasSentLink ? 'sent' : 'ask'}>{renderStep()}</StepTransition>;
 }

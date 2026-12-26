@@ -8,3 +8,7 @@ export { RegisterScreen } from './screens/RegisterScreen';
 export { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 export { VerifyEmailScreen } from './screens/VerifyEmailScreen';
 export { useLinkToken } from './hooks/useLinkToken';
+export { useLogout } from './hooks/useLogout';
+export { useSignedInEmail } from './hooks/useSignedInEmail';
+export { useRouteGuard } from './hooks/useRouteGuard';
+export { startPath } from './navigation';

@@ -3,13 +3,13 @@ import type { ReactElement } from 'react';
 import { Ban, UserX } from 'lucide-react-native';
 
 import { env } from '@/core/config';
-import { Banner } from '@/shared/components/feedback/Banner';
+import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
 import { Button } from '@/shared/components/ui';
 
 import { AUTH_ERRORS } from '../constants';
 import { useHardwareBack } from '../hooks/useHardwareBack';
+import { useLeaveAuthStep } from '../hooks/useLeaveAuthStep';
 import { useOpenEmailApp } from '../hooks/useOpenEmailApp';
-import { leaveAuthStep } from '../navigation';
 import type { ClosedAccountKind } from '../services/authErrors.service';
 import { AuthStatus } from './AuthStatus';
 import { BackToSignIn } from './BackToSignIn';
@@ -36,12 +36,15 @@ type ClosedAccountProps = {
   onBack?: () => void;
 };
 
-export function ClosedAccount({ kind, onBack = leaveAuthStep }: ClosedAccountProps): ReactElement {
+export function ClosedAccount({ kind, onBack }: ClosedAccountProps): ReactElement {
   const supportEmail = env.EXPO_PUBLIC_SUPPORT_EMAIL;
   const { hasFailed, openEmailApp } = useOpenEmailApp(supportEmail);
   const canContactSupport = kind === 'suspended' && supportEmail !== undefined;
 
-  useHardwareBack(onBack);
+  const leaveAuthStep = useLeaveAuthStep();
+  const leave = onBack ?? leaveAuthStep;
+
+  useHardwareBack(leave);
 
   return (
     <AuthStatus
@@ -51,13 +54,17 @@ export function ClosedAccount({ kind, onBack = leaveAuthStep }: ClosedAccountPro
           {canContactSupport ? (
             <Button title="Contact support" onPress={() => void openEmailApp()} />
           ) : null}
-          <BackToSignIn onPress={onBack} />
+          <BackToSignIn onPress={leave} />
         </>
       }
     >
-      {canContactSupport && hasFailed ? (
-        <Banner variant="error" message={`${AUTH_ERRORS.noSupportEmailApp} ${supportEmail}.`} />
-      ) : null}
+      <BannerSlot
+        banner={
+          canContactSupport && hasFailed
+            ? { variant: 'error', message: `${AUTH_ERRORS.noSupportEmailApp} ${supportEmail}.` }
+            : null
+        }
+      />
     </AuthStatus>
   );
 }

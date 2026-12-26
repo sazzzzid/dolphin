@@ -3,11 +3,10 @@ import { View } from 'react-native';
 
 import type { LucideIcon } from 'lucide-react-native';
 
+import { PageTitle } from '@/shared/components/layout/PageTitle';
+import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
 import { useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
-
-import { AuthScreen } from './AuthScreen';
-import { PageTitle } from './PageTitle';
 
 const TONE = {
   primary: { box: 'bg-primary-subtle', icon: 'primary' },
@@ -37,7 +36,7 @@ export function AuthStatus({
   const { colors } = useTheme();
 
   return (
-    <AuthScreen footer={<View className="gap-3">{footer}</View>}>
+    <ScrollScreen footer={<View className="gap-3">{footer}</View>}>
       <View
         accessible={false}
         importantForAccessibility="no-hide-descendants"
@@ -47,6 +46,6 @@ export function AuthStatus({
       </View>
       <PageTitle title={title} description={description} className="my-6" />
       {children}
-    </AuthScreen>
+    </ScrollScreen>
   );
 }

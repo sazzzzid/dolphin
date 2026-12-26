@@ -7,7 +7,11 @@ import { CheckEmail } from '../components/CheckEmail';
 import { AUTH_ERRORS } from '../constants';
 import { useResendVerification } from '../hooks/useResendVerification';
 
-jest.mock('expo-router', () => ({ router: {}, useFocusEffect: jest.fn() }));
+jest.mock('expo-router', () => ({
+  router: {},
+  useFocusEffect: jest.fn(),
+  useNavigationContainerRef: jest.fn(),
+}));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
 
 const METRICS = {

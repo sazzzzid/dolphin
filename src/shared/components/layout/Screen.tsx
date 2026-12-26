@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
+
 import type { Edges } from 'react-native-safe-area-context';
 
 import { SafeAreaView } from '@/shared/theme/interop';

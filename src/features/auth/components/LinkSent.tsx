@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
 
 import { Mail } from 'lucide-react-native';
 
-import { Banner } from '@/shared/components/feedback/Banner';
+import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
+import { Fold } from '@/shared/components/layout/Fold';
 import { Button, Text } from '@/shared/components/ui';
 
 import { AUTH_ERRORS } from '../constants';
@@ -55,6 +55,9 @@ export function LinkSent({
     resend.problem ??
     (hasNoEmailApp ? ({ variant: 'error', message: AUTH_ERRORS.noEmailApp } as const) : null);
 
+  const success =
+    status === 'sent' ? ({ variant: 'success', message: COPY[kind].newLinkSent } as const) : null;
+
   useHardwareBack(onChangeEmail);
 
   return (
@@ -78,18 +81,13 @@ export function LinkSent({
         </>
       }
     >
-      <View className="gap-4">
-        <EmailCard label={COPY[kind].emailLabel} email={email} onChange={onChangeEmail} />
-        {problem ? <Banner {...problem} /> : null}
-        {status === 'sent' && !problem ? (
-          <Banner variant="success" message={COPY[kind].newLinkSent} />
-        ) : null}
-        {status === 'blocked' ? null : (
-          <Text variant="bodySm" className="text-foreground-secondary">
-            Can’t find it? Check your spam folder.
-          </Text>
-        )}
-      </View>
+      <EmailCard label={COPY[kind].emailLabel} email={email} onChange={onChangeEmail} />
+      <BannerSlot banner={problem ?? success} className="pt-4" />
+      <Fold isOpen={status !== 'blocked'}>
+        <Text variant="bodySm" className="pt-4 text-foreground-secondary">
+          Can’t find it? Check your spam folder.
+        </Text>
+      </Fold>
     </AuthStatus>
   );
 }

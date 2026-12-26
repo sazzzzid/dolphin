@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Pressable, type PressableProps } from 'react-native';
 
+import { useFocusRing } from '@/shared/hooks';
 import { type ThemeColors, useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
@@ -19,6 +20,7 @@ const BUTTON_VARIANT = {
     spinner: 'foreground',
   },
   ghost: { box: '', title: 'text-primary', spinner: 'primary' },
+  link: { box: '', title: 'text-primary underline', spinner: 'primary' },
 } as const satisfies Record<string, { box: string; title: string; spinner: keyof ThemeColors }>;
 
 type ButtonProps = Omit<PressableProps, 'children'> & {
@@ -38,6 +40,7 @@ export function Button({
   ...rest
 }: ButtonProps): ReactElement {
   const { colors } = useTheme();
+  const focusRing = useFocusRing();
   const style = BUTTON_VARIANT[variant];
   const isDisabled = Boolean(disabled) && !isLoading;
 
@@ -46,6 +49,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ busy: isLoading, disabled: isLoading || isDisabled }}
       disabled={isLoading || isDisabled}
+      {...focusRing}
       className={cn(
         'min-h-12 flex-row items-center justify-center gap-2 rounded-md px-4 py-3 active:opacity-pressed',
         style.box,

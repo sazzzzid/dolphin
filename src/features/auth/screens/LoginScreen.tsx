@@ -4,10 +4,11 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { forgetEndReason, type SessionEndReason, useSessionStore } from '@/core/auth';
+import { HideWithKeyboard } from '@/shared/components/layout/HideWithKeyboard';
+import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
+import { StepTransition } from '@/shared/components/layout/StepTransition';
 import { Text } from '@/shared/components/ui';
-import { useKeyboardVisible } from '@/shared/hooks';
 
-import { AuthScreen } from '../components/AuthScreen';
 import { ClosedAccount } from '../components/ClosedAccount';
 import { LinkPrompt } from '../components/LinkPrompt';
 import { LoginForm } from '../components/LoginForm';
@@ -39,13 +40,9 @@ export function LoginScreen(): ReactElement {
   const [endReason, setEndReason] = useState(lastSession.reason);
   const [block, setBlock] = useState(() => toFirstBlock(endReason));
   const [email, setEmail] = useState(lastSession.email);
-  const isKeyboardVisible = useKeyboardVisible();
   const showForm = () => setBlock(null);
 
   useEffect(() => forgetEndReason(), []);
-
-  if (block === 'unverified') return <VerifyFirst email={email} onBack={showForm} />;
-  if (block) return <ClosedAccount kind={block} onBack={showForm} />;
 
   const showBlock = (nextBlock: LoginBlock, blockedEmail: string) => {
     setEmail(blockedEmail);
@@ -53,29 +50,35 @@ export function LoginScreen(): ReactElement {
     setBlock(nextBlock);
   };
 
-  return (
-    <AuthScreen
-      footer={
-        <LinkPrompt
-          question="New to FitMyFeat?"
-          linkTitle="Create account"
-          onPress={() => router.push('/register')}
+  const renderStep = () => {
+    if (block === 'unverified') return <VerifyFirst email={email} onBack={showForm} />;
+    if (block) return <ClosedAccount kind={block} onBack={showForm} />;
+    return (
+      <ScrollScreen
+        footer={
+          <LinkPrompt
+            question="New to FitMyFeat?"
+            linkTitle="Create account"
+            onPress={() => router.navigate('/register')}
+          />
+        }
+      >
+        <HideWithKeyboard>
+          <View className="pb-3 pt-5">
+            <Logo />
+          </View>
+        </HideWithKeyboard>
+        <Text variant="h1" className="mb-6 mt-5">
+          Sign in
+        </Text>
+        <LoginForm
+          defaultEmail={email}
+          notice={endReason === 'expired' || endReason === 'revoked' ? NOTICE[endReason] : null}
+          onBlocked={showBlock}
         />
-      }
-    >
-      {isKeyboardVisible ? null : (
-        <View className="mb-3 mt-5">
-          <Logo />
-        </View>
-      )}
-      <Text variant="h1" className="mb-6 mt-5">
-        Sign in
-      </Text>
-      <LoginForm
-        defaultEmail={email}
-        notice={endReason === 'expired' || endReason === 'revoked' ? NOTICE[endReason] : null}
-        onBlocked={showBlock}
-      />
-    </AuthScreen>
-  );
+      </ScrollScreen>
+    );
+  };
+
+  return <StepTransition step={block ?? 'form'}>{renderStep()}</StepTransition>;
 }

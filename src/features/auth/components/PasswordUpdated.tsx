@@ -5,10 +5,12 @@ import { CircleCheck } from 'lucide-react-native';
 import { Button } from '@/shared/components/ui';
 
 import { useHardwareBack } from '../hooks/useHardwareBack';
-import { leaveAuthStep } from '../navigation';
+import { useLeaveAuthStep } from '../hooks/useLeaveAuthStep';
 import { AuthStatus } from './AuthStatus';
 
 export function PasswordUpdated(): ReactElement {
+  const leaveAuthStep = useLeaveAuthStep();
+
   // Back would otherwise return to "Check your email", which is finished.
   useHardwareBack(leaveAuthStep);
 

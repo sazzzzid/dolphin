@@ -7,15 +7,14 @@ import { useSessionStore } from '@/core/auth';
 import { VerifyEmailScreen } from '../screens/VerifyEmailScreen';
 
 const mockRouter = {
-  canDismiss: jest.fn(() => true),
-  dismissAll: jest.fn(),
-  replace: jest.fn(),
+  navigate: jest.fn(),
 };
 jest.mock('expo-router', () => ({
   get router() {
     return mockRouter;
   },
   useFocusEffect: jest.fn(),
+  useNavigationContainerRef: () => ({ getRootState: () => undefined }),
 }));
 
 const METRICS = {
@@ -49,7 +48,7 @@ const press = (name: string) => fireEvent.press(screen.getByRole('button', { nam
 beforeEach(() => {
   useSessionStore.setState({ status: 'signedOut', reason: null, email: null }, true);
   mockFetch.mockReset();
-  mockRouter.replace.mockClear();
+  mockRouter.navigate.mockClear();
   globalThis.fetch = mockFetch as typeof fetch;
   queryClient = new QueryClient();
 });
@@ -72,7 +71,7 @@ it('verifies the token from the link once, then offers sign in', async () => {
   expect(url).toMatch(/\/v1\/auth\/verify-email$/);
   expect(JSON.parse(options.body as string)).toEqual({ token: 't1' });
   await press('Sign in');
-  expect(mockRouter.replace).toHaveBeenCalledWith('/');
+  expect(mockRouter.navigate).toHaveBeenCalledWith('/login');
 });
 
 it('treats a link without a token as dead, without asking the backend', async () => {

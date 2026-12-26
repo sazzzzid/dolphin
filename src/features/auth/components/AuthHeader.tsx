@@ -3,9 +3,8 @@ import { View } from 'react-native';
 
 import { ArrowLeft, X } from 'lucide-react-native';
 
+import { PageTitle } from '@/shared/components/layout/PageTitle';
 import { IconButton } from '@/shared/components/ui';
-
-import { PageTitle } from './PageTitle';
 
 const LEAVE = {
   back: { icon: ArrowLeft, accessibilityLabel: 'Back' },

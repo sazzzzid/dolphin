@@ -10,7 +10,11 @@ import { AUTH_ERRORS } from '../constants';
 import { ForgotPasswordScreen } from '../screens/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
 
-jest.mock('expo-router', () => ({ router: {}, useFocusEffect: jest.fn() }));
+jest.mock('expo-router', () => ({
+  router: {},
+  useFocusEffect: jest.fn(),
+  useNavigationContainerRef: jest.fn(),
+}));
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 393, height: 852 },
