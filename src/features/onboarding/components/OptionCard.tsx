@@ -25,7 +25,7 @@ function FadingLayer({ isVisible, children }: FadingLayerProps): ReactElement {
         styles.layer,
         {
           opacity: isVisible ? 1 : 0,
-          transitionDuration: isMotionReduced ? 0 : motion.fast,
+          transitionDuration: isMotionReduced ? 0 : motion.base,
         },
       ]}
     >

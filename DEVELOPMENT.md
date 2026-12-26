@@ -23,12 +23,12 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | gym | in progress | `/join-gym`: codes on the membership card, waiting, approved, rejected, cancelling and every error. **It talks to a mock** (`fetchers/joinRequest.mock.ts`, which lists the test codes). |
 | onboarding | in progress | All 13 questions of profile setup, "Check your details" and the plan (`/profile-setup/[step]`), with the answers kept on the phone. Missing: calories in the plan, and sending the answers. |
 | home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home shows the membership card, the other tabs only have a title. The streak is always 0 and the bell does nothing. Check-in shows the card on Home, or opens `/join-gym` without a gym. No QR code yet. |
-| workouts | planned | Folder and empty public barrel only. |
-| nutrition | planned | Folder and empty public barrel only. |
-| progress | planned | Folder and empty public barrel only. |
-| profile | planned | Folder and empty public barrel only. |
-| notifications | planned | Folder and empty public barrel only. |
-| subscription | planned | Folder and empty public barrel only. |
+| workouts | planned | No folder yet. |
+| nutrition | planned | No folder yet. |
+| progress | planned | No folder yet. |
+| profile | planned | No folder yet. |
+| notifications | planned | No folder yet. |
+| subscription | planned | No folder yet. |
 | preferences | in progress | Theme preference store, used by `ThemeProvider`. |
 
 ## Data & versions
@@ -56,12 +56,12 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 ## Tech debt & known issues
 
+- Four packages are not used anywhere yet: `@shopify/flash-list`, `@shopify/react-native-skia`, `expo-notifications` and `expo-web-browser`. Skia is large. Removing them needs a new native build, so ask first.
 - After a restart the app opens the gym page again, also for someone who has finished profile setup. It needs the backend to say who has a gym and a profile.
 - With text at 200% on a small phone, the membership card slides over the clock when its page is scrolled.
 - Jest doesn't run Reanimated's worklets. Calling a normal function inside one only crashes on a phone, so new animations must be tried there.
 - The profile answers are JSON in SecureStore, although `security-auth.md` allows only tokens and keys there. They hold health details, and no other storage in the app is encrypted. Move them to the backend, or to an encrypted database.
 - `app.config.ts` does not set `android.allowBackup: false`, which `security-auth.md` asks for. It needs a new native build.
-- 59 empty `.gitkeep` files remain in planned features, although `architecture.md` says to have none.
 - Android can empty a page that is removed while it is on screen, before its slide starts. So never use `router.replace` on a visible page: push the new one and remove the old one after the slide (`useRouteGuard`, `useLeaveAuthStep`).
 - When an email link starts the app, the first page may still show a short gap on leaving. Not checked with a real cold start.
 - On Android, the underline of "Skip for now" can disappear when the phone changes from light to dark while the screen is open.
@@ -77,7 +77,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - "Open email app" opens a new message on Android, not the inbox. The inbox needs `expo-intent-launcher`.
 - Jest loads Reanimated through mocks in `jest.env.js`, because its own resolver doesn't work with pnpm.
 - Register page text is plain English, not `t()`, because `i18next` is not installed.
-- `src/core/db`, `logger` and `notifications` are empty modules.
+- There is no `core/logger` yet, although `security-auth.md` wants all logging to go through it. Nothing logs so far.
 - `ui-design-system.md` says to use one font family per weight and never `fontWeight`. That is outdated: the `expo-font` plugin gives Android one family with several weights.
 - A changed font size or colour token only shows after `npx expo start --clear`.
 - In development, `.env.local` wins over variables set in the terminal. To test with a fake backend, use `EXPO_NO_DOTENV=1` with `--no-dev`.
@@ -85,6 +85,19 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — refactor(app): review against the rules, calmer animations
+
+- **Type:** refactor, perf, test
+- **Summary:** Checked the redesign against `.claude/rules`, removed what nothing uses, and made the animations slower and smoother.
+- **Removed:** 59 `.gitkeep` files, 10 empty or unused barrels, unused exports, and leftovers of the old question pages in `FormInput` and `ScrollScreen`.
+- **Animations:** All durations come from one scale (`motion`, with the new `gentle` 700 ms and `long` 1000 ms). Things that travel start softly now. The card is cheaper to draw, and the next question is built one frame after its answer starts to fly.
+- **Late frames, Android emulator with real graphics, before → after:** sending 3.7 → 1.8 %, approval 3.2 → 0.5 %, 13 questions 5.2 → 2.4 %, plan and Home 4.3 → 2.9 %. One run each.
+- **Architecture impact:** `useCardMotion` is split into `useCardPosition` and `useCelebration`. `useProfileSetup` holds the way through the questions, so the screen only draws.
+- **Decisions & assumptions:** Slower than the times in the design brief (user). Drawing the floating card as one texture was tried and taken out: it made the spin slower.
+- **Verification:** format, lint, types and tests ✅ (481) · unused-code check (knip, not installed in the project) ✅ · Android emulator ✅ · iOS and a real phone ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Texts through `t()`, once `i18next` may be installed.
 
 ### 2026-12-26 — feat(onboarding): details, plan and the card on Home
 

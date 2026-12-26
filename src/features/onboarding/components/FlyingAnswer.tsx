@@ -4,8 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { type CSSAnimationProperties, cubicBezier } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
-
-const FLIGHT_MS = 560;
+import { motion } from '@/shared/theme';
 
 type FlyingAnswerProps = {
   label: string;
@@ -26,13 +25,13 @@ export function FlyingAnswer({ label, target, onArrive }: FlyingAnswerProps): Re
         transform: [{ translateX: target.x }, { translateY: target.y }, { scale: 0.2 }],
       },
     },
-    animationDuration: `${FLIGHT_MS}ms`,
-    animationTimingFunction: cubicBezier(0.5, 0, 0.6, 1),
+    animationDuration: motion.long,
+    animationTimingFunction: cubicBezier(0.45, 0, 0.35, 1),
     animationFillMode: 'forwards',
   }));
 
   useEffect(() => {
-    const timer = setTimeout(() => arrive(), FLIGHT_MS);
+    const timer = setTimeout(() => arrive(), motion.long);
     return () => clearTimeout(timer);
   }, []);
 

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { type CSSAnimationProperties } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
+import { motion } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 const STAMP_ON: CSSAnimationProperties = {
@@ -12,7 +13,7 @@ const STAMP_ON: CSSAnimationProperties = {
     '70%': { opacity: 1, transform: [{ scale: 0.9 }, { rotate: '-9deg' }] },
     '100%': { opacity: 1, transform: [{ scale: 1 }, { rotate: '-7deg' }] },
   },
-  animationDuration: '320ms',
+  animationDuration: motion.slow,
 };
 
 type CardTagProps = {

@@ -3,10 +3,10 @@ import { View, type ViewProps } from 'react-native';
 
 import Animated, { type CSSTransitionProperties, useReducedMotion } from 'react-native-reanimated';
 
+import { motion } from '@/shared/theme';
 import { CSS_EASE_OUT } from '@/shared/theme/motion';
 import { cn } from '@/shared/utils/cn';
 
-const GROW_MS = 500;
 const GROW: CSSTransitionProperties = {
   transitionProperty: 'transform',
   transitionTimingFunction: CSS_EASE_OUT,
@@ -36,7 +36,7 @@ export function ProgressBar({ value, max, className, ...rest }: ProgressBarProps
           GROW,
           {
             transform: [{ translateX: `${(value / max - 1) * 100}%` }],
-            transitionDuration: isMotionReduced ? 0 : GROW_MS,
+            transitionDuration: isMotionReduced ? 0 : motion.gentle,
           },
         ]}
       >

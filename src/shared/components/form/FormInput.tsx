@@ -6,7 +6,7 @@ import { type Control, type FieldValues, type Path, useController } from 'react-
 
 import { Text } from '@/shared/components/ui';
 import { useFocusRing } from '@/shared/hooks';
-import { useTheme, useTypeface } from '@/shared/theme';
+import { useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 import { FormError } from './FormError';
@@ -33,7 +33,6 @@ export function FormInput<Input extends FieldValues, Output>({
   ...rest
 }: FormInputProps<Input, Output>): ReactElement {
   const { colors, colorScheme } = useTheme();
-  const isBrand = useTypeface() === 'brand';
   const revealFocusRing = useFocusRing();
   const {
     field: { ref, value, onChange, onBlur },
@@ -72,7 +71,6 @@ export function FormInput<Input extends FieldValues, Output>({
             selectionColor={colors.primary}
             className={cn(
               'min-h-11 flex-1 px-4 text-body text-foreground',
-              isBrand && 'font-body',
               !editable && 'text-foreground-secondary',
             )}
             {...rest}

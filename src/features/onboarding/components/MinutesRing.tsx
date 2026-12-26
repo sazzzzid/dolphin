@@ -10,7 +10,7 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 
 import { Text } from '@/shared/components/ui';
-import { useTheme } from '@/shared/theme';
+import { motion, useTheme } from '@/shared/theme';
 import { EASE_OUT } from '@/shared/theme/motion';
 
 import { WORKOUT_SCALE } from '../constants';
@@ -23,7 +23,6 @@ const RADIUS = 116;
 const LENGTH = 2 * Math.PI * RADIUS;
 /** The round end of the line reaches this much further. */
 const CAP = STROKE / 2;
-const MOVE_MS = 350;
 const MAX_FONT_SCALE = 1.1;
 
 /** A ring that fills up with the minutes, like a watch with two hours. */
@@ -34,7 +33,9 @@ export function MinutesRing({ minutes }: { minutes: number }): ReactElement {
 
   useEffect(() => {
     const next = minutes / WORKOUT_SCALE.max;
-    share.set(isMotionReduced ? next : withTiming(next, { duration: MOVE_MS, easing: EASE_OUT }));
+    share.set(
+      isMotionReduced ? next : withTiming(next, { duration: motion.slow, easing: EASE_OUT }),
+    );
   }, [minutes, share, isMotionReduced]);
 
   const arcProps = useAnimatedProps(() => ({

@@ -9,7 +9,11 @@ export const CARD_HEIGHT = 207;
 export const CARD_COLORS = {
   background: 'linear-gradient(135deg, #2B3134 0%, #1A1E20 55%, #121517 100%)',
   edge: '#4A5255',
-  plate: '#30373A',
-  plateInside: '#171B1D',
+  // Already mixed with the background. Making the plate see-through would cost an extra layer in
+  // every frame.
+  plate: '#292F32',
+  plateInside: '#1A1E20',
+  plateHole: '#131719',
+  plateArc: '#87A633',
   shine: 'linear-gradient(90deg, rgba(204,255,61,0), rgba(204,255,61,0.5), rgba(204,255,61,0))',
 } as const;

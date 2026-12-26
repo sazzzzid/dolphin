@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
-import { useTheme } from '@/shared/theme';
+import { motion, useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
@@ -24,7 +24,7 @@ const SHAKE: CSSAnimationProperties = {
     '80%': at(4),
     '100%': at(0),
   },
-  animationDuration: '380ms',
+  animationDuration: motion.slow,
 };
 
 type NameQuestionProps = {

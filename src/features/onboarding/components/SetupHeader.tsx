@@ -12,8 +12,8 @@ type SetupHeaderProps = {
   /** Counts from 1. */
   step: number;
   stepCount: number;
-  /** Left out on the first question, which has no back arrow. */
-  onBack?: () => void;
+  /** `null` on the first question, which has no back arrow. */
+  onBack: (() => void) | null;
 };
 
 /** The top of every question. It stays while the questions change. */

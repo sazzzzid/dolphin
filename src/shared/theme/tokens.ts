@@ -13,10 +13,13 @@ export const opacity = {
   scrim: 0.6,
 } as const;
 
+/** In milliseconds. `gentle` and `long` are for things that travel over the screen. */
 export const motion = {
   fast: 150,
   base: 250,
   slow: 400,
+  gentle: 700,
+  long: 1000,
 } as const;
 
 export const shadows = {

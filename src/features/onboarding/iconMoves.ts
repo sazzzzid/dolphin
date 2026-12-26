@@ -14,12 +14,12 @@ const pose = ({ scaleX = 1, scaleY = 1, y = 0, rotate = 0, skew = 0 }: Pose = {}
 });
 const grown = (scale: number, rotate = 0) => pose({ scaleX: scale, scaleY: scale, rotate });
 
-const move = (
-  animationName: Record<string, ReturnType<typeof pose>>,
-  animationDuration: CSSAnimationProperties['animationDuration'] = '900ms',
-): CSSAnimationProperties => ({
+const MOVE_MS = 1200;
+
+const move = (animationName: Record<string, ReturnType<typeof pose>>): CSSAnimationProperties => ({
   animationName: { '0%': pose(), '100%': pose(), ...animationName },
-  animationDuration,
+  animationDuration: MOVE_MS,
+  animationTimingFunction: 'ease-in-out',
 });
 
 /** The short movement of an icon when its answer is picked. */
@@ -33,7 +33,7 @@ export const ICON_MOVES = {
   lift: move({ '25%': pose({ y: 5 }), '55%': pose({ y: -9 }), '70%': pose({ y: -9 }) }),
   flex: move({ '25%': grown(1.35, -10), '45%': pose(), '70%': grown(1.35, -10) }),
   beat: move({ '15%': grown(1.3), '30%': pose(), '45%': grown(1.3), '60%': pose() }),
-  swing: move({ '50%': grown(1.2, 16), '75%': pose({ rotate: -12 }) }, '800ms'),
+  swing: move({ '50%': grown(1.2, 16), '75%': pose({ rotate: -12 }) }),
 } as const;
 
 export type IconMove = keyof typeof ICON_MOVES;

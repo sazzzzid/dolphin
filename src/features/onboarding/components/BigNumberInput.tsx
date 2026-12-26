@@ -16,7 +16,7 @@ import { toTypedDigits } from '../services/typing.service';
 /** Bigger than this, the number would run into the ruler. */
 const MAX_FONT_SCALE = 1.2;
 
-export type NumberFieldRef = RefObject<ComponentRef<typeof TextInput> | null>;
+type NumberFieldRef = RefObject<ComponentRef<typeof TextInput> | null>;
 
 type BigNumberInputProps = {
   ref?: NumberFieldRef;

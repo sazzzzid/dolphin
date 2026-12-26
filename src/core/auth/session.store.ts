@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type SessionUser = { id: string; email: string };
+type SessionUser = { id: string; email: string };
 
 /** Why the backend ended a session. `null` when the user signed out or never signed in. */
 export type SessionEndReason = 'expired' | 'revoked' | 'suspended' | 'deleted';

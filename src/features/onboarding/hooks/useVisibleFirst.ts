@@ -5,7 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useQuestionFlow } from './useQuestionFlow';
 
 /** After this, the old question is gone, the new one is in place and the answer has landed. */
-const PAGE_CHANGE_MS = 800;
+const PAGE_CHANGE_MS = 1200;
 
 /**
  * For a wheel or a ruler with many lines. Drawing them all takes long enough to stop the page change

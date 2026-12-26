@@ -13,7 +13,7 @@ import Animated, {
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { Text } from '@/shared/components/ui';
-import { useTheme } from '@/shared/theme';
+import { motion, useTheme } from '@/shared/theme';
 import { formatShortDate } from '@/shared/utils';
 
 import { formatWeight, type WeightPlan } from '../services/weight.service';
@@ -31,8 +31,7 @@ const LONGEST_WAY = 210;
 const PX_PER_WEEK = 7;
 /** Longer than any line in the chart can be. */
 const DASH = 480;
-const DRAW_MS = 1000;
-const DRAW_DELAY_MS = 250;
+const DRAW_MS = 1500;
 const MAX_FONT_SCALE = 1.2;
 
 /** From the drawing's own size to percent, so the texts stay with the line on every phone. */
@@ -49,7 +48,7 @@ export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps
   useEffect(() => {
     if (isMotionReduced) return;
     const draw = { duration: DRAW_MS, easing: Easing.inOut(Easing.ease) };
-    drawn.set(withDelay(DRAW_DELAY_MS, withTiming(1, draw)));
+    drawn.set(withDelay(motion.gentle, withTiming(1, draw)));
   }, [drawn, isMotionReduced]);
 
   const isLoss = plan.changeKg <= 0;

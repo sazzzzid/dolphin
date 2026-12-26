@@ -68,7 +68,7 @@ export function StepSlider({
   const handleAccessibilityAction = ({ nativeEvent }: AccessibilityActionEvent) =>
     change(value + (nativeEvent.actionName === 'increment' ? step : -step));
 
-  const glide = { transitionDuration: isMotionReduced ? 0 : motion.fast };
+  const glide = { transitionDuration: isMotionReduced ? 0 : motion.base };
 
   return (
     <GestureDetector gesture={gesture}>

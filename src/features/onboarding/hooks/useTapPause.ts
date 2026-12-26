@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 
-const TAP_PAUSE_MS = 400;
+import { motion } from '@/shared/theme';
 
 type TapPause = {
   start: () => void;
@@ -16,7 +16,7 @@ export function useTapPause(): TapPause {
 
   return {
     start: () => {
-      endsAtMs.current = Date.now() + TAP_PAUSE_MS;
+      endsAtMs.current = Date.now() + motion.slow;
     },
     isOver: () => Date.now() >= endsAtMs.current,
   };

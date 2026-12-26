@@ -7,6 +7,7 @@ import Animated, {
   useReducedMotion,
 } from 'react-native-reanimated';
 
+import { motion } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 const WIDTH = 361;
@@ -16,15 +17,13 @@ const PLATE_WIDTH = 11;
 const PLATE_GAP = 3;
 /** Where the first plate is, counted from the side of the bar. */
 const FIRST_PLATE_X = 112;
-/** The bar arrives first, and then the plates. */
-const FIRST_DROP_MS = 260;
-const PLATE_STEP_MS = 40;
+const PLATE_STEP_MS = 70;
 
 const DROP: CSSTransitionProperties = {
   transitionProperty: ['transform', 'opacity'],
-  transitionDuration: 450,
+  transitionDuration: motion.gentle,
   // Goes a little too far, and settles.
-  transitionTimingFunction: cubicBezier(0.3, 1.5, 0.5, 1),
+  transitionTimingFunction: cubicBezier(0.3, 1.3, 0.5, 1),
 };
 
 const getPlateClass = (index: number): string => {
@@ -67,7 +66,8 @@ export function Barbell({ plateCount }: { plateCount: number }): ReactElement {
   const scale = width / WIDTH;
 
   useEffect(() => {
-    const timer = setTimeout(() => setHasArrived(true), FIRST_DROP_MS);
+    // The bar arrives first, and then the plates.
+    const timer = setTimeout(() => setHasArrived(true), motion.gentle);
     return () => clearTimeout(timer);
   }, []);
 

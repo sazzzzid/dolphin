@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { renderQuestion } from './renderQuestion';
@@ -35,7 +35,7 @@ it('starts on the date of the design and continues with it', async () => {
   expectDate('14', 'March', '1998');
 
   await pressContinue();
-  expect(router.setParams).toHaveBeenCalledWith({ step: 'sex' });
+  await waitFor(() => expect(router.setParams).toHaveBeenCalledWith({ step: 'sex' }));
 });
 
 it('turns each wheel on its own', async () => {

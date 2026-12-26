@@ -11,15 +11,16 @@ import Animated, {
 
 import { Text } from '@/shared/components/ui';
 import { useFocusRing } from '@/shared/hooks';
+import { motion } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
-const FOLD_MS = 420;
-const FOLD_STEP_MS = 45;
+const FOLD_STEP_MS = 60;
 const DISTANCE_PER_ROW = 30;
 const FOLDED_SCALE = 0.3;
 
 /** How long it takes until the last row is in the card. */
-export const getFoldMs = (rowCount: number): number => FOLD_MS + (rowCount - 1) * FOLD_STEP_MS;
+export const getFoldMs = (rowCount: number): number =>
+  motion.gentle + (rowCount - 1) * FOLD_STEP_MS;
 
 type DetailRowProps = {
   label: string;
@@ -46,7 +47,7 @@ export function DetailRow({
 
   useEffect(() => {
     if (!isFolding) return;
-    const timing = { duration: FOLD_MS, easing: Easing.bezier(0.5, 0, 0.8, 0.4) };
+    const timing = { duration: motion.gentle, easing: Easing.bezier(0.5, 0, 0.8, 0.4) };
     fold.set(withDelay(index * FOLD_STEP_MS, withTiming(1, timing)));
   }, [fold, index, isFolding]);
 

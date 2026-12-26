@@ -147,7 +147,7 @@ const toKebab = (value: string) => value.replace(/[A-Z]/g, (char) => `-${char.to
 export const tokenClassName = (token: keyof ThemeColors) => toKebab(token);
 export const cssVarName = (token: keyof ThemeColors) => `--color-${toKebab(token)}`;
 
-export const hexToRgbTriplet = (hex: Hex) => {
+const hexToRgbTriplet = (hex: Hex) => {
   const value = Number.parseInt(hex.slice(1), 16);
   return `${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255}`;
 };

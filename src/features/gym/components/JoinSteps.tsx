@@ -10,7 +10,7 @@ import { cn } from '@/shared/utils/cn';
 
 const PULSE: CSSAnimationProperties = {
   animationName: { from: { transform: [{ scale: 1 }] }, to: { transform: [{ scale: 0.4 }] } },
-  animationDuration: '1.2s',
+  animationDuration: '1.6s',
   animationIterationCount: 'infinite',
   animationDirection: 'alternate',
   animationTimingFunction: 'ease-in-out',

@@ -18,7 +18,7 @@ type QueryValue = string | number | boolean | null | undefined;
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 /** Always starts with "/", so a request can only go to our own backend. */
 export type ApiPath = `/${string}`;
-export type QueryParams = Record<string, QueryValue | readonly QueryValue[]>;
+type QueryParams = Record<string, QueryValue | readonly QueryValue[]>;
 
 export type HttpRequest = {
   method: HttpMethod;

@@ -6,6 +6,7 @@ import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-n
 import { haptics } from '@/core/haptics';
 import { Text } from '@/shared/components/ui';
 import { useFocusRing } from '@/shared/hooks';
+import { motion } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 const POP: CSSAnimationProperties = {
@@ -15,7 +16,7 @@ const POP: CSSAnimationProperties = {
     '70%': { transform: [{ scale: 0.97 }] },
     '100%': { transform: [{ scale: 1 }] },
   },
-  animationDuration: '350ms',
+  animationDuration: motion.slow,
 };
 
 type ChoiceChipProps = { title: string; isSelected: boolean; onPress: () => void };

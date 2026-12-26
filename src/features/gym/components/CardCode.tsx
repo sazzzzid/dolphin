@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
+import { motion } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 import { CODE_LENGTH } from '../constants';
@@ -15,7 +16,7 @@ const STAMP_IN: CSSAnimationProperties = {
     '70%': { opacity: 1, transform: [{ scale: 0.9 }] },
     '100%': { opacity: 1, transform: [{ scale: 1 }] },
   },
-  animationDuration: '220ms',
+  animationDuration: motion.base,
 };
 
 const POSITIONS = Array.from({ length: CODE_LENGTH }, (_, position) => position);
