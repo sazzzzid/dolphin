@@ -112,7 +112,7 @@ export function BigNumberInput({
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         autoComplete="off"
         style={styles.number}
-        className="p-0 text-hero font-bold text-foreground"
+        className="p-0 font-heading text-heading-hero font-bold text-foreground"
       />
       <Text
         variant="h3"

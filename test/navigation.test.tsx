@@ -4,6 +4,11 @@ import { renderRouter } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
 
 import AppLayout from '@/app/(app)/_layout';
+import HomeRoute from '@/app/(app)/(tabs)/home';
+import ProgressRoute from '@/app/(app)/(tabs)/progress';
+import ShopRoute from '@/app/(app)/(tabs)/shop';
+import WorkoutsRoute from '@/app/(app)/(tabs)/workouts';
+import TabsLayout from '@/app/(app)/(tabs)/_layout';
 import AccountRoute from '@/app/(app)/account';
 import JoinGymRoute from '@/app/(app)/join-gym';
 import BirthDateStepRoute from '@/app/(app)/profile-setup/birth-date';
@@ -63,6 +68,11 @@ const ROUTES = {
   index: IndexRoute,
   '(app)/_layout': AppLayout,
   '(app)/account': AccountRoute,
+  '(app)/(tabs)/_layout': TabsLayout,
+  '(app)/(tabs)/home': HomeRoute,
+  '(app)/(tabs)/workouts': WorkoutsRoute,
+  '(app)/(tabs)/progress': ProgressRoute,
+  '(app)/(tabs)/shop': ShopRoute,
   '(app)/join-gym': JoinGymRoute,
   '(app)/profile-setup/name': NameStepRoute,
   '(app)/profile-setup/goal': GoalStepRoute,
@@ -270,7 +280,7 @@ describe('joining a gym', () => {
     expect(screen).toHavePathname('/join-gym');
   });
 
-  it('leads through profile setup to the account, which can sign out too', async () => {
+  it('leads through profile setup to Home, whose account page can sign out', async () => {
     mockSecureStore.set('refresh_token', 'refresh-0');
     await renderRouter(ROUTES, { initialUrl: '/' });
     await fireEvent.press(await screen.findByRole('button', { name: 'Skip for now' }));
@@ -301,6 +311,9 @@ describe('joining a gym', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen).toHavePathname('/profile-setup/height'));
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/home'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Account' }));
     await waitFor(() => expect(screen).toHavePathname('/account'));
 
     await act(async () => {
@@ -308,6 +321,35 @@ describe('joining a gym', () => {
     });
     await waitFor(() => expect(screen).toHavePathname('/login'));
     expect(mockSecureStore.size).toBe(0);
+  });
+});
+
+describe('the tabs', () => {
+  beforeEach(async () => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    await renderRouter(ROUTES, { initialUrl: '/home' });
+    await screen.findByRole('tab', { name: 'Home' });
+  });
+
+  it.each([
+    ['Workouts', '/workouts'],
+    ['Progress', '/progress'],
+    ['Shop', '/shop'],
+  ])('opens %s and shows that it is open', async (name, path) => {
+    expect(screen.getByRole('tab', { name: 'Home' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name }));
+
+    expect(screen).toHavePathname(path);
+    expect(screen.getByRole('tab', { name })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Home' })).not.toBeSelected();
+    expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+  });
+
+  it('opens the gym page from Check-in, and Back returns', async () => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Check-in' }));
+    expect(screen).toHavePathname('/join-gym');
+    await act(async () => router.back());
+    expect(screen).toHavePathname('/home');
   });
 });
 

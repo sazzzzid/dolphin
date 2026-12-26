@@ -19,7 +19,7 @@ import {
   shadows,
   zIndices,
 } from './src/shared/theme/tokens';
-import { toTailwindFontSize, typeScale } from './src/shared/theme/typography';
+import { fontFamily, toTailwindFontSize, typeScale } from './src/shared/theme/typography';
 
 const colors = Object.fromEntries(
   TOKEN_NAMES.map((token) => [
@@ -41,6 +41,9 @@ const config = {
   theme: {
     extend: {
       colors,
+      fontFamily: Object.fromEntries(
+        Object.entries(fontFamily).map(([name, family]) => [name, [`"${family}"`]]),
+      ),
       fontSize: toTailwindFontSize(typeScale),
       borderRadius: toPx(radius),
       borderWidth: { hairline: hairlineWidth() },

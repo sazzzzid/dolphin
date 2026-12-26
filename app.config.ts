@@ -31,6 +31,39 @@ const config = {
   plugins: [
     'expo-router',
     [
+      'expo-font',
+      {
+        // One family with several weights, so `font-semibold` and `font-bold` pick the right file.
+        // iOS reads the same names from the files.
+        android: {
+          fonts: [
+            {
+              fontFamily: 'Inter',
+              fontDefinitions: [
+                { path: './assets/fonts/Inter-Regular.ttf', weight: 400 },
+                { path: './assets/fonts/Inter-SemiBold.ttf', weight: 600 },
+              ],
+            },
+            {
+              fontFamily: 'Barlow Condensed',
+              fontDefinitions: [
+                { path: './assets/fonts/BarlowCondensed-SemiBold.ttf', weight: 600 },
+                { path: './assets/fonts/BarlowCondensed-Bold.ttf', weight: 700 },
+              ],
+            },
+          ],
+        },
+        ios: {
+          fonts: [
+            './assets/fonts/Inter-Regular.ttf',
+            './assets/fonts/Inter-SemiBold.ttf',
+            './assets/fonts/BarlowCondensed-SemiBold.ttf',
+            './assets/fonts/BarlowCondensed-Bold.ttf',
+          ],
+        },
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         // The same colour, logo and size as the launch screen, so one turns into the other.

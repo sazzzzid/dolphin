@@ -13,7 +13,7 @@ State ownership today:
 
 Dependency direction: `app` → `providers` → `features` → `core` → `shared`.
 
-Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background`, `foreground`) applied as CSS variables. Tailwind keeps the default spacing scale. Radius is `sm` / `md` / `lg` / `xl`. Third-party `className` support is registered in `src/shared/theme/interop.ts`. The first render uses the default theme so web hydration matches; the saved preference applies after mount.
+Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background`, `foreground`) applied as CSS variables. Tailwind keeps the default spacing scale. Radius is `sm` / `md` / `lg` / `xl`. Signed-in pages use Barlow Condensed and Inter with taller buttons, through `TypefaceContext` in `(app)/_layout.tsx`. Sign in and sign up keep the phone's font. Third-party `className` support is registered in `src/shared/theme/interop.ts`. The first render uses the default theme so web hydration matches; the saved preference applies after mount.
 
 ## Feature status
 
@@ -22,6 +22,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
 | gym | in progress | "Join your gym" screen only (`/join-gym`). It opens after sign-in and on every start, checks both codes, but sends nothing. |
 | onboarding | in progress | First five steps of profile setup (`/profile-setup/name`, `/goal`, `/birth-date`, `/sex` and `/height`), opened by "Skip for now". The answers are checked but not saved. |
+| home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home is empty, the other tabs only have a title. The streak is always 0, the bell does nothing, and Check-in opens `/join-gym`. |
 | workouts | planned | Folder and empty public barrel only. |
 | nutrition | planned | Folder and empty public barrel only. |
 | progress | planned | Folder and empty public barrel only. |
@@ -39,6 +40,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 ## Dependencies & environment
 
+- Fonts: four files in `assets/fonts`, put into the app by the `expo-font` plugin. `expo-haptics` is installed but not used yet.
 - Added `clsx` and `tailwind-merge` for `cn`.
 - Env vars: `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, and optional `EXPO_PUBLIC_SUPPORT_EMAIL`. Copy `.env.example` to `.env.local`.
 - `@sentry/react-native` is listed in `app.config.ts` plugins but is not installed.
@@ -70,11 +72,24 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - Jest loads Reanimated through mocks in `jest.env.js`, because its own resolver doesn't work with pnpm.
 - Register page text is plain English, not `t()`, because `i18next` is not installed.
 - `src/core/db`, `logger` and `notifications` are empty modules.
-- Custom font files are not loaded. `Text` uses weight utilities (`font-bold`, `font-semibold`) until a real font family is embedded with `expo-font`.
+- `ui-design-system.md` says to use one font family per weight and never `fontWeight`. That is outdated: the `expo-font` plugin gives Android one family with several weights.
+- A changed font size or colour token only shows after `npx expo start --clear`.
+- In development, `.env.local` wins over variables set in the terminal. To test with a fake backend, use `EXPO_NO_DOTENV=1` with `--no-dev`.
 - Query focus is wired to `AppState`. Network online state is not wired (`expo-network` is not installed).
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — feat(home): new fonts, header and footer
+
+- **Type:** feat
+- **Summary:** Part 1 of the redesign in `docs/fitmyfeat-app`. Signed-in pages got the new fonts and larger buttons, and there is a header and a footer with tabs. The order of the pages is unchanged; only the last step now opens Home instead of the account page.
+- **Areas:** `src/features/home/**`, `src/app/(app)/(tabs)/**`, `src/shared/{theme,components}/**`, `src/features/onboarding/**`, `app.config.ts`, `assets/fonts`
+- **Architecture impact:** New `home` feature and `TypefaceContext`. The account page opens from the header.
+- **Decisions & assumptions:** The user wants the existing flow kept, a minimum age of 18, no QR code, and calories later. "Hi there" until the name is saved. Check-in opens "Join your gym", because nobody can have a gym yet.
+- **Verification:** format, lint, types and tests ✅ (415) · Android emulator with a fake backend and production JavaScript: whole flow in dark, Home and gym page in light, 360×640 with text at 200% ✅ · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** Native build required (fonts, haptics).
+- **Follow-ups:** Part 2, the membership card.
 
 ### 2026-12-26 — fix(onboarding): typed height and ruler stay together
 

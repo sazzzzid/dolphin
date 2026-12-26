@@ -1,4 +1,5 @@
 export { cn } from './cn';
+export { formatDayAndDate } from './format/date';
 export {
   CM_PER_IN,
   formatHeight,

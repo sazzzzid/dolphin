@@ -1,5 +1,6 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
+import { type Typeface, useTypeface } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 const TEXT_VARIANT_CLASS = {
@@ -19,6 +20,19 @@ const TEXT_VARIANT_CLASS = {
 
 type TextVariant = keyof typeof TEXT_VARIANT_CLASS;
 
+/** Comes after the class of the variant, so it replaces the size where both have one. */
+const TYPEFACE_CLASS: Record<Typeface, Partial<Record<TextVariant, string>>> = {
+  system: {},
+  brand: {
+    hero: 'font-heading text-heading-hero',
+    display: 'font-heading text-heading-xl',
+    h1: 'font-heading text-heading-lg',
+    h2: 'font-heading text-heading-md',
+    h3: 'font-heading text-heading-sm',
+    button: 'text-body',
+  },
+};
+
 const HEADING_VARIANTS: ReadonlySet<TextVariant> = new Set(['display', 'h1', 'h2', 'h3']);
 
 type TextProps = RNTextProps & {
@@ -27,12 +41,20 @@ type TextProps = RNTextProps & {
 };
 
 export function Text({ variant = 'body', className, accessibilityRole, ...rest }: TextProps) {
+  const typeface = useTypeface();
+
   return (
     <RNText
       accessibilityRole={
         accessibilityRole ?? (HEADING_VARIANTS.has(variant) ? 'header' : undefined)
       }
-      className={cn('text-foreground', TEXT_VARIANT_CLASS[variant], className)}
+      className={cn(
+        'text-foreground',
+        typeface === 'brand' && 'font-body',
+        TEXT_VARIANT_CLASS[variant],
+        TYPEFACE_CLASS[typeface][variant],
+        className,
+      )}
       {...rest}
     />
   );

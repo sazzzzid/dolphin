@@ -12,4 +12,6 @@ export {
 } from './themes';
 export type { Hex, Theme, ThemeColors, ThemeName } from './themes';
 export { aspectRatios, motion, opacity, radius, shadows, zIndices } from './tokens';
-export { toTailwindFontSize, typeScale } from './typography';
+export { TypefaceContext, useTypeface } from './TypefaceContext';
+export type { Typeface } from './TypefaceContext';
+export { fontFamily, toTailwindFontSize, typeScale } from './typography';

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { Pressable, type PressableProps } from 'react-native';
 
 import { useFocusRing } from '@/shared/hooks';
-import { type ThemeColors, useTheme } from '@/shared/theme';
+import { type ThemeColors, useTheme, useTypeface } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 import { Spinner } from './Spinner';
@@ -42,6 +42,8 @@ export function Button({
   const { colors } = useTheme();
   const focusRing = useFocusRing();
   const style = BUTTON_VARIANT[variant];
+  const isTextOnly = variant === 'ghost' || variant === 'link';
+  const isTall = useTypeface() === 'brand' && !isTextOnly;
   const isDisabled = Boolean(disabled) && !isLoading;
 
   return (
@@ -52,6 +54,7 @@ export function Button({
       {...focusRing}
       className={cn(
         'min-h-12 flex-row items-center justify-center gap-2 rounded-md px-4 py-3 active:opacity-pressed',
+        isTall && 'min-h-14',
         style.box,
         isDisabled && 'border-0 bg-surface-muted',
         className,
@@ -60,7 +63,7 @@ export function Button({
     >
       {isLoading ? <Spinner color={colors[style.spinner]} /> : null}
       <Text
-        variant="button"
+        variant={isTextOnly ? 'label' : 'button'}
         className={cn('text-center', style.title, isDisabled && 'text-foreground-secondary')}
       >
         {title}

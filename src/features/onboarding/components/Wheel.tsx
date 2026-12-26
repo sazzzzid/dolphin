@@ -89,7 +89,10 @@ export function Wheel({
           <WheelRow
             key={item}
             item={item}
-            className={cn('text-foreground-secondary', itemIndex > lastIndex && 'opacity-disabled')}
+            className={cn(
+              'font-heading text-h3 font-semibold text-foreground-secondary',
+              itemIndex > lastIndex && 'opacity-disabled',
+            )}
           />
         ))}
       </Animated.ScrollView>
@@ -112,7 +115,11 @@ export function Wheel({
       >
         <Animated.View style={copyStyle}>
           {items.map((item) => (
-            <WheelRow key={item} item={item} className="text-h3 font-semibold" />
+            <WheelRow
+              key={item}
+              item={item}
+              className="font-heading text-heading-sm font-semibold"
+            />
           ))}
         </Animated.View>
       </View>

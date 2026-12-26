@@ -1,0 +1,61 @@
+import { Fragment, type ReactElement } from 'react';
+import { View } from 'react-native';
+
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { ChartLine, Dumbbell, House, type LucideIcon, ShoppingBag } from 'lucide-react-native';
+
+import { SafeAreaView } from '@/shared/theme/interop';
+
+import { CheckInButton } from './CheckInButton';
+import { TabButton } from './TabButton';
+
+/** By the name of the route file. */
+const TAB: Record<string, { icon: LucideIcon; title: string }> = {
+  home: { icon: House, title: 'Home' },
+  workouts: { icon: Dumbbell, title: 'Workouts' },
+  progress: { icon: ChartLine, title: 'Progress' },
+  shop: { icon: ShoppingBag, title: 'Shop' },
+};
+
+/** The bottom of every tab: two tabs, the raised Check-in button, and two more tabs. */
+export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps): ReactElement {
+  const middle = state.routes.length / 2;
+
+  const open = (route: (typeof state.routes)[number], isSelected: boolean) => {
+    const event = emitter.emit({
+      type: 'tabPress',
+      target: route.key,
+      canPreventDefault: true,
+    });
+    if (!isSelected && !event.defaultPrevented) navigateToTab(route.key);
+  };
+
+  return (
+    // Reaches over the page above. Android ignores touches outside of a parent, so the raised part
+    // of the button has to lie inside this one.
+    <View pointerEvents="box-none" className="-mt-8 pt-8">
+      <SafeAreaView edges={['bottom']} className="border-t border-border bg-background">
+        <View accessibilityRole="tablist" className="flex-row pb-2">
+          {state.routes.map((route, index) => {
+            const tab = TAB[route.name];
+            if (!tab) return null;
+            const isSelected = index === state.index;
+            return (
+              <Fragment key={route.key}>
+                {index === middle ? <View className="flex-1" /> : null}
+                <TabButton
+                  {...tab}
+                  isSelected={isSelected}
+                  onPress={() => open(route, isSelected)}
+                />
+              </Fragment>
+            );
+          })}
+        </View>
+      </SafeAreaView>
+      <View pointerEvents="box-none" className="absolute inset-x-0 top-0 items-center">
+        <CheckInButton />
+      </View>
+    </View>
+  );
+}

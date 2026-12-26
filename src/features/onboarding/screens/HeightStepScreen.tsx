@@ -60,7 +60,7 @@ export function HeightStepScreen(): ReactElement {
   // The backend can't store a profile yet, and the next step isn't built. So this keeps nothing.
   const submit = () => {
     Keyboard.dismiss();
-    void form.handleSubmit(() => router.navigate('/account'))();
+    void form.handleSubmit(() => router.navigate('/home'))();
   };
 
   return (

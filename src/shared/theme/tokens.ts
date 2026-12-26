@@ -2,6 +2,8 @@ export const radius = {
   sm: 6,
   md: 10,
   lg: 16,
+  /** The membership card, and the Check-in button that belongs to it. */
+  card: 18,
   xl: 24,
 } as const;
 
