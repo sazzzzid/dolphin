@@ -9,7 +9,7 @@ export function WheelBand(): ReactElement {
     <View
       pointerEvents="none"
       style={styles.band}
-      className="absolute inset-x-0 rounded-md border-2 border-primary"
+      className="absolute inset-x-0 rounded-lg border border-primary"
     />
   );
 }

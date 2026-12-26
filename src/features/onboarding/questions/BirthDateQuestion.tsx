@@ -2,40 +2,48 @@ import { type ReactElement, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useController, useForm } from 'react-hook-form';
 
-import { FormError } from '@/shared/components/form/FormError';
-import { PageTitle } from '@/shared/components/layout/PageTitle';
-import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
-import { Button } from '@/shared/components/ui';
+import { formatShortDate } from '@/shared/utils';
 
-import { SetupHeader } from '../components/SetupHeader';
+import { QuestionPage } from '../components/QuestionPage';
 import { Wheel } from '../components/Wheel';
 import { WheelBand } from '../components/WheelBand';
-import { FIRST_SHOWN_BIRTH_DATE, MAX_AGE_YEARS, MONTH_NAMES } from '../constants';
+import { FIRST_SHOWN_BIRTH_DATE, MAX_AGE_YEARS, MIN_AGE_YEARS, MONTH_NAMES } from '../constants';
+import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
 import {
   birthDateStepFormSchema,
   type BirthDateStepFormInput,
   type BirthDateStepFormValues,
 } from '../schemas/profileSetup.schema';
-import { type BirthDate, countDaysInMonth, withExistingDay } from '../services/birthDate.service';
+import {
+  type BirthDate,
+  countDaysInMonth,
+  fromPlainDate,
+  withExistingDay,
+} from '../services/birthDate.service';
 
 /** Always 31, so the wheel keeps its length. It turns back from a day the month doesn't have. */
 const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1));
 
-/** The third step of profile setup. */
-export function BirthDateStepScreen(): ReactElement {
-  const [firstYear] = useState(() => new Date().getFullYear() - MAX_AGE_YEARS);
+const YEAR_COUNT = MAX_AGE_YEARS - MIN_AGE_YEARS + 1;
+
+export function BirthDateQuestion(): ReactElement {
+  const { answers } = useProfileAnswers();
+  const [lastYear] = useState(() => new Date().getFullYear() - MIN_AGE_YEARS);
   const form = useForm<BirthDateStepFormInput, unknown, BirthDateStepFormValues>({
     resolver: zodResolver(birthDateStepFormSchema),
-    defaultValues: { birthDate: FIRST_SHOWN_BIRTH_DATE },
+    defaultValues: {
+      birthDate: answers.birthDate ? fromPlainDate(answers.birthDate) : FIRST_SHOWN_BIRTH_DATE,
+    },
   });
   const { field, fieldState } = useController({ control: form.control, name: 'birthDate' });
   const scrollView = useRevealError(field.ref);
   const { day, month, year } = field.value;
-  const years = Array.from({ length: MAX_AGE_YEARS + 1 }, (_, index) => String(firstYear + index));
+  // The newest one first, as in the design.
+  const years = Array.from({ length: YEAR_COUNT }, (_, index) => String(lastYear - index));
 
   // Kept out of the form, because redrawing for every item that passes makes the wheel stutter.
   const turningParts = useRef<Partial<BirthDate>>({});
@@ -48,22 +56,27 @@ export function BirthDateStepScreen(): ReactElement {
     field.onChange(withExistingDay({ ...form.getValues('birthDate'), [part]: value }));
   };
 
-  // Only checks the date. The backend can't store a profile yet.
-  const submit = () => {
+  useQuestionForm({
+    form,
+    schema: birthDateStepFormSchema,
+    toAnswers: ({ birthDate }) => ({ birthDate }),
+    toLabel: ({ birthDate }) => {
+      const answer = fromPlainDate(birthDate);
+      return formatShortDate(new Date(answer.year, answer.month - 1, answer.day));
+    },
     // Takes what is in the band right now, also when a wheel still turns.
-    form.setValue('birthDate', { ...form.getValues('birthDate'), ...turningParts.current });
-    void form.handleSubmit(() => router.navigate('/profile-setup/sex'))();
-  };
+    beforeSubmit: () =>
+      form.setValue('birthDate', { ...form.getValues('birthDate'), ...turningParts.current }),
+  });
 
   return (
-    <ScrollScreen ref={scrollView} action={<Button title="Continue" onPress={submit} />}>
-      <SetupHeader step={3} onBack={() => router.dismissTo('/profile-setup/goal')} />
-      <PageTitle
-        title="When were you born?"
-        description="We use your age to set the right effort level."
-        className="mb-16 mt-4"
-      />
-      <View className="flex-row">
+    <QuestionPage
+      ref={scrollView}
+      title="When were you born?"
+      description="We use your age to set the right effort level."
+      error={fieldState.error?.message}
+    >
+      <View className="mt-8 flex-row">
         <Wheel
           label="Day"
           items={DAYS}
@@ -71,7 +84,7 @@ export function BirthDateStepScreen(): ReactElement {
           lastIndex={countDaysInMonth({ month, year }) - 1}
           onChange={(index, isSettled) => change('day', index + 1, isSettled)}
           className="w-1/4"
-          bandClassName="rounded-s-md"
+          bandClassName="rounded-s-lg"
         />
         <Wheel
           label="Month"
@@ -83,14 +96,13 @@ export function BirthDateStepScreen(): ReactElement {
         <Wheel
           label="Year"
           items={years}
-          index={year - firstYear}
-          onChange={(index, isSettled) => change('year', firstYear + index, isSettled)}
+          index={lastYear - year}
+          onChange={(index, isSettled) => change('year', lastYear - index, isSettled)}
           className="w-1/3"
-          bandClassName="rounded-e-md"
+          bandClassName="rounded-e-lg"
         />
         <WheelBand />
       </View>
-      <FormError message={fieldState.error?.message} className="pt-3" />
-    </ScrollScreen>
+    </QuestionPage>
   );
 }

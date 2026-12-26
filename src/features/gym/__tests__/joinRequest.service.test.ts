@@ -36,7 +36,7 @@ it.each([
 it.each([
   [null, false, 'codes'],
   [{ ...DETAILS, status: 'pending' } as const, false, 'waiting'],
-  [{ ...DETAILS, status: 'approved' } as const, false, 'approved'],
+  [{ ...DETAILS, status: 'approved', memberName: null } as const, false, 'approved'],
   [REJECTED, false, 'rejected'],
   [REJECTED, true, 'codes'],
 ])('opens the right page for %o', (request, isTryingAgain, step) => {

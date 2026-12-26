@@ -1,18 +1,11 @@
-import {
-  type ComponentRef,
-  type ReactElement,
-  type ReactNode,
-  useEffect,
-  useEffectEvent,
-  useRef,
-} from 'react';
+import { type ComponentRef, type ReactElement, type ReactNode, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 
-import { useIsFocused } from 'expo-router';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CARD_HEIGHT, CARD_WIDTH } from '../constants';
+import { useCardPlace } from '../hooks/useCardPlace';
 import { useMembershipCard } from '../hooks/useMembershipCard';
 
 type CardPageProps = {
@@ -41,34 +34,17 @@ export function CardPage({
   children,
   footer,
 }: CardPageProps): ReactElement {
-  const { host, motion } = useMembershipCard();
-  const isFocused = useIsFocused();
+  const { motion } = useMembershipCard();
   const insets = useSafeAreaInsets();
-  const place = useRef<ComponentRef<typeof View>>(null);
   const scrollView = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const scrolledBy = useSharedValue(0);
+  const place = useCardPlace({ scrolledBy, showsDraft: true });
   const cardScroll = motion.values.scroll;
 
   const handleScroll = useAnimatedScrollHandler((event) => {
     scrolledBy.set(event.contentOffset.y);
     cardScroll.set(event.contentOffset.y);
   });
-
-  const moveCardHere = () => {
-    if (!isFocused || !host.current) return;
-    place.current?.measureLayout(host.current, (x, y, width) => {
-      const offset = scrolledBy.get();
-      motion.moveTo({ x, y: y + offset, width }, offset);
-    });
-  };
-  const showCard = useEffectEvent(moveCardHere);
-  const hideCard = useEffectEvent(motion.leave);
-
-  useEffect(() => {
-    if (!isFocused) return undefined;
-    showCard();
-    return () => hideCard();
-  }, [isFocused]);
 
   useEffect(() => {
     if (isEndNeeded) scrollView.current?.scrollToEnd();
@@ -91,9 +67,8 @@ export function CardPage({
       >
         {header}
         <View
-          ref={place}
+          {...place}
           collapsable={false}
-          onLayout={moveCardHere}
           accessible={cardLabel !== undefined}
           accessibilityRole={cardLabel === undefined ? undefined : 'image'}
           accessibilityLabel={cardLabel}

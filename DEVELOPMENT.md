@@ -21,7 +21,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | --- | --- | --- |
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
 | gym | in progress | `/join-gym`: codes on the membership card, waiting, approved, rejected, cancelling and every error. **It talks to a mock** (`fetchers/joinRequest.mock.ts`, which lists the test codes). |
-| onboarding | in progress | First five steps of profile setup (`/profile-setup/name`, `/goal`, `/birth-date`, `/sex` and `/height`), opened by "Skip for now". The answers are checked but not saved. |
+| onboarding | in progress | All 13 questions of profile setup (`/profile-setup/[step]`), with the answers kept on the phone. Missing: "Check your details" and the plan. |
 | home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home is empty, the other tabs only have a title. The streak is always 0, the bell does nothing, and Check-in opens `/join-gym`. |
 | workouts | planned | Folder and empty public barrel only. |
 | nutrition | planned | Folder and empty public barrel only. |
@@ -34,6 +34,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 ## Data & versions
 
 - SQLite `user_version`: none. No migrations.
+- Profile answers: SecureStore key `profile_answers`, as JSON with the user's id. Removed on sign-out, and ignored for another user.
 - Join request: TanStack Query key `joinRequest`. Production builds never use the mock: sending then shows a server error.
 - Persisted Zustand: `preferences` version 1 (theme only).
 - API version: `v1` (`src/core/config/env.ts`).
@@ -51,10 +52,11 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - `dolphin-backend` `/v1/auth/*`: all ten endpoints have a fetcher and a hook. screens use all of them except `logout-all`. Only `core/auth` calls `/auth/refresh` and `/auth/session`.
 - Email links open `/verify-email` and `/reset-password` on `FRONTEND_URL`. Nothing opens the app from there yet, so both screens are only reachable with a `fitmyfeat://` link.
 - Joining a gym: `dolphin-backend` has no endpoint for join requests. The app needs to: send both codes (accepted with the gym's name, or refused: no match, MEM code already used, gym closed, too many attempts with a waiting time), read the current request (waiting, approved, or rejected with the owner's message), and cancel it. Wrong codes must get one shared answer, and attempts must be limited. The owner needs a way to answer on the admin website. The code formats come from `fitmyfeat-backend`: a gym code is `0427`, a member code is `MEM-0163`.
-- Profile setup: no endpoint stores a profile, and none returns the name from a gym's record. `fitmyfeat-backend` keeps only the day and month of a member's birthday, not the year.
+- Profile setup: no endpoint stores a profile. The app needs to save and read the 13 answers, know if setup is finished, and get the member's name with an approved join request (`memberName`, a sample in the mock). `fitmyfeat-backend` keeps only the day and month of a member's birthday, not the year.
 
 ## Tech debt & known issues
 
+- The profile answers are JSON in SecureStore, although `security-auth.md` allows only tokens and keys there. They hold health details, and no other storage in the app is encrypted. Move them to the backend, or to an encrypted database.
 - `app.config.ts` does not set `android.allowBackup: false`, which `security-auth.md` asks for. It needs a new native build.
 - 59 empty `.gitkeep` files remain in planned features, although `architecture.md` says to have none.
 - Android can empty a page that is removed while it is on screen, before its slide starts. So never use `router.replace` on a visible page: push the new one and remove the old one after the slide (`useRouteGuard`, `useLeaveAuthStep`).
@@ -80,6 +82,17 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — feat(onboarding): all 13 questions with their animations
+
+- **Type:** feat, refactor
+- **Summary:** Part 3 of the redesign. Eight new questions, and a new look for the five that existed. The membership card shrinks into the corner, questions slide, answers fly into the card, icons move, a line draws to the target weight, and plates drop onto the bar.
+- **Areas:** `src/features/onboarding/**`, `src/features/gym/**`, `src/app/(app)/{_layout,profile-setup/[step]}.tsx`, `src/shared/{theme/motion.ts,components/{layout/SlideIn,ui/ProgressBar}.tsx}`, `src/core/{auth/session,storage/secure,haptics}`, `src/features/home/components/AppHeader.tsx`
+- **Architecture impact:** The questions are one screen with one route, so the card, progress and button stay. Their addresses are the same. `ProfileAnswersProvider` holds the answers, not Zustand, because they are personal. Signing out also removes them.
+- **Decisions & assumptions:** Minimum age 18 (user). Nothing is picked at first. The target must fit the goal. Weight only in kilograms. After the last question comes Home.
+- **Verification:** format, lint, types and tests ✅ (460) · Android emulator with a fake backend and production JavaScript, filmed: all questions, dragging, typing, Back, restart, light, Reduce Motion, 360×640 with text at 200% (up to the training days) ✅ · vibration, iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only, on top of the native build of part 1.
+- **Follow-ups:** "Check your details", the plan, and the card on Home. Endpoints for the profile.
 
 ### 2026-12-26 — feat(gym): membership card and joining a gym
 

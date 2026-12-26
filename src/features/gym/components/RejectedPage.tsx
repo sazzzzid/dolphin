@@ -39,11 +39,11 @@ export function RejectedPage({ request, hasEntrance }: RejectedPageProps): React
       }
     >
       <View className="gap-5 pt-9">
-        <SlideIn order={0} isEnabled={hasEntrance}>
+        <SlideIn order={0} direction={hasEntrance ? 'forward' : null}>
           <Text variant="h1">Request not approved</Text>
         </SlideIn>
         {request.message ? (
-          <SlideIn order={1} isEnabled={hasEntrance}>
+          <SlideIn order={1} direction={hasEntrance ? 'forward' : null}>
             <View className="gap-1 rounded-lg bg-surface px-4 py-3.5">
               <Text variant="h3">Message from the gym</Text>
               <Text variant="bodySm" className="text-foreground-secondary">

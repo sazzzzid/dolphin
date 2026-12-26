@@ -9,6 +9,7 @@ import { useMembershipCard } from '../hooks/useMembershipCard';
 import type { JoinStep } from '../services/joinRequest.service';
 import { CardCode } from './CardCode';
 import { CardFace } from './CardFace';
+import { CardHolderRow } from './CardHolderRow';
 import { CardPlate } from './CardPlate';
 import { CardShine } from './CardShine';
 import { CardTag } from './CardTag';
@@ -21,7 +22,8 @@ const TAG_TITLE: Record<JoinStep['step'], string | null> = {
 };
 
 export function CardFront(): ReactElement {
-  const { motion, draft, problem, joinStep, isJustApproved } = useMembershipCard();
+  const { motion, holder, draft, showsDraft, problem, joinStep, isJustApproved } =
+    useMembershipCard();
   const request = joinStep && joinStep.step !== 'codes' ? joinStep.request : null;
   // After the approval it still says "Waiting", until the stamp comes down.
   const step = isJustApproved && !motion.hasStamped ? 'waiting' : (joinStep?.step ?? 'codes');
@@ -29,38 +31,42 @@ export function CardFront(): ReactElement {
   const tagTitle = TAG_TITLE[step];
   const { gymCode, memberCode } = request ?? draft;
   const isEditable = request === null;
+  const gymName = request?.gymName ?? (showsDraft ? null : 'No gym yet');
 
   return (
     <CardFace isMember={isMember}>
       <CardPlate />
       <Image source={require('@assets/images/logo.png')} contentFit="contain" style={styles.logo} />
-      {request ? (
+      {gymName ? (
         <Text
           numberOfLines={1}
           allowFontScaling={false}
           style={styles.gymName}
           className="font-heading font-bold"
         >
-          {request.gymName}
+          {gymName}
         </Text>
       ) : null}
-      <View style={styles.codes} className="flex-row justify-between">
-        <CardCode
-          label="Gym code"
-          code={gymCode}
-          isEditable={isEditable}
-          isActive={draft.activeField === 'gymCode'}
-          isWrong={problem?.fields.includes('gymCode') ?? false}
-        />
-        <CardCode
-          label="MEM code"
-          prefix={MEMBER_CODE_PREFIX}
-          code={memberCode}
-          isEditable={isEditable}
-          isActive={draft.activeField === 'memberCode'}
-          isWrong={problem?.fields.includes('memberCode') ?? false}
-        />
-      </View>
+      {request || showsDraft ? (
+        <View style={styles.codes} className="flex-row justify-between">
+          <CardCode
+            label="Gym code"
+            code={gymCode}
+            isEditable={isEditable}
+            isActive={draft.activeField === 'gymCode'}
+            isWrong={problem?.fields.includes('gymCode') ?? false}
+          />
+          <CardCode
+            label="MEM code"
+            prefix={MEMBER_CODE_PREFIX}
+            code={memberCode}
+            isEditable={isEditable}
+            isActive={draft.activeField === 'memberCode'}
+            isWrong={problem?.fields.includes('memberCode') ?? false}
+          />
+        </View>
+      ) : null}
+      {holder.name ? <CardHolderRow {...holder} /> : null}
       {tagTitle ? (
         <CardTag
           title={tagTitle}

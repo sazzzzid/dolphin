@@ -23,7 +23,7 @@ const REASON_BY_CODE: Partial<Record<string, SessionEndReason>> = {
   ACCOUNT_DELETED: 'deleted',
 };
 
-const { LAST_EMAIL } = secureStorage.keys;
+const { LAST_EMAIL, PROFILE_ANSWERS } = secureStorage.keys;
 
 /** A copy of the stored one, so it is there at once when a session ends. */
 let lastEmail: string | null = null;
@@ -46,13 +46,19 @@ async function rememberEmail(email: string | null): Promise<void> {
   }
 }
 
+/** What this phone knows about the user besides the login. */
+async function forgetPersonalData(): Promise<void> {
+  await rememberEmail(null);
+  await secureStorage.remove(PROFILE_ANSWERS);
+}
+
 /** While true, a session that turns out to be over needs no explanation: the user is leaving. */
 let isSigningOut = false;
 
 setSessionEndedListener((error: AppError) => {
   if (isSigningOut) return;
   const reason = REASON_BY_CODE[error.options.serverCode ?? ''] ?? 'expired';
-  if (reason === 'deleted') void rememberEmail(null);
+  if (reason === 'deleted') void forgetPersonalData();
   endLocally(reason);
 });
 
@@ -60,7 +66,7 @@ setSessionEndedListener((error: AppError) => {
 async function forgetPreviousInstall(): Promise<void> {
   if (await kvStorage.getItem(INSTALLED_KEY)) return;
   await clearTokens();
-  await rememberEmail(null);
+  await forgetPersonalData();
   await kvStorage.setItem(INSTALLED_KEY, 'true');
 }
 
@@ -170,8 +176,9 @@ export async function signOut(tellBackend?: () => Promise<void>): Promise<void> 
 
 async function forgetUser(): Promise<void> {
   try {
-    await rememberEmail(null);
+    // The login first. If something fails after that, the user is still signed out.
     await clearTokens();
+    await forgetPersonalData();
   } finally {
     endLocally(null);
   }

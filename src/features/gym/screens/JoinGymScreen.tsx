@@ -1,12 +1,12 @@
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
 import { Screen } from '@/shared/components/layout/Screen';
 import { Spinner } from '@/shared/components/ui';
 import { motion, useTheme } from '@/shared/theme';
-import { PAGE_EXIT } from '@/shared/theme/motion';
+import { createPageExit } from '@/shared/theme/motion';
 
 import { ApprovedPage } from '../components/ApprovedPage';
 import { CodesPage } from '../components/CodesPage';
@@ -47,6 +47,8 @@ function JoinPage({ step, hasEntrance }: { step: JoinStep; hasEntrance: boolean 
 export function JoinGymScreen(): ReactElement {
   const { joinStep } = useMembershipCard();
   const isMotionReduced = useReducedMotion();
+  const isBack = useSharedValue(false);
+  const [pageExit] = useState(() => createPageExit(isBack));
   const name = joinStep?.step ?? null;
   // The first page arrives with the slide of the router. Only later ones have their own.
   const [firstName, setFirstName] = useState(name);
@@ -60,7 +62,7 @@ export function JoinGymScreen(): ReactElement {
     <View className="flex-1 bg-background">
       <Animated.View
         key={name}
-        exiting={isMotionReduced ? undefined : PAGE_EXIT}
+        exiting={isMotionReduced ? undefined : pageExit}
         style={styles.page}
       >
         <JoinPage step={joinStep} hasEntrance={hasChanged} />

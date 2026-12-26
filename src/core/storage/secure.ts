@@ -5,6 +5,11 @@ const SECURE_KEYS = {
   REFRESH_TOKEN: 'refresh_token',
   /** Fills in the sign-in form when a session ends. Removed when the user signs out. */
   LAST_EMAIL: 'last_email',
+  /**
+   * The answers of profile setup, until a backend can store them. They hold health details, so they
+   * can't go in the normal storage. Removed when the user signs out.
+   */
+  PROFILE_ANSWERS: 'profile_answers',
 } as const;
 
 type SecureKey = (typeof SECURE_KEYS)[keyof typeof SECURE_KEYS];

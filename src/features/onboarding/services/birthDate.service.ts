@@ -1,3 +1,5 @@
+import { MIN_AGE_YEARS } from '../constants';
+
 /** `month` counts from 1. The day may not exist, such as 31 February, while a wheel is turning. */
 export type BirthDate = { day: number; month: number; year: number };
 
@@ -18,11 +20,17 @@ export function toPlainDate(date: BirthDate): string {
   return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
 }
 
-/** The calendar day on this phone, as `YYYY-MM-DD`. */
-export function toLocalPlainDate(now: Date): string {
+/** The birth date of someone who is just old enough today, on this phone's calendar. */
+export function getLatestBirthDate(now: Date): string {
   return toPlainDate({
     day: now.getDate(),
     month: now.getMonth() + 1,
-    year: now.getFullYear(),
+    year: now.getFullYear() - MIN_AGE_YEARS,
   });
+}
+
+/** The opposite of `toPlainDate`. */
+export function fromPlainDate(plainDate: string): BirthDate {
+  const [year = 0, month = 1, day = 1] = plainDate.split('-').map(Number);
+  return { day, month, year };
 }

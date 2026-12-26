@@ -19,7 +19,7 @@ const PERSPECTIVE = 1100;
  */
 export function MembershipCardLayer(): ReactElement {
   const { motion } = useMembershipCard();
-  const { opacity, x, y, scale, scroll, flight, shake, float, spin, thud } = motion.values;
+  const { opacity, x, y, scale, scroll, flight, shake, float, spin, thud, pulse } = motion.values;
 
   const placeStyle = useAnimatedStyle(() => {
     const top = y.get() - scroll.get();
@@ -44,6 +44,7 @@ export function MembershipCardLayer(): ReactElement {
       transform: [
         { perspective: PERSPECTIVE },
         { translateX: shake.get() },
+        { scale: 1 + 0.35 * pulse.get() },
         { translateY: 7 * thud.get() - 9 * float.get() },
         { rotateX: `${7 * float.get() - 6 * thud.get()}deg` },
         { rotateY: `${turn}deg` },

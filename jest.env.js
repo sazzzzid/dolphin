@@ -29,6 +29,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
 jest.mock('expo-haptics', () => ({
   ...jest.requireActual('expo-haptics'),
   impactAsync: jest.fn(async () => {}),
+  selectionAsync: jest.fn(async () => {}),
   notificationAsync: jest.fn(async () => {}),
   performAndroidHapticsAsync: jest.fn(async () => {}),
 }));

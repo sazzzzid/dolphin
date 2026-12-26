@@ -1,7 +1,8 @@
 import { birthDateStepFormSchema } from '../schemas/profileSetup.schema';
 import {
   countDaysInMonth,
-  toLocalPlainDate,
+  fromPlainDate,
+  getLatestBirthDate,
   toPlainDate,
   withExistingDay,
 } from '../services/birthDate.service';
@@ -27,19 +28,24 @@ it('writes a plain date, also when the wheel is still on a day that does not exi
 });
 
 it('takes the day from the phone’s own calendar, right up to midnight', () => {
-  expect(toLocalPlainDate(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
-  expect(toLocalPlainDate(new Date(2027, 0, 1, 0, 0))).toBe('2027-01-01');
+  expect(getLatestBirthDate(new Date(2026, 11, 31, 23, 59))).toBe('2008-12-31');
+  expect(getLatestBirthDate(new Date(2027, 0, 1, 0, 0))).toBe('2009-01-01');
 });
 
-describe('the birth date', () => {
+it('reads a plain date back', () => {
+  expect(fromPlainDate('1998-03-04')).toEqual({ day: 4, month: 3, year: 1998 });
+});
+
+describe('the minimum age of 18', () => {
   beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 5, 15, 12) }));
   afterEach(() => jest.useRealTimers());
 
   it.each([
-    [{ day: 15, month: 6, year: 2026 }, true],
-    [{ day: 16, month: 6, year: 2026 }, false],
-    [{ day: 1, month: 7, year: 2026 }, false],
-    [{ day: 31, month: 12, year: 2025 }, true],
+    // Turns 18 today, and tomorrow.
+    [{ day: 15, month: 6, year: 2008 }, true],
+    [{ day: 16, month: 6, year: 2008 }, false],
+    [{ day: 31, month: 12, year: 2007 }, true],
+    [{ day: 1, month: 1, year: 2026 }, false],
   ])('%o is accepted: %s', (birthDate, isAccepted) => {
     expect(birthDateStepFormSchema.safeParse({ birthDate }).success).toBe(isAccepted);
   });

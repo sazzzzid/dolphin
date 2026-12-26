@@ -8,6 +8,7 @@ import { cn } from '@/shared/utils/cn';
 
 import { WHEEL_ROW_HEIGHT, WHEEL_ROWS_BESIDE_BAND } from '../constants';
 import { useSnapScroll } from '../hooks/useSnapScroll';
+import { useVisibleFirst } from '../hooks/useVisibleFirst';
 
 /** Rows have a fixed height, so larger text would be cut off. */
 const MAX_FONT_SCALE = 1.3;
@@ -57,6 +58,12 @@ export function Wheel({
     index,
     onChange,
   });
+  const { from, to } = useVisibleFirst(items.length, index, WHEEL_ROWS_BESIDE_BAND + 1);
+  const rows = items.slice(from, to);
+  const space = {
+    paddingTop: from * WHEEL_ROW_HEIGHT,
+    paddingBottom: (items.length - to) * WHEEL_ROW_HEIGHT,
+  };
   const copyStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -offset.get() }] }));
 
   const handleAccessibilityAction = ({ nativeEvent }: AccessibilityActionEvent) => {
@@ -85,16 +92,18 @@ export function Wheel({
         importantForAccessibility="no-hide-descendants"
         contentContainerStyle={styles.rows}
       >
-        {items.map((item, itemIndex) => (
-          <WheelRow
-            key={item}
-            item={item}
-            className={cn(
-              'font-heading text-h3 font-semibold text-foreground-secondary',
-              itemIndex > lastIndex && 'opacity-disabled',
-            )}
-          />
-        ))}
+        <View style={space}>
+          {rows.map((item, rowIndex) => (
+            <WheelRow
+              key={item}
+              item={item}
+              className={cn(
+                'font-heading text-h3 font-semibold text-foreground-secondary',
+                from + rowIndex > lastIndex && 'opacity-disabled',
+              )}
+            />
+          ))}
+        </View>
       </Animated.ScrollView>
       {/* Fade the outer rows. */}
       <View
@@ -111,10 +120,10 @@ export function Wheel({
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
         style={styles.band}
-        className={cn('absolute inset-x-0 overflow-hidden bg-surface', bandClassName)}
+        className={cn('absolute inset-x-0 overflow-hidden bg-primary-subtle', bandClassName)}
       >
-        <Animated.View style={copyStyle}>
-          {items.map((item) => (
+        <Animated.View style={[space, copyStyle]}>
+          {rows.map((item) => (
             <WheelRow
               key={item}
               item={item}

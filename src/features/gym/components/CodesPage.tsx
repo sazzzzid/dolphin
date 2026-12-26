@@ -74,7 +74,7 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
       cardWidth={cardWidth}
       isEndNeeded={isComplete || problem !== null}
       header={
-        <SlideIn order={0} isEnabled={hasEntrance}>
+        <SlideIn order={0} direction={hasEntrance ? 'forward' : null}>
           <View className={isRoomy ? 'pb-5' : 'pb-3'}>
             <JoinHeader title="Join your gym" description="Ask your gym for these two codes." />
           </View>
@@ -105,7 +105,9 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
           <Button
             title="Skip for now"
             variant="link"
-            onPress={() => router.navigate('/profile-setup/name')}
+            onPress={() =>
+              router.navigate({ pathname: '/profile-setup/[step]', params: { step: 'name' } })
+            }
           />
         )}
       </View>

@@ -14,6 +14,7 @@ import type { JoinRequest, JoinRequestApi } from '../types/joinRequest.types';
  *   0001 rejected · 0002 no answer · 0003 no answer, and cancelling fails
  */
 const GYM_NAME = 'Iron Temple Fitness';
+const MEMBER_NAME = 'Maya Rao';
 const OWNER_MESSAGE =
   'This MEM code belongs to someone else. Please ask at the front desk for yours.';
 const RETRY_AFTER_SEC = 30;
@@ -35,7 +36,7 @@ function answer(request: JoinRequest): JoinRequest {
     case '0003':
       return request;
     default:
-      return { ...request, status: 'approved' };
+      return { ...request, status: 'approved', memberName: MEMBER_NAME };
   }
 }
 

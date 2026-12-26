@@ -47,7 +47,9 @@ export function ApprovedPage({ request }: { request: JoinRequest }): ReactElemen
         <View className="px-4 pb-2 pt-3">
           <Button
             title="Set up my profile"
-            onPress={() => router.navigate('/profile-setup/name')}
+            onPress={() =>
+              router.navigate({ pathname: '/profile-setup/[step]', params: { step: 'name' } })
+            }
           />
         </View>
       }

@@ -17,6 +17,8 @@ export const haptics = {
       () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
       Haptics.AndroidHaptics.Keyboard_Tap,
     ),
+  /** For every line of a ruler that passes. Lighter than `tap`. */
+  tick: () => void play(Haptics.selectionAsync, Haptics.AndroidHaptics.Segment_Frequent_Tick),
   success: () =>
     void play(
       () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),

@@ -74,16 +74,24 @@ export function toCardLabel({ gymName, gymCode, memberCode }: JoinRequest): stri
   return `Your card for ${gymName}. Gym code ${gymCode}, MEM code ${MEMBER_CODE_PREFIX}${memberCode}`;
 }
 
+type RequestWith<Status extends JoinRequest['status']> = Extract<JoinRequest, { status: Status }>;
+
 /** The page to show. */
 export type JoinStep =
   | { step: 'codes' }
-  | { step: 'waiting' | 'approved'; request: JoinRequest }
-  | { step: 'rejected'; request: Extract<JoinRequest, { status: 'rejected' }> };
+  | { step: 'waiting'; request: RequestWith<'pending'> }
+  | { step: 'approved'; request: RequestWith<'approved'> }
+  | { step: 'rejected'; request: RequestWith<'rejected'> };
 
 export function toJoinStep(request: JoinRequest | null, isTryingAgain: boolean): JoinStep {
-  if (!request) return { step: 'codes' };
-  if (request.status === 'rejected') {
-    return isTryingAgain ? { step: 'codes' } : { step: 'rejected', request };
+  switch (request?.status) {
+    case undefined:
+      return { step: 'codes' };
+    case 'pending':
+      return { step: 'waiting', request };
+    case 'approved':
+      return { step: 'approved', request };
+    case 'rejected':
+      return isTryingAgain ? { step: 'codes' } : { step: 'rejected', request };
   }
-  return { step: request.status === 'pending' ? 'waiting' : 'approved', request };
 }

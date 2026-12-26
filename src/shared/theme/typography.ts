@@ -18,7 +18,7 @@ export const typeScale = {
   'heading-xl': { size: 64, lineHeight: 78 },
   'heading-lg': { size: 40, lineHeight: 48 },
   'heading-md': { size: 30, lineHeight: 36 },
-  'heading-sm': { size: 24, lineHeight: 30 },
+  'heading-sm': { size: 24, lineHeight: 32 },
   /** Only for digits, which don't reach below the line. */
   'heading-hero': { size: 112, lineHeight: 116 },
   display: { size: 36, lineHeight: 44, letterSpacing: '-0.04em' },

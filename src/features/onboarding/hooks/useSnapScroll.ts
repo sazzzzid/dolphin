@@ -10,12 +10,16 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { haptics } from '@/core/haptics';
+
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 
 type SnapScrollOptions = {
   itemCount: number;
-  /** The height of one item. */
+  /** The height of one item, or its width with `isHorizontal`. */
   itemSize: number;
+  /** Must stay the same while it is on screen. */
+  isHorizontal?: boolean;
   /** The item in the middle. Changing it scrolls there. `null` leaves the scroll view alone. */
   index: number | null;
   /** While true, `index` always wins, even in the middle of a glide. For a value that is typed. */
@@ -53,6 +57,7 @@ function toIndex(offset: number, itemSize: number, itemCount: number): number {
 export function useSnapScroll({
   itemCount,
   itemSize,
+  isHorizontal = false,
   index,
   isLed = false,
   onChange,
@@ -60,8 +65,9 @@ export function useSnapScroll({
   const isMotionReduced = useReducedMotion();
   const scrollView = useRef<Animated.ScrollView>(null);
   const [startIndex] = useState(index ?? Math.floor(itemCount / 2));
-  const [contentOffset] = useState({ x: 0, y: startIndex * itemSize });
-  const offset = useSharedValue(contentOffset.y);
+  const axis = isHorizontal ? 'x' : 'y';
+  const [contentOffset] = useState({ x: 0, y: 0, [axis]: startIndex * itemSize });
+  const offset = useSharedValue(contentOffset[axis]);
   const passedIndex = useSharedValue(startIndex);
   /** Where it is or is heading, to tell its own changes from those that come from outside. */
   const shownIndex = useRef(startIndex);
@@ -75,12 +81,13 @@ export function useSnapScroll({
     // From here on, what is left of an old glide no longer counts.
     isMoving.current = false;
     shownIndex.current = index;
-    scrollView.current?.scrollTo({ y: index * itemSize, animated: !isMotionReduced });
-  }, [index, isLed, itemSize, isMotionReduced]);
+    scrollView.current?.scrollTo({ [axis]: index * itemSize, animated: !isMotionReduced });
+  }, [index, isLed, axis, itemSize, isMotionReduced]);
 
   const reportPassed = (nextIndex: number) => {
     if (!isMoving.current) return;
     shownIndex.current = nextIndex;
+    haptics.tick();
     onChange(nextIndex, false);
   };
 
@@ -91,19 +98,19 @@ export function useSnapScroll({
   const handleEnd = ({ nativeEvent }: ScrollEvent) => {
     if (!isMoving.current) return;
     isMoving.current = false;
-    shownIndex.current = toIndex(nativeEvent.contentOffset.y, itemSize, itemCount);
+    shownIndex.current = toIndex(nativeEvent.contentOffset[axis], itemSize, itemCount);
     onChange(shownIndex.current, true);
   };
 
   const handleRelease = (event: ScrollEvent) => {
     const { contentOffset: end, targetContentOffset } = event.nativeEvent;
     // iOS sends no momentum event when it is let go exactly on an item.
-    if (targetContentOffset?.y === end.y) handleEnd(event);
+    if (targetContentOffset?.[axis] === end[axis]) handleEnd(event);
   };
 
   const onScroll = useAnimatedScrollHandler((event) => {
-    offset.set(event.contentOffset.y);
-    const nextIndex = toIndex(event.contentOffset.y, itemSize, itemCount);
+    offset.set(event.contentOffset[axis]);
+    const nextIndex = toIndex(event.contentOffset[axis], itemSize, itemCount);
     if (nextIndex === passedIndex.get()) return;
     passedIndex.set(nextIndex);
     scheduleOnRN(reportPassed, nextIndex);

@@ -11,11 +11,7 @@ import WorkoutsRoute from '@/app/(app)/(tabs)/workouts';
 import TabsLayout from '@/app/(app)/(tabs)/_layout';
 import AccountRoute from '@/app/(app)/account';
 import JoinGymRoute from '@/app/(app)/join-gym';
-import BirthDateStepRoute from '@/app/(app)/profile-setup/birth-date';
-import GoalStepRoute from '@/app/(app)/profile-setup/goal';
-import HeightStepRoute from '@/app/(app)/profile-setup/height';
-import NameStepRoute from '@/app/(app)/profile-setup/name';
-import SexStepRoute from '@/app/(app)/profile-setup/sex';
+import ProfileSetupRoute from '@/app/(app)/profile-setup/[step]';
 import AuthLayout from '@/app/(auth)/_layout';
 import ForgotPasswordRoute from '@/app/(auth)/forgot-password';
 import LoginRoute from '@/app/(auth)/login';
@@ -74,11 +70,7 @@ const ROUTES = {
   '(app)/(tabs)/progress': ProgressRoute,
   '(app)/(tabs)/shop': ShopRoute,
   '(app)/join-gym': JoinGymRoute,
-  '(app)/profile-setup/name': NameStepRoute,
-  '(app)/profile-setup/goal': GoalStepRoute,
-  '(app)/profile-setup/birth-date': BirthDateStepRoute,
-  '(app)/profile-setup/sex': SexStepRoute,
-  '(app)/profile-setup/height': HeightStepRoute,
+  '(app)/profile-setup/[step]': ProfileSetupRoute,
   '(auth)/_layout': AuthLayout,
   '(auth)/login': LoginRoute,
   '(auth)/forgot-password': ForgotPasswordRoute,
@@ -280,47 +272,47 @@ describe('joining a gym', () => {
     expect(screen).toHavePathname('/join-gym');
   });
 
-  it('leads through profile setup to Home, whose account page can sign out', async () => {
+  it('leads into the questions, where Back keeps what was typed', async () => {
     mockSecureStore.set('refresh_token', 'refresh-0');
     await renderRouter(ROUTES, { initialUrl: '/' });
     await fireEvent.press(await screen.findByRole('button', { name: 'Skip for now' }));
-    await fireEvent.changeText(screen.getByLabelText('Name'), 'Maya Rao');
+    await fireEvent.changeText(await screen.findByLabelText('Name'), 'Maya Rao');
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen).toHavePathname('/profile-setup/goal'));
 
-    // Back keeps the name.
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
-    expect(screen).toHavePathname('/profile-setup/name');
-    expect(screen.getByLabelText('Name').props.value).toBe('Maya Rao');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Back' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/name'));
+    expect((await screen.findByLabelText('Name')).props.value).toBe('Maya Rao');
+    // All questions are one page, so this leaves them.
+    await act(async () => router.back());
+    expect(screen).toHavePathname('/join-gym');
+  });
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Lose fat' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await waitFor(() => expect(screen).toHavePathname('/profile-setup/birth-date'));
-
-    // Back keeps the goal.
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
-    expect(screen).toHavePathname('/profile-setup/goal');
-    expect(screen.getByRole('radio', { name: 'Lose fat' })).toBeChecked();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await waitFor(() => expect(screen).toHavePathname('/profile-setup/birth-date'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await waitFor(() => expect(screen).toHavePathname('/profile-setup/sex'));
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Female' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await waitFor(() => expect(screen).toHavePathname('/profile-setup/height'));
+  it('greets by name on Home, whose account page can sign out and forgets every answer', async () => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    mockSecureStore.set(
+      'profile_answers',
+      JSON.stringify({ userId: ID, answers: { name: 'Maya Rao', goal: 'stayFit' } }),
+    );
+    await renderRouter(ROUTES, { initialUrl: '/profile-setup/health' });
+    await fireEvent.press(await screen.findByRole('checkbox', { name: 'None' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen).toHavePathname('/home'));
+    expect(screen.getByRole('header', { name: 'Hi, Maya' })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Account' }));
     await waitFor(() => expect(screen).toHavePathname('/account'));
-
     await act(async () => {
       await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
     });
     await waitFor(() => expect(screen).toHavePathname('/login'));
     expect(mockSecureStore.size).toBe(0);
+  });
+
+  it('does not open a question that does not exist', async () => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    await renderRouter(ROUTES, { initialUrl: '/profile-setup/shoe-size' });
+    expect(await screen.findByText(/Unmatched Route/)).toBeOnTheScreen();
   });
 });
 

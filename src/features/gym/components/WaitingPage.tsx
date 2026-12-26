@@ -79,7 +79,7 @@ export function WaitingPage({ request, hasEntrance }: WaitingPageProps): ReactEl
         isEndNeeded={notice !== null}
         header={
           <>
-            <SlideIn order={0} isEnabled={hasEntrance}>
+            <SlideIn order={0} direction={hasEntrance ? 'forward' : null}>
               <JoinHeader
                 title="Waiting for approval"
                 description="We’ll show your gym’s answer here."
@@ -101,7 +101,7 @@ export function WaitingPage({ request, hasEntrance }: WaitingPageProps): ReactEl
         }
       >
         <View className="min-h-6 flex-1" />
-        <SlideIn order={1} isEnabled={hasEntrance}>
+        <SlideIn order={1} direction={hasEntrance ? 'forward' : null}>
           <View className="px-4">
             <JoinSteps />
           </View>

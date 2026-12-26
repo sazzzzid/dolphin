@@ -1,12 +1,16 @@
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Check, type LucideIcon } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
+import { haptics } from '@/core/haptics';
 import { Text } from '@/shared/components/ui';
 import { useFocusRing } from '@/shared/hooks';
 import { motion, useTheme } from '@/shared/theme';
+
+import { ICON_MOVES } from '../iconMoves';
+import type { Option } from './OptionList';
 
 type FadingLayerProps = { isVisible: boolean; children: ReactNode };
 
@@ -30,9 +34,7 @@ function FadingLayer({ isVisible, children }: FadingLayerProps): ReactElement {
   );
 }
 
-type OptionCardProps = {
-  icon?: LucideIcon;
-  title: string;
+type OptionCardProps = Option & {
   isSelected: boolean;
   onPress: () => void;
 };
@@ -41,33 +43,57 @@ type OptionCardProps = {
 export function OptionCard({
   icon: Icon,
   title,
+  description,
+  move,
   isSelected,
   onPress,
 }: OptionCardProps): ReactElement {
   const { colors } = useTheme();
   const focusRing = useFocusRing();
+  const isMotionReduced = useReducedMotion();
+  /** Part of the key, so the icon moves again with every tap. */
+  const [tapCount, setTapCount] = useState(0);
+  const isMoving = move && tapCount > 0 && !isMotionReduced;
+
+  const handlePress = () => {
+    haptics.tap();
+    setTapCount((count) => count + 1);
+    onPress();
+  };
 
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={title}
+      accessibilityLabel={description ? `${title}. ${description}` : title}
       accessibilityState={{ checked: isSelected }}
-      onPress={onPress}
+      onPress={handlePress}
       {...focusRing}
-      className="flex-row items-center gap-4 rounded-lg border border-border bg-surface px-4 py-6 active:opacity-pressed"
+      style={[styles.card, focusRing.style]}
+      className="flex-row items-center gap-3.5 rounded-lg border border-border bg-surface px-4 py-3 active:opacity-pressed"
     >
       <FadingLayer isVisible={isSelected}>
-        <View className="absolute -inset-px rounded-lg border-2 border-primary bg-primary-subtle" />
+        <View className="absolute -inset-px rounded-lg border border-primary bg-primary-subtle" />
       </FadingLayer>
       {Icon ? (
-        <View>
-          <Icon size={24} color={colors.foregroundSecondary} />
+        <View className="size-11 items-center justify-center overflow-hidden rounded-md bg-surface-elevated">
           <FadingLayer isVisible={isSelected}>
-            <Icon size={24} color={colors.primary} />
+            <View className="flex-1 bg-primary" />
           </FadingLayer>
+          <Animated.View key={tapCount} style={isMoving ? ICON_MOVES[move] : undefined}>
+            <Icon size={24} color={isSelected ? colors.primaryForeground : colors.foreground} />
+          </Animated.View>
         </View>
       ) : null}
-      <Text className="flex-1 font-semibold">{title}</Text>
+      <View className="flex-1">
+        <Text variant="h3" accessibilityRole="none">
+          {title}
+        </Text>
+        {description ? (
+          <Text variant="bodySm" className="text-foreground-secondary">
+            {description}
+          </Text>
+        ) : null}
+      </View>
       <View className="size-6 rounded-full border-2 border-border-strong">
         <FadingLayer isVisible={isSelected}>
           <View className="absolute -inset-0.5 items-center justify-center rounded-full bg-primary">
@@ -80,6 +106,7 @@ export function OptionCard({
 }
 
 const styles = StyleSheet.create({
+  card: { minHeight: 70 },
   layer: {
     ...StyleSheet.absoluteFill,
     transitionProperty: 'opacity',

@@ -1,21 +1,15 @@
 import { ScrollView, TextInput } from 'react-native';
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { HeightStepScreen } from '../screens/HeightStepScreen';
+import { mockSetSelection, renderQuestion } from './renderQuestion';
 
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), dismissTo: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn(), setParams: jest.fn() },
+  useIsFocused: () => true,
+}));
 
-// Jest's stand-in for the text field doesn't have it.
-const mockSetSelection = jest.fn();
-Object.assign(TextInput.prototype, { setSelection: mockSetSelection });
-
-const METRICS = {
-  frame: { x: 0, y: 0, width: 393, height: 852 },
-  insets: { top: 59, left: 0, right: 0, bottom: 34 },
-};
 const ERROR = /^Enter a height from 120 to 220 cm/;
 
 const ruler = () => screen.getByLabelText('Height');
@@ -26,21 +20,14 @@ const press = (name: string, role: 'button' | 'radio' = 'button') =>
 const step = (actionName: 'increment' | 'decrement') =>
   fireEvent(ruler(), 'accessibilityAction', { nativeEvent: { actionName } });
 
-beforeEach(async () => {
-  jest.mocked(router.navigate).mockClear();
-  await render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <HeightStepScreen />
-    </SafeAreaProvider>,
-  );
-});
+beforeEach(() => renderQuestion('height'));
 
 it('starts on the height of the design and continues with it', async () => {
   expect(cm().props.value).toBe('172');
   expect(ruler()).toHaveAccessibilityValue({ text: '172 cm' });
 
   await press('Continue');
-  expect(router.navigate).toHaveBeenCalledTimes(1);
+  expect(router.setParams).toHaveBeenCalledWith({ step: 'weight' });
 });
 
 it('keeps the number and the ruler in step', async () => {
@@ -142,7 +129,7 @@ it.each(['', '95', '221'])('refuses "%s"', async (text) => {
   await press('Continue');
 
   expect(await screen.findByText(ERROR)).toBeOnTheScreen();
-  expect(router.navigate).not.toHaveBeenCalled();
+  expect(router.setParams).not.toHaveBeenCalled();
 
   await fireEvent.changeText(cm(), '180');
   expect(screen.queryByText(ERROR)).toBeNull();
@@ -151,7 +138,7 @@ it.each(['', '95', '221'])('refuses "%s"', async (text) => {
 it.each(['120', '220'])('accepts %s, the end of the range', async (text) => {
   await fireEvent.changeText(cm(), text);
   await press('Continue');
-  expect(router.navigate).toHaveBeenCalledTimes(1);
+  expect(router.setParams).toHaveBeenCalledWith({ step: 'weight' });
 });
 
 it('ignores anything that is not a digit', async () => {
@@ -215,9 +202,4 @@ describe('in feet', () => {
     await fireEvent.changeText(inches(), '12');
     expect(inches().props.value).toBe('8');
   });
-});
-
-it('goes back to the sex step', async () => {
-  await press('Back');
-  expect(router.dismissTo).toHaveBeenCalledWith('/profile-setup/sex');
 });

@@ -7,7 +7,12 @@ type RequestDetails = JoinCodes & {
 
 /** What the app needs to know. The real reply isn't designed yet, and then needs a Zod schema. */
 export type JoinRequest =
-  | (RequestDetails & { status: 'pending' | 'approved' })
+  | (RequestDetails & { status: 'pending' })
+  | (RequestDetails & {
+      status: 'approved';
+      /** From the gym's record, when it has one. */
+      memberName: string | null;
+    })
   | (RequestDetails & {
       status: 'rejected';
       /** Written by the gym owner. */

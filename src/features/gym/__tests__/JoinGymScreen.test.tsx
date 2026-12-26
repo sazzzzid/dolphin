@@ -49,7 +49,7 @@ beforeEach(async () => {
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <QueryClientProvider client={queryClient}>
-        <MembershipCardProvider>
+        <MembershipCardProvider holder={{ name: null, doneCount: 0, stepCount: 13 }}>
           <JoinGymScreen />
         </MembershipCardProvider>
       </QueryClientProvider>
@@ -159,7 +159,10 @@ describe('after sending', () => {
     await press('Check again');
     expect(await screen.findByRole('header', { name: 'You’re in' })).toBeOnTheScreen();
     await press('Set up my profile');
-    expect(router.navigate).toHaveBeenCalledWith('/profile-setup/name');
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: '/profile-setup/[step]',
+      params: { step: 'name' },
+    });
   });
 
   it('shows the message of the gym, and keeps the codes for a new request', async () => {

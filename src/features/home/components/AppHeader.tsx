@@ -9,6 +9,7 @@ import { useAppActive, useFocusRing } from '@/shared/hooks';
 import { useTheme } from '@/shared/theme';
 import { SafeAreaView } from '@/shared/theme/interop';
 import { formatDayAndDate } from '@/shared/utils';
+import { useFirstName } from '@/features/onboarding';
 
 /** Nothing counts training days yet, so everyone is at the start. */
 const STREAK_DAYS = 0;
@@ -16,6 +17,7 @@ const STREAK_DAYS = 0;
 /** The top of every tab. */
 export function AppHeader(): ReactElement {
   const { colors } = useTheme();
+  const firstName = useFirstName();
   const profileFocusRing = useFocusRing();
   const [today, setToday] = useState(() => new Date());
 
@@ -30,7 +32,7 @@ export function AppHeader(): ReactElement {
             {formatDayAndDate(today)}
           </Text>
           <Text accessibilityRole="header" className="font-semibold">
-            Hi there
+            {firstName ? `Hi, ${firstName}` : 'Hi there'}
           </Text>
         </View>
         <View
@@ -58,7 +60,13 @@ export function AppHeader(): ReactElement {
           className="-me-1.5 size-12 items-center justify-center rounded-full active:opacity-pressed"
         >
           <View className="size-9 items-center justify-center rounded-full border border-border-strong bg-surface-elevated">
-            <UserRound size={20} color={colors.foreground} />
+            {firstName ? (
+              <Text allowFontScaling={false} className="font-semibold">
+                {firstName[0]?.toUpperCase()}
+              </Text>
+            ) : (
+              <UserRound size={20} color={colors.foreground} />
+            )}
           </View>
         </Pressable>
       </View>

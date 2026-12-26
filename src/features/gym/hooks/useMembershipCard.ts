@@ -5,10 +5,22 @@ import type { CodeDraft } from '../services/codes.service';
 import type { JoinStep, SendProblem } from '../services/joinRequest.service';
 import type { CardMotion } from './useCardMotion';
 
+export type CardHolder = {
+  /** `null` until it is known. */
+  name: string | null;
+  /** How far profile setup is, as dots on the card. */
+  doneCount: number;
+  stepCount: number;
+};
+
 export type MembershipCard = {
   /** The view that the card lies in. Places on the card's pages are measured from it. */
   host: RefObject<ComponentRef<typeof View> | null>;
   motion: CardMotion;
+  holder: CardHolder;
+  /** Codes that were never sent are only shown where they can be typed. */
+  showsDraft: boolean;
+  setShowsDraft: (showsDraft: boolean) => void;
   draft: CodeDraft;
   /** Also takes back the last problem, because the codes have changed. */
   changeDraft: (change: (draft: CodeDraft) => CodeDraft) => void;

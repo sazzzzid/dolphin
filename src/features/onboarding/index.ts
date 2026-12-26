@@ -1,5 +1,5 @@
-export { BirthDateStepScreen } from './screens/BirthDateStepScreen';
-export { GoalStepScreen } from './screens/GoalStepScreen';
-export { HeightStepScreen } from './screens/HeightStepScreen';
-export { NameStepScreen } from './screens/NameStepScreen';
-export { SexStepScreen } from './screens/SexStepScreen';
+export { ProfileAnswersProvider } from './components/ProfileAnswersProvider';
+export { useCardHolder } from './hooks/useCardHolder';
+export { useFirstName } from './hooks/useFirstName';
+export { ProfileSetupScreen } from './screens/ProfileSetupScreen';
+export { PROFILE_STEPS } from './steps';

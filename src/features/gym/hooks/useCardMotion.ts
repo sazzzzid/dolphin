@@ -22,7 +22,8 @@ const SHAKE_MS = 380;
 const SHAKE_STEPS = [-9, 8, -6, 4, 0];
 const FLOAT_HALF_MS = 1700;
 /** A new page needs a moment to say where its card goes. Until then the old place is kept. */
-const LEAVE_DELAY_MS = 80;
+const LEAVE_DELAY_MS = 200;
+const PULSE_MS = 300;
 
 /** When each part of "You're in" starts, counted from the moment the page opens. */
 export const CELEBRATION_MS = {
@@ -55,6 +56,8 @@ export type CardMotionValues = {
   /** 0 to 1 and back, when the stamp hits the card. */
   thud: SharedValue<number>;
   shine: SharedValue<number>;
+  /** 0 to 1 and back, when an answer arrives. */
+  pulse: SharedValue<number>;
   burst: SharedValue<number>;
 };
 
@@ -69,6 +72,7 @@ export type CardMotion = {
   flyAway: () => Promise<void>;
   shake: () => void;
   setFloating: (isFloating: boolean) => void;
+  pulse: () => void;
   /** Returns a function that skips to the end. */
   celebrate: (onStamp: () => void) => () => void;
 };
@@ -93,6 +97,7 @@ export function useCardMotion(): CardMotion {
   const thud = useSharedValue(0);
   const shine = useSharedValue(0);
   const burst = useSharedValue(0);
+  const pulse = useSharedValue(0);
 
   useEffect(() => () => clearTimeout(leaveTimer.current), []);
 
@@ -137,6 +142,12 @@ export function useCardMotion(): CardMotion {
     if (isMotionReduced) return;
     const step = { duration: SHAKE_MS / SHAKE_STEPS.length };
     shake.set(withSequence(...SHAKE_STEPS.map((offset) => withTiming(offset, step))));
+  };
+
+  const pulseOnce = () => {
+    if (isMotionReduced) return;
+    const half = { duration: PULSE_MS / 2 };
+    pulse.set(withSequence(withTiming(1, half), withTiming(0, half)));
   };
 
   const setFloating = (isFloating: boolean) => {
@@ -191,7 +202,7 @@ export function useCardMotion(): CardMotion {
   };
 
   return {
-    values: { opacity, x, y, scale, scroll, flight, shake, float, spin, thud, shine, burst },
+    values: { opacity, x, y, scale, scroll, flight, shake, float, spin, thud, shine, burst, pulse },
     hasStamped: phase === 'stamped' || phase === 'done',
     isCelebrating: phase === 'spinning' || phase === 'stamped',
     moveTo,
@@ -199,6 +210,7 @@ export function useCardMotion(): CardMotion {
     flyAway,
     shake: shakeOnce,
     setFloating,
+    pulse: pulseOnce,
     celebrate,
   };
 }

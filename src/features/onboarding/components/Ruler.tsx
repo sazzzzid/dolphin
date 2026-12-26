@@ -8,6 +8,7 @@ import { motion } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 import { useSnapScroll } from '../hooks/useSnapScroll';
+import { useVisibleFirst } from '../hooks/useVisibleFirst';
 import type { RulerScale } from '../types/ruler.types';
 
 /** Taller than the part that shows on a small phone, which then cuts off both ends. */
@@ -46,17 +47,20 @@ type RulerLinesProps = {
   scale: RulerScale;
   /** The label that the band would strike through. */
   hiddenLabel: number | null;
+  /** The first line to draw, and the line after the last one. */
+  from: number;
+  to: number;
 };
 
 /** Its own component, so the lines aren't drawn again for every value that passes. */
-function RulerLines({ scale, hiddenLabel }: RulerLinesProps): ReactElement[] {
+function RulerLines({ scale, hiddenLabel, from, to }: RulerLinesProps): ReactElement[] {
   const getLineClass = (value: number) => {
     if (value % scale.labelEvery === 0) return 'w-14 bg-muted';
     return value % scale.middleEvery === 0 ? 'w-9 bg-border-strong' : 'w-6 bg-border-strong';
   };
 
-  return Array.from({ length: scale.max - scale.min + 1 }, (_, line) => {
-    const value = scale.max - line;
+  return Array.from({ length: to - from }, (_, index) => {
+    const value = scale.max - from - index;
     return (
       <View
         key={value}
@@ -110,8 +114,14 @@ export function Ruler({
   const [shownValue, setShownValue] = useState(value);
   if (value !== null && value !== shownValue) setShownValue(value);
 
+  const lineCount = scale.max - scale.min + 1;
+  const { from, to } = useVisibleFirst(
+    lineCount,
+    scale.max - (value ?? scale.min),
+    Math.ceil(RULER_HEIGHT / 2 / scale.step),
+  );
   const { scrollView, scrollProps } = useSnapScroll({
-    itemCount: scale.max - scale.min + 1,
+    itemCount: lineCount,
     itemSize: scale.step,
     index: value === null ? null : scale.max - value,
     isLed: isTyping,
@@ -154,7 +164,16 @@ export function Ruler({
         style={styles.ruler}
         contentContainerStyle={{ paddingVertical: (RULER_HEIGHT - scale.step) / 2 }}
       >
-        <RulerLines scale={scale} hiddenLabel={getHiddenLabel(shownValue, scale)} />
+        <View
+          style={{ paddingTop: from * scale.step, paddingBottom: (lineCount - to) * scale.step }}
+        >
+          <RulerLines
+            scale={scale}
+            hiddenLabel={getHiddenLabel(shownValue, scale)}
+            from={from}
+            to={to}
+          />
+        </View>
       </Animated.ScrollView>
       <View
         pointerEvents="none"
