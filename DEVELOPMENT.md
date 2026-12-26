@@ -20,7 +20,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | Feature | Status | Notes |
 | --- | --- | --- |
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
-| gym | in progress | "Join your gym" screen only (`/join-gym`). It opens after sign-in and on every start, checks both codes, but sends nothing. |
+| gym | in progress | `/join-gym`: codes on the membership card, waiting, approved, rejected, cancelling and every error. **It talks to a mock** (`fetchers/joinRequest.mock.ts`, which lists the test codes). |
 | onboarding | in progress | First five steps of profile setup (`/profile-setup/name`, `/goal`, `/birth-date`, `/sex` and `/height`), opened by "Skip for now". The answers are checked but not saved. |
 | home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home is empty, the other tabs only have a title. The streak is always 0, the bell does nothing, and Check-in opens `/join-gym`. |
 | workouts | planned | Folder and empty public barrel only. |
@@ -34,13 +34,14 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 ## Data & versions
 
 - SQLite `user_version`: none. No migrations.
+- Join request: TanStack Query key `joinRequest`. Production builds never use the mock: sending then shows a server error.
 - Persisted Zustand: `preferences` version 1 (theme only).
 - API version: `v1` (`src/core/config/env.ts`).
 - Runtime: Expo SDK 58, React Native 0.88, React 19.
 
 ## Dependencies & environment
 
-- Fonts: four files in `assets/fonts`, put into the app by the `expo-font` plugin. `expo-haptics` is installed but not used yet.
+- Fonts: four files in `assets/fonts`, put into the app by the `expo-font` plugin. `expo-haptics` is used through `core/haptics`.
 - Added `clsx` and `tailwind-merge` for `cn`.
 - Env vars: `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, and optional `EXPO_PUBLIC_SUPPORT_EMAIL`. Copy `.env.example` to `.env.local`.
 - `@sentry/react-native` is listed in `app.config.ts` plugins but is not installed.
@@ -49,7 +50,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 - `dolphin-backend` `/v1/auth/*`: all ten endpoints have a fetcher and a hook. screens use all of them except `logout-all`. Only `core/auth` calls `/auth/refresh` and `/auth/session`.
 - Email links open `/verify-email` and `/reset-password` on `FRONTEND_URL`. Nothing opens the app from there yet, so both screens are only reachable with a `fitmyfeat://` link.
-- Joining a gym: `dolphin-backend` has no endpoint for join requests. The code formats come from `fitmyfeat-backend`: a gym code is `0427`, a member code is `MEM-0163`.
+- Joining a gym: `dolphin-backend` has no endpoint for join requests. The app needs to: send both codes (accepted with the gym's name, or refused: no match, MEM code already used, gym closed, too many attempts with a waiting time), read the current request (waiting, approved, or rejected with the owner's message), and cancel it. Wrong codes must get one shared answer, and attempts must be limited. The owner needs a way to answer on the admin website. The code formats come from `fitmyfeat-backend`: a gym code is `0427`, a member code is `MEM-0163`.
 - Profile setup: no endpoint stores a profile, and none returns the name from a gym's record. `fitmyfeat-backend` keeps only the day and month of a member's birthday, not the year.
 
 ## Tech debt & known issues
@@ -79,6 +80,17 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — feat(gym): membership card and joining a gym
+
+- **Type:** feat
+- **Summary:** Part 2 of the redesign. The codes are typed on a membership card that stays on screen, flies off when the request is sent, floats while waiting, and spins and gets stamped when the gym approves. With all errors, cancelling, haptics and Reduce Motion. "Skip for now" still opens the questions.
+- **Areas:** `src/features/gym/**`, `src/core/haptics`, `src/shared/{theme/motion.ts,components/{layout/SlideIn,overlay/ConfirmSheet,ui/Button}.tsx}`, `src/app/(app)/_layout.tsx`, `src/features/auth/index.ts` (two more exports), `jest.env.js`
+- **Architecture impact:** `MembershipCardProvider` lies around all signed-in pages and draws the one card. A page keeps a place free for it with `CardPage`. The next parts can move the same card.
+- **Decisions & assumptions:** The codes live in that provider, not in React Hook Form, because the card is drawn outside of the page. "Sign out" moved to the top, because the keys need the bottom. All text stays plain English.
+- **Verification:** format, lint, types and tests ✅ (438) · Android emulator with a fake backend and production JavaScript, filmed: every page, incomplete and wrong codes, no answer, a failed cancel, pasting, Back, 360×640 with text at 200%, light, Reduce Motion ✅ · the other errors (code already used, gym closed, too many attempts, offline, server) only in tests · vibration, iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only, on top of the native build of part 1.
+- **Follow-ups:** The 13 questions with the small card. Join endpoints.
 
 ### 2026-12-26 — feat(home): new fonts, header and footer
 

@@ -1,0 +1,87 @@
+import type { ReactElement } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Text } from '@/shared/components/ui';
+import { Image } from '@/shared/theme/interop';
+
+import { MEMBER_CODE_PREFIX } from '../constants';
+import { useMembershipCard } from '../hooks/useMembershipCard';
+import type { JoinStep } from '../services/joinRequest.service';
+import { CardCode } from './CardCode';
+import { CardFace } from './CardFace';
+import { CardPlate } from './CardPlate';
+import { CardShine } from './CardShine';
+import { CardTag } from './CardTag';
+
+const TAG_TITLE: Record<JoinStep['step'], string | null> = {
+  codes: null,
+  waiting: 'Waiting',
+  approved: 'Member',
+  rejected: 'Not approved',
+};
+
+export function CardFront(): ReactElement {
+  const { motion, draft, problem, joinStep, isJustApproved } = useMembershipCard();
+  const request = joinStep && joinStep.step !== 'codes' ? joinStep.request : null;
+  // After the approval it still says "Waiting", until the stamp comes down.
+  const step = isJustApproved && !motion.hasStamped ? 'waiting' : (joinStep?.step ?? 'codes');
+  const isMember = step === 'approved';
+  const tagTitle = TAG_TITLE[step];
+  const { gymCode, memberCode } = request ?? draft;
+  const isEditable = request === null;
+
+  return (
+    <CardFace isMember={isMember}>
+      <CardPlate />
+      <Image source={require('@assets/images/logo.png')} contentFit="contain" style={styles.logo} />
+      {request ? (
+        <Text
+          numberOfLines={1}
+          allowFontScaling={false}
+          style={styles.gymName}
+          className="font-heading font-bold"
+        >
+          {request.gymName}
+        </Text>
+      ) : null}
+      <View style={styles.codes} className="flex-row justify-between">
+        <CardCode
+          label="Gym code"
+          code={gymCode}
+          isEditable={isEditable}
+          isActive={draft.activeField === 'gymCode'}
+          isWrong={problem?.fields.includes('gymCode') ?? false}
+        />
+        <CardCode
+          label="MEM code"
+          prefix={MEMBER_CODE_PREFIX}
+          code={memberCode}
+          isEditable={isEditable}
+          isActive={draft.activeField === 'memberCode'}
+          isWrong={problem?.fields.includes('memberCode') ?? false}
+        />
+      </View>
+      {tagTitle ? (
+        <CardTag
+          title={tagTitle}
+          isMember={isMember}
+          isStamped={isMember && motion.isCelebrating}
+        />
+      ) : null}
+      <CardShine progress={motion.values.shine} />
+    </CardFace>
+  );
+}
+
+const styles = StyleSheet.create({
+  logo: { position: 'absolute', left: 14, top: 10, width: 92, height: 50 },
+  gymName: {
+    position: 'absolute',
+    left: 18,
+    right: 18,
+    top: 64,
+    fontSize: 25,
+    lineHeight: 31,
+  },
+  codes: { position: 'absolute', left: 18, right: 18, top: 100 },
+});

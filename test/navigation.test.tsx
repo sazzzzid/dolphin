@@ -155,7 +155,7 @@ it('opens the gym screen when the stored login works, and sign in after signing 
   await waitFor(() => expect(screen).toHavePathname('/join-gym'));
 
   await act(async () => {
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
   });
 
   await waitFor(() => expect(screen).toHavePathname('/login'));
@@ -223,7 +223,7 @@ it('opens the app after a retry when the connection dropped right after signing 
   );
 
   await waitFor(() => expect(screen).toHavePathname('/join-gym'));
-  expect(screen.getByText('Signed in as maya@example.com')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
 });
 
 it('never shows the empty start route while signing in or out', async () => {
@@ -241,7 +241,7 @@ it('never shows the empty start route while signing in or out', async () => {
   // The old page goes once the new one covers it.
   await waitFor(() => expect(router.canGoBack()).toBe(false));
   await act(async () => {
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
   });
   await waitFor(() => expect(screen).toHavePathname('/login'));
 
@@ -260,7 +260,7 @@ describe('joining a gym', () => {
     await renderRouter(ROUTES, { initialUrl: '/' });
     await waitFor(() => expect(screen).toHavePathname('/join-gym'));
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Skip for now' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Skip for now' }));
     expect(screen).toHavePathname('/profile-setup/name');
     await act(async () => router.back());
     expect(screen).toHavePathname('/join-gym');
@@ -317,7 +317,7 @@ describe('joining a gym', () => {
     await waitFor(() => expect(screen).toHavePathname('/account'));
 
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
     });
     await waitFor(() => expect(screen).toHavePathname('/login'));
     expect(mockSecureStore.size).toBe(0);

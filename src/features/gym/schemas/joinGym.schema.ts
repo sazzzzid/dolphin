@@ -1,18 +1,18 @@
 import { z } from 'zod';
 
-/**
- * Mirrors `fitmyfeat-backend`, which numbers gyms and members from 0001 to 9999. It writes a member
- * code as "MEM-0163". The prefix is optional here, because it is the same for everyone.
- */
-const GYM_CODE_PATTERN = /^(?!0000)\d{4}$/;
-const MEMBER_CODE_PATTERN = /^(?:MEM[-\s]?)?(?!0000)\d{4}$/i;
+import { CODE_LENGTH } from '../constants';
 
-export const joinGymFormSchema = z.object({
-  gymCode: z.string().trim().regex(GYM_CODE_PATTERN, 'Enter the 4-digit gym code, like 0427.'),
-  memberCode: z
-    .string()
-    .trim()
-    .regex(MEMBER_CODE_PATTERN, 'Enter the full MEM code, like MEM-0163.'),
+const codeSchema = (empty: string, short: string) =>
+  z.string().min(1, { message: empty, abort: true }).length(CODE_LENGTH, short);
+
+/**
+ * Digits only, and they can start with 0. "MEM-" is printed on the card and is the same for everyone.
+ * Whether the codes exist is up to the backend.
+ */
+export const joinCodesSchema = z.object({
+  gymCode: codeSchema('Enter your gym code.', 'Enter all 4 digits of the gym code.'),
+  memberCode: codeSchema('Enter your MEM code.', 'Enter all 4 digits after MEM-.'),
 });
 
-export type JoinGymFormInput = z.input<typeof joinGymFormSchema>;
+export type JoinCodes = z.output<typeof joinCodesSchema>;
+export type CodeField = keyof JoinCodes;

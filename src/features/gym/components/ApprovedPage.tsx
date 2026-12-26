@@ -1,0 +1,66 @@
+import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
+import { View } from 'react-native';
+
+import { router } from 'expo-router';
+import Animated, { Keyframe, useReducedMotion } from 'react-native-reanimated';
+
+import { haptics } from '@/core/haptics';
+import { Button, Text } from '@/shared/components/ui';
+import { useAnnounce } from '@/shared/hooks';
+import { EASE_OUT } from '@/shared/theme/motion';
+
+import { CELEBRATION_MS } from '../hooks/useCardMotion';
+import { useCardWidth } from '../hooks/useCardWidth';
+import { useMembershipCard } from '../hooks/useMembershipCard';
+import { toCardLabel } from '../services/joinRequest.service';
+import type { JoinRequest } from '../types/joinRequest.types';
+import { CardPage } from './CardPage';
+
+/** Comes up when the stamp has hit the card. */
+const HEADLINE_IN = new Keyframe({
+  0: { opacity: 0, transform: [{ translateY: 36 }, { scale: 0.92 }] },
+  100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: EASE_OUT },
+})
+  .duration(520)
+  .delay(CELEBRATION_MS.landing);
+
+/** The gym said yes. */
+export function ApprovedPage({ request }: { request: JoinRequest }): ReactElement {
+  const { motion, isJustApproved } = useMembershipCard();
+  // Coming back to this page later doesn't repeat it.
+  const [isNews] = useState(isJustApproved && !motion.hasStamped);
+  const isMotionReduced = useReducedMotion();
+  const { result: cardWidth } = useCardWidth();
+  const message = `${request.gymName} approved your request. Next, a few questions to build your plan.`;
+
+  useAnnounce(`You’re in. ${message}`);
+
+  const celebrate = useEffectEvent(() => (isNews ? motion.celebrate(haptics.success) : undefined));
+  useEffect(() => celebrate(), []);
+
+  return (
+    <CardPage
+      cardWidth={cardWidth}
+      cardLabel={toCardLabel(request)}
+      header={<View className="min-h-16 flex-1" />}
+      footer={
+        <View className="px-4 pb-2 pt-3">
+          <Button
+            title="Set up my profile"
+            onPress={() => router.navigate('/profile-setup/name')}
+          />
+        </View>
+      }
+    >
+      <Animated.View entering={isNews && !isMotionReduced ? HEADLINE_IN : undefined}>
+        <View className="items-center gap-2 pt-12">
+          <Text variant="display" className="text-center">
+            You’re in
+          </Text>
+          <Text className="text-center text-foreground-secondary">{message}</Text>
+        </View>
+      </Animated.View>
+      <View className="min-h-4 flex-1" />
+    </CardPage>
+  );
+}

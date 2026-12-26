@@ -19,6 +19,11 @@ const BUTTON_VARIANT = {
     title: 'text-foreground',
     spinner: 'foreground',
   },
+  destructive: {
+    box: 'bg-destructive',
+    title: 'text-foreground-inverse',
+    spinner: 'foregroundInverse',
+  },
   ghost: { box: '', title: 'text-primary', spinner: 'primary' },
   link: { box: '', title: 'text-primary underline', spinner: 'primary' },
 } as const satisfies Record<string, { box: string; title: string; spinner: keyof ThemeColors }>;
