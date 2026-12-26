@@ -5,7 +5,7 @@ import { type Href, router } from 'expo-router';
  * has a gym.
  */
 export function startPath(isSignedIn: boolean): Href {
-  return isSignedIn ? '/account' : '/login';
+  return isSignedIn ? '/join-gym' : '/login';
 }
 
 /** Returns to the login screen that is already open, with what was typed. */

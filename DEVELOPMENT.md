@@ -20,7 +20,8 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | Feature | Status | Notes |
 | --- | --- | --- |
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
-| onboarding | planned | Folder and empty public barrel only. |
+| gym | in progress | "Join your gym" screen only (`/join-gym`). It opens after sign-in and on every start, checks both codes, but sends nothing. |
+| onboarding | in progress | First three steps of profile setup (`/profile-setup/name`, `/goal` and `/birth-date`), opened by "Skip for now". The answers are checked but not saved. |
 | workouts | planned | Folder and empty public barrel only. |
 | nutrition | planned | Folder and empty public barrel only. |
 | progress | planned | Folder and empty public barrel only. |
@@ -46,9 +47,16 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 - `dolphin-backend` `/v1/auth/*`: all ten endpoints have a fetcher and a hook. screens use all of them except `logout-all`. Only `core/auth` calls `/auth/refresh` and `/auth/session`.
 - Email links open `/verify-email` and `/reset-password` on `FRONTEND_URL`. Nothing opens the app from there yet, so both screens are only reachable with a `fitmyfeat://` link.
+- Joining a gym: `dolphin-backend` has no endpoint for join requests. The code formats come from `fitmyfeat-backend`: a gym code is `0427`, a member code is `MEM-0163`.
+- Profile setup: no endpoint stores a profile, and none returns the name from a gym's record. `fitmyfeat-backend` keeps only the day and month of a member's birthday, not the year.
 
 ## Tech debt & known issues
 
+- `app.config.ts` does not set `android.allowBackup: false`, which `security-auth.md` asks for. It needs a new native build.
+- 60 empty `.gitkeep` files remain in planned features, although `architecture.md` says to have none.
+- Android can empty a page that is removed while it is on screen, before its slide starts. So never use `router.replace` on a visible page: push the new one and remove the old one after the slide (`useRouteGuard`, `useLeaveAuthStep`).
+- When an email link starts the app, the first page may still show a short gap on leaving. Not checked with a real cold start.
+- On Android, the underline of "Skip for now" can disappear when the phone changes from light to dark while the screen is open.
 - Expo config does not load until `@sentry/react-native` is installed or removed from `plugins`.
 - Development builds show the logo twice, because Expo's dev launcher starts first. Release builds show it once.
 - With pnpm, a release build started directly with `gradlew` or Android Studio can't find `babel-preset-expo`. Starting it with `npx expo run:android --variant release` avoids that. Not checked on EAS.
@@ -67,6 +75,74 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — fix(app): review against the project rules
+
+- **Type:** fix, refactor, test
+- **Summary:** Read all app code against `.claude/rules` and fixed what was found.
+- **Fixed:** a double tap opened the same page twice · on a small phone with large text, the error of a setup step was out of view, so "Continue" seemed dead · banners and errors popped in or vanished instead of folding · the dead-link step changed without a fade · the icon of a goal changed colour at once while the card faded · screen readers ignored the role of a banner.
+- **Areas:** `src/shared/components/**`, `src/features/{auth,gym,onboarding}/**`, `src/app/**`, `src/providers/ThemeProvider.tsx`
+- **Architecture impact:** New `BannerSlot`. `FormError` folds by itself. `Fold` keeps its content until it has closed. The wheel is split into `useWheel`, `Wheel` and `WheelBand`. Buttons open pages with `router.navigate`, not `push`.
+- **Decisions & assumptions:** The rule to use `router.replace` after signing in is not followed, because it blanks the page on Android (see tech debt).
+- **Verification:** format, lint, types and tests ✅ (334) · Android emulator with a fake backend: double tap, hidden error, folding, dead link, wheel ✅ · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** `allowBackup`, translations and the empty `.gitkeep` files (see tech debt).
+
+### 2026-12-26 — feat(onboarding): birth date step of profile setup
+
+- **Type:** feat
+- **Summary:** Built the user's "When were you born?" design, UI only. "Continue" on the goal step opens it. Three wheels, made with Reanimated, so no new package.
+- **Areas:** `src/features/onboarding/**`, `src/app/(app)/profile-setup/birth-date.tsx`, `test/navigation.test.tsx`
+- **Architecture impact:** None. `Wheel` can be used again for other steps, such as height and weight.
+- **Decisions & assumptions:** The wheels start on 14 March 1998, as in the design. Years go back 120 years. A future date is refused (that text has no design). There is no minimum age. A day that the month doesn't have turns back to the last one.
+- **Verification:** format, lint, types and tests ✅ (320) · Android emulator with a fake backend, light and dark: flick, stop, 31 February, future date, "Continue" while turning, Back, 360×640 with text at 200% ✅ · 170 frames of a turning wheel, none skipped ✅ · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Minimum age, the next steps, and saving the answers.
+
+### 2026-12-25 — feat(onboarding): goal step of profile setup
+
+- **Type:** feat
+- **Summary:** Built the user's "What's your main goal?" design, UI only. "Continue" on the name step opens it.
+- **Areas:** `src/features/onboarding/**`, `src/app/(app)/profile-setup/goal.tsx`, `src/shared/components/ui/ProgressBar.tsx`
+- **Architecture impact:** None. `SetupHeader` and `OptionCard` are ready for the next steps.
+- **Decisions & assumptions:** No goal is picked at first. 13 steps in total, measured from the bars in both designs. Going back keeps the name, but the goal has to be picked again.
+- **Verification:** format, lint, types and tests ✅ (300) · Android emulator with a fake backend, light and dark: error, picking, both page changes ✅ · iOS and screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** The next steps, their number, and saving the answers.
+
+### 2026-12-25 — feat(onboarding): name step of profile setup
+
+- **Type:** feat
+- **Summary:** Built the user's "What's your name?" design, UI only. "Skip for now" opens it, and "Continue" goes to the account page until the next step exists.
+- **Areas:** `src/features/onboarding/**`, `src/app/(app)/profile-setup/name.tsx`, `src/shared/components/{ui/ProgressBar,layout/ScrollScreen}.tsx`, `src/features/gym/screens/JoinGymScreen.tsx`
+- **Architecture impact:** `ScrollScreen` takes an `action`, a button that stays at the bottom and above the keyboard.
+- **Decisions & assumptions:** "Filled in from your gym's record" shows only when there is such a name. The error texts have no design.
+- **Verification:** format, lint, types and tests ✅ (296) · Android emulator with a fake backend, dark: empty, error, keyboard, both page changes ✅ · light theme and iOS ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** The next steps and their number, and saving the name.
+
+### 2026-12-25 — fix(app): smooth page changes
+
+- **Type:** fix, feat
+- **Summary:** Filmed every transition frame by frame and removed the flicker. Pages now slide as solid sheets, steps inside a screen fade, and the logo and error messages fold open instead of jumping.
+- **Fixed:** blank page when signing in or out · overlapping text during page changes on Android · logo popping with the keyboard · email vanishing while signing out · form waking up just before it closes · grey square around a focused button · loader cutting in on Retry.
+- **Areas:** `src/app/**/_layout.tsx`, `src/features/auth/{hooks,screens,components}/**`, `src/features/gym/**`, `src/shared/{components,hooks,constants}/**`
+- **Architecture impact:** `useRouteGuard` decides which route groups are open. New shared `Fold`, `HideWithKeyboard`, `StepTransition` and `useFocusRing`.
+- **Decisions & assumptions:** Back on the account page returns to "Join your gym" after "Skip for now". Gym code errors show only after "Send request".
+- **Verification:** format, lint, types and tests ✅ (290) · Android emulator with a fake backend and production JavaScript, light and dark: 0 blank pages in 15 sign in, skip and sign out transitions ✅ · iOS, a real phone and a release build ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Check on iOS and on a real phone.
+
+### 2026-12-25 — feat(gym): join your gym screen, UI only
+
+- **Type:** feat, refactor
+- **Summary:** Built the user's "Join your gym" design. "Skip for now" opens the account page and "Sign out" works. "Send request" only checks the codes, because the backend isn't ready.
+- **Areas:** `src/features/gym/**`, `src/app/{index,(app)/join-gym}.tsx`, `src/shared/components/{layout,ui/Button}`, `src/features/auth/**` (imports), `test/navigation.test.tsx`
+- **Architecture impact:** New `gym` feature. `AuthScreen` and `PageTitle` moved from `auth` to `shared/components/layout` (`AuthScreen` is now `ScrollScreen`), because a second feature uses them. `Button` has a `link` variant.
+- **Decisions & assumptions:** The fields start empty. "MEM-" is optional when typing. The error texts have no design.
+- **Verification:** format, lint, types and tests ✅ (287) · Android emulator with a fake session: light, dark, errors, typing ✅ · on-screen keyboard, iOS and screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** Join endpoint. Then open the screen only for someone without a gym, because now it also comes back after "Skip for now" on the next start.
 
 ### 2026-12-25 — fix(auth): check every backend reply
 

@@ -5,6 +5,10 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import AppLayout from '@/app/(app)/_layout';
 import AccountRoute from '@/app/(app)/account';
+import JoinGymRoute from '@/app/(app)/join-gym';
+import BirthDateStepRoute from '@/app/(app)/profile-setup/birth-date';
+import GoalStepRoute from '@/app/(app)/profile-setup/goal';
+import NameStepRoute from '@/app/(app)/profile-setup/name';
 import AuthLayout from '@/app/(auth)/_layout';
 import ForgotPasswordRoute from '@/app/(auth)/forgot-password';
 import LoginRoute from '@/app/(auth)/login';
@@ -57,6 +61,10 @@ const ROUTES = {
   index: IndexRoute,
   '(app)/_layout': AppLayout,
   '(app)/account': AccountRoute,
+  '(app)/join-gym': JoinGymRoute,
+  '(app)/profile-setup/name': NameStepRoute,
+  '(app)/profile-setup/goal': GoalStepRoute,
+  '(app)/profile-setup/birth-date': BirthDateStepRoute,
   '(auth)/_layout': AuthLayout,
   '(auth)/login': LoginRoute,
   '(auth)/forgot-password': ForgotPasswordRoute,
@@ -127,10 +135,10 @@ it('verifies the email when the link starts the app', async () => {
   expect(mockFetch.mock.calls[0]?.[1].body).toBe('{"token":"cold"}');
 });
 
-it('opens the account when the stored login works, and sign in after signing out', async () => {
+it('opens the gym screen when the stored login works, and sign in after signing out', async () => {
   mockSecureStore.set('refresh_token', 'refresh-0');
   await renderRouter(ROUTES, { initialUrl: '/' });
-  await waitFor(() => expect(screen).toHavePathname('/account'));
+  await waitFor(() => expect(screen).toHavePathname('/join-gym'));
 
   await act(async () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
@@ -161,7 +169,20 @@ it('carries the email through the whole password reset, and back to sign in', as
   expect(screen).toHavePathname('/login');
   expect(screen.getByLabelText('Email').props.value).toBe('maya@example.com');
   expect(screen.getByLabelText('Password').props.autoFocus).toBe(true);
-  expect(router.canGoBack()).toBe(false);
+  await waitFor(() => expect(router.canGoBack()).toBe(false));
+});
+
+it('leaves a used link for a fresh sign in, also when it opened over another page', async () => {
+  await renderRouter(ROUTES, { initialUrl: '/' });
+  await fireEvent.changeText(await screen.findByLabelText('Password'), 'typed before');
+  await fireEvent.press(screen.getByRole('link', { name: 'Forgot password?' }));
+  await act(async () => router.push('/verify-email?token=t1'));
+  expect(await screen.findByText('Email verified')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+  expect(screen).toHavePathname('/login');
+  expect(screen.getByLabelText('Password').props.value).toBe('');
+  await waitFor(() => expect(router.canGoBack()).toBe(false));
 });
 
 it('returns to what was typed with the back arrow', async () => {
@@ -182,16 +203,110 @@ it('opens the app after a retry when the connection dropped right after signing 
   await act(async () => signIn(REPLIES.refresh as Parameters<typeof signIn>[0]));
   expect(screen.getByText('You’re offline')).toBeOnTheScreen();
   await act(async () => startSession());
+  // The loader covers the empty start route, and goes once the first real page is there.
+  await waitFor(() =>
+    expect(screen.queryByRole('progressbar', { name: 'Opening FitMyFeat' })).toBeNull(),
+  );
 
-  await waitFor(() => expect(screen).toHavePathname('/account'));
-  expect(screen.getByText('maya@example.com')).toBeOnTheScreen();
+  await waitFor(() => expect(screen).toHavePathname('/join-gym'));
+  expect(screen.getByText('Signed in as maya@example.com')).toBeOnTheScreen();
+});
+
+it('never shows the empty start route while signing in or out', async () => {
+  const visited: string[] = [];
+  const CountedIndex = () => {
+    visited.push('/');
+    return IndexRoute();
+  };
+  await renderRouter({ ...ROUTES, index: CountedIndex }, { initialUrl: '/' });
+  await waitFor(() => expect(screen).toHavePathname('/login'));
+  visited.length = 0;
+
+  await act(async () => signIn(REPLIES.refresh as Parameters<typeof signIn>[0]));
+  await waitFor(() => expect(screen).toHavePathname('/join-gym'));
+  // The old page goes once the new one covers it.
+  await waitFor(() => expect(router.canGoBack()).toBe(false));
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
+  });
+  await waitFor(() => expect(screen).toHavePathname('/login'));
+
+  expect(visited).toEqual([]);
+  await waitFor(() => expect(router.canGoBack()).toBe(false));
+});
+
+describe('joining a gym', () => {
+  it('asks to sign in first', async () => {
+    await renderRouter(ROUTES, { initialUrl: '/join-gym' });
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+  });
+
+  it('can be skipped, and Back returns to it', async () => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    await renderRouter(ROUTES, { initialUrl: '/' });
+    await waitFor(() => expect(screen).toHavePathname('/join-gym'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip for now' }));
+    expect(screen).toHavePathname('/profile-setup/name');
+    await act(async () => router.back());
+    expect(screen).toHavePathname('/join-gym');
+  });
+
+  it('opens the next page once after a double tap', async () => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    await renderRouter(ROUTES, { initialUrl: '/' });
+    const skip = await screen.findByRole('button', { name: 'Skip for now' });
+
+    await act(async () => {
+      void fireEvent.press(skip);
+      void fireEvent.press(skip);
+    });
+    expect(screen).toHavePathname('/profile-setup/name');
+    await act(async () => router.back());
+    expect(screen).toHavePathname('/join-gym');
+  });
+
+  it('leads through profile setup to the account, which can sign out too', async () => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    await renderRouter(ROUTES, { initialUrl: '/' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Skip for now' }));
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Maya Rao');
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/goal'));
+
+    // Back keeps the name.
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen).toHavePathname('/profile-setup/name');
+    expect(screen.getByLabelText('Name').props.value).toBe('Maya Rao');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Lose fat' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/birth-date'));
+
+    // Back keeps the goal.
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen).toHavePathname('/profile-setup/goal');
+    expect(screen.getByRole('radio', { name: 'Lose fat' })).toBeChecked();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/birth-date'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen).toHavePathname('/account'));
+
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
+    });
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    expect(mockSecureStore.size).toBe(0);
+  });
 });
 
 describe('an email link while someone is signed in', () => {
   beforeEach(async () => {
     mockSecureStore.set('refresh_token', 'refresh-0');
     await renderRouter(ROUTES, { initialUrl: '/' });
-    await waitFor(() => expect(screen).toHavePathname('/account'));
+    await waitFor(() => expect(screen).toHavePathname('/join-gym'));
   });
 
   it('verifies the email and returns to the app', async () => {
@@ -199,7 +314,8 @@ describe('an email link while someone is signed in', () => {
     expect(await screen.findByText('Email verified')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    expect(screen).toHavePathname('/account');
+    expect(screen).toHavePathname('/join-gym');
+    await waitFor(() => expect(router.canGoBack()).toBe(false));
   });
 
   it('signs this device out after resetting the password of the same account', async () => {
