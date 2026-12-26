@@ -90,6 +90,18 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 ## Development log
 
+### 2026-12-26 — chore(deps): current Expo SDK 58 packages
+
+- **Type:** build, fix, test
+- **Summary:** Updated the 14 packages that Expo's doctor listed, such as `expo` 58.1.5, `expo-router` 58.1.2, `react-native` 0.88.2 and `react-native-screens` 4.31. The doctor has no complaints any more.
+- **Areas:** `package.json`, `src/app/index.tsx`, `test/navigation.test.tsx`
+- **Fixed:** With `expo-router` 58.1, a link to a page that is closed (such as `/join-gym` when signed out) stayed on the empty start route. The router loses a redirect in the first render after it removes a page, so `index.tsx` now waits until it is the open page.
+- **Architecture impact:** None.
+- **Decisions & assumptions:** `redirectTo` on the guards was tried and left out: it opens the page with the shortest file name.
+- **Verification:** format, lint, types, tests (501) and `pnpm run doctor` (20 of 20) ✅ · Android emulator with a fake backend and production JavaScript: sign in, the gym page up to the approval, all questions, plan, Home, sign out, both slides filmed ✅ · a cold start with a link to a closed page only in tests · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** Native build required.
+- **Follow-ups:** None.
+
 ### 2026-12-26 — feat(i18n): all texts in a catalog
 
 - **Type:** feat, refactor

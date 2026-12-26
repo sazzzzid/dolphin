@@ -115,6 +115,24 @@ it('opens sign in when nobody is signed in', async () => {
   await waitFor(() => expect(screen).toHavePathname('/login'));
 });
 
+it.each(['/home', '/account', '/profile-setup/goal'])(
+  'asks to sign in when a link opens %s',
+  async (initialUrl) => {
+    await renderRouter(ROUTES, { initialUrl });
+    expect(await screen.findByRole('link', { name: 'Forgot password?' })).toBeOnTheScreen();
+    expect(screen).toHavePathname('/login');
+  },
+);
+
+it.each(['/login', '/register'])(
+  'opens the gym page when a link opens %s for someone who is signed in',
+  async (initialUrl) => {
+    mockSecureStore.set('refresh_token', 'refresh-0');
+    await renderRouter(ROUTES, { initialUrl });
+    await waitFor(() => expect(screen).toHavePathname('/join-gym'));
+  },
+);
+
 it('shows the logo with a loader until the first real screen, and never again', async () => {
   const loader = () => screen.queryByRole('progressbar', { name: 'Opening FitMyFeat' });
   let finishReading = () => {};
