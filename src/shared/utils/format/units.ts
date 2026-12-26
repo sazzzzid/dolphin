@@ -18,10 +18,3 @@ export function fromWholeHeight(amount: number, unit: HeightUnit): number {
 export function splitInches(totalInches: number): { feet: number; inches: number } {
   return { feet: Math.floor(totalInches / IN_PER_FT), inches: totalInches % IN_PER_FT };
 }
-
-/** 172 cm, or 5 ft 8 in. Takes what `toWholeHeight` gives. */
-export function formatHeight(amount: number, unit: HeightUnit): string {
-  if (unit === 'cm') return `${amount} cm`;
-  const { feet, inches } = splitInches(amount);
-  return `${feet} ft ${inches} in`;
-}

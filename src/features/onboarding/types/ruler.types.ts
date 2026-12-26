@@ -9,4 +9,6 @@ export type RulerScale = {
   /** Every how many lines there is the longest one, with a label. */
   labelEvery: number;
   toLabel: (value: number) => string;
+  /** Adds a unit to the label. */
+  labelKey?: 'units:value.ft';
 };

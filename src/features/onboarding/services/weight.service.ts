@@ -6,6 +6,7 @@ import {
   WEIGHT_SCALE,
 } from '../constants';
 import type { Goal } from '../schemas/profileSetup.schema';
+import type { Translate } from '../types/text.types';
 
 const DAYS_PER_WEEK = 7;
 
@@ -18,6 +19,10 @@ export function isAllowedWeight(weightKg: number | null): weightKg is number {
 
 /** 72.5 or 67.0, as in the design. */
 export const formatWeight = (weightKg: number): string => weightKg.toFixed(1);
+
+/** Such as "72.5 kg". */
+export const formatKilos = (weightKg: number, t: Translate): string =>
+  t('units:value.kg', { value: formatWeight(weightKg) });
 
 export const toNearestHalf = (weightKg: number): number =>
   Math.round(weightKg * LINES_PER_KG) / LINES_PER_KG;

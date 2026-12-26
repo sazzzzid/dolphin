@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import '@/core/i18n';
 import { bindQueryFocusManager, queryClient } from '@/core/query';
 import { GestureHandlerRootView } from '@/shared/theme/interop';
 import { useTheme } from '@/shared/theme';

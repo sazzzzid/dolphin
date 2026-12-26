@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { Ban, UserX } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { env } from '@/core/config';
 import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
@@ -16,17 +17,14 @@ import { BackToSignIn } from './BackToSignIn';
 
 const CLOSED_ACCOUNT = {
   suspended: {
-    icon: Ban,
-    tone: 'destructive',
-    title: 'Your account is suspended',
-    description:
-      'You can’t sign in while it’s suspended. Contact support if you think this is a mistake.',
+    look: { icon: Ban, tone: 'destructive' },
+    titleKey: 'closedAccount.suspended.title',
+    descriptionKey: 'closedAccount.suspended.description',
   },
   deleted: {
-    icon: UserX,
-    tone: 'muted',
-    title: 'This account was deleted',
-    description: 'It can’t be used to sign in any more.',
+    look: { icon: UserX, tone: 'muted' },
+    titleKey: 'closedAccount.deleted.title',
+    descriptionKey: 'closedAccount.deleted.description',
   },
 } as const;
 
@@ -37,6 +35,8 @@ type ClosedAccountProps = {
 };
 
 export function ClosedAccount({ kind, onBack }: ClosedAccountProps): ReactElement {
+  const { t } = useTranslation(['auth']);
+  const { look, titleKey, descriptionKey } = CLOSED_ACCOUNT[kind];
   const supportEmail = env.EXPO_PUBLIC_SUPPORT_EMAIL;
   const { hasFailed, openEmailApp } = useOpenEmailApp(supportEmail);
   const canContactSupport = kind === 'suspended' && supportEmail !== undefined;
@@ -48,11 +48,13 @@ export function ClosedAccount({ kind, onBack }: ClosedAccountProps): ReactElemen
 
   return (
     <AuthStatus
-      {...CLOSED_ACCOUNT[kind]}
+      {...look}
+      title={t(titleKey)}
+      description={t(descriptionKey)}
       footer={
         <>
           {canContactSupport ? (
-            <Button title="Contact support" onPress={() => void openEmailApp()} />
+            <Button title={t('closedAccount.contactSupport')} onPress={() => void openEmailApp()} />
           ) : null}
           <BackToSignIn onPress={leave} />
         </>
@@ -61,7 +63,10 @@ export function ClosedAccount({ kind, onBack }: ClosedAccountProps): ReactElemen
       <BannerSlot
         banner={
           canContactSupport && hasFailed
-            ? { variant: 'error', message: `${AUTH_ERRORS.noSupportEmailApp} ${supportEmail}.` }
+            ? {
+                variant: 'error',
+                message: t(AUTH_ERRORS.noSupportEmailApp, { email: supportEmail }),
+              }
             : null
         }
       />

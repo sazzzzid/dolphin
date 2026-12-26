@@ -4,23 +4,21 @@ import {
   DAYS_PER_WEEK,
   MAX_HEIGHT_CM,
   MAX_WEIGHT_KG,
-  MIN_AGE_YEARS,
   MIN_HEIGHT_CM,
   MIN_WEIGHT_KG,
+  NAME_MAX_LENGTH,
   PACE_SCALE,
   WORKOUT_SCALE,
 } from '../constants';
 import { getLatestBirthDate, toPlainDate } from '../services/birthDate.service';
-
-const NAME_MAX_LENGTH = 100;
 
 export const nameStepFormSchema = z.object({
   name: z
     .string()
     .trim()
     .normalize('NFC')
-    .min(1, 'Enter your name.')
-    .max(NAME_MAX_LENGTH, `Use at most ${NAME_MAX_LENGTH} characters.`),
+    .min(1, 'onboarding:error.nameMissing')
+    .max(NAME_MAX_LENGTH, 'onboarding:error.nameTooLong'),
 });
 
 export type NameStepFormInput = z.input<typeof nameStepFormSchema>;
@@ -36,7 +34,7 @@ export const GOALS = [
 
 export type Goal = (typeof GOALS)[number];
 
-const goalSchema = z.enum(GOALS, 'Pick a goal to continue.');
+const goalSchema = z.enum(GOALS, 'onboarding:error.goalMissing');
 
 export const goalStepFormSchema = z.object({
   // Nothing is picked at first, and then "Continue" explains what is missing.
@@ -51,10 +49,7 @@ export const birthDateStepFormSchema = z.object({
     .object({ day: z.int(), month: z.int(), year: z.int() })
     .transform(toPlainDate)
     // Dates written like this sort in the order of time.
-    .refine(
-      (date) => date <= getLatestBirthDate(new Date()),
-      `You need to be at least ${MIN_AGE_YEARS} years old.`,
-    ),
+    .refine((date) => date <= getLatestBirthDate(new Date()), 'onboarding:error.tooYoung'),
 });
 
 export type BirthDateStepFormInput = z.input<typeof birthDateStepFormSchema>;
@@ -65,7 +60,7 @@ export const SEX_ANSWERS = ['female', 'male', 'preferNotToSay'] as const;
 
 export type Sex = (typeof SEX_ANSWERS)[number];
 
-const sexSchema = z.enum(SEX_ANSWERS, 'Pick an answer to continue.');
+const sexSchema = z.enum(SEX_ANSWERS, 'onboarding:error.answerMissing');
 
 export const sexStepFormSchema = z.object({
   // Nothing is picked at first, as with the goal.
@@ -75,7 +70,7 @@ export const sexStepFormSchema = z.object({
 export type SexStepFormInput = z.input<typeof sexStepFormSchema>;
 export type SexStepFormValues = z.output<typeof sexStepFormSchema>;
 
-const HEIGHT_RANGE = 'Enter a height from 120 to 220 cm, or 4 ft to 7 ft 2 in.';
+const HEIGHT_RANGE = 'onboarding:error.heightRange';
 
 export const heightStepFormSchema = z.object({
   // `null` while the number is empty, such as just before typing a new one.
@@ -87,7 +82,7 @@ export const heightStepFormSchema = z.object({
 export type HeightStepFormInput = z.input<typeof heightStepFormSchema>;
 export type HeightStepFormValues = z.output<typeof heightStepFormSchema>;
 
-const WEIGHT_RANGE = `Enter a weight from ${MIN_WEIGHT_KG} to ${MAX_WEIGHT_KG} kg.`;
+const WEIGHT_RANGE = 'onboarding:error.weightRange';
 
 const weightSchema = z
   // `null` while the number is empty.
@@ -106,9 +101,7 @@ export const makeTargetStepFormSchema = ({ goal, weightKg }: { goal: Goal; weigh
   z.object({
     targetWeightKg: weightSchema.refine(
       (target) => (goal === 'loseFat' ? target < weightKg : target > weightKg),
-      goal === 'loseFat'
-        ? `To lose fat, pick a target under ${weightKg} kg.`
-        : `To build muscle, pick a target over ${weightKg} kg.`,
+      goal === 'loseFat' ? 'onboarding:error.targetTooHigh' : 'onboarding:error.targetTooLow',
     ),
     weeklyPaceKg: paceSchema,
   });
@@ -122,7 +115,7 @@ export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'advanced'] as con
 
 export type Experience = (typeof EXPERIENCE_LEVELS)[number];
 
-const experienceSchema = z.enum(EXPERIENCE_LEVELS, 'Pick an answer to continue.');
+const experienceSchema = z.enum(EXPERIENCE_LEVELS, 'onboarding:error.answerMissing');
 
 export const experienceStepFormSchema = z.object({
   experience: z.custom<Experience | null>().pipe(experienceSchema),
@@ -131,7 +124,7 @@ export const experienceStepFormSchema = z.object({
 export type ExperienceStepFormInput = z.input<typeof experienceStepFormSchema>;
 export type ExperienceStepFormValues = z.output<typeof experienceStepFormSchema>;
 
-const trainingDaysSchema = z.int('Pick how many days to continue.').min(1).max(DAYS_PER_WEEK);
+const trainingDaysSchema = z.int('onboarding:error.daysMissing').min(1).max(DAYS_PER_WEEK);
 
 export const trainingDaysStepFormSchema = z.object({
   trainingDays: z.custom<number | null>().pipe(trainingDaysSchema),
@@ -151,7 +144,7 @@ export const ACTIVITY_LEVELS = ['sitting', 'onFeet', 'veryActive'] as const;
 
 export type Activity = (typeof ACTIVITY_LEVELS)[number];
 
-const activitySchema = z.enum(ACTIVITY_LEVELS, 'Pick an answer to continue.');
+const activitySchema = z.enum(ACTIVITY_LEVELS, 'onboarding:error.answerMissing');
 
 export const activityStepFormSchema = z.object({
   activity: z.custom<Activity | null>().pipe(activitySchema),

@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, {
   useAnimatedProps,
   useReducedMotion,
@@ -27,6 +28,7 @@ const MAX_FONT_SCALE = 1.1;
 
 /** A ring that fills up with the minutes, like a watch with two hours. */
 export function MinutesRing({ minutes }: { minutes: number }): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const { colors } = useTheme();
   const isMotionReduced = useReducedMotion();
   const share = useSharedValue(minutes / WORKOUT_SCALE.max);
@@ -75,7 +77,7 @@ export function MinutesRing({ minutes }: { minutes: number }): ReactElement {
           {minutes}
         </Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} className="text-foreground-secondary">
-          minutes
+          {t('question.workoutLength.minutesUnit')}
         </Text>
       </View>
     </View>

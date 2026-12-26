@@ -4,8 +4,8 @@ import * as Linking from 'expo-linking';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CheckEmail } from '../components/CheckEmail';
-import { AUTH_ERRORS } from '../constants';
 import { useResendVerification } from '../hooks/useResendVerification';
+import { errorText } from './errorText';
 
 jest.mock('expo-router', () => ({
   router: {},
@@ -90,20 +90,20 @@ it('stays blocked for as long as the backend says', async () => {
   mockFetch.mockResolvedValue(reply(429, refused, '120'));
   await sendNewLink();
 
-  expect(screen.getByText(AUTH_ERRORS.tooManyLinks)).toBeOnTheScreen();
+  expect(screen.getByText(errorText('tooManyLinks'))).toBeOnTheScreen();
   expect(screen.queryByText(SPAM_HINT)).toBeNull();
   await wait(119);
   expect(button('Send a new link')).toBeDisabled();
   await wait(1);
   expect(button('Send a new link')).toBeEnabled();
-  expect(screen.queryByText(AUTH_ERRORS.tooManyLinks)).toBeNull();
+  expect(screen.queryByText(errorText('tooManyLinks'))).toBeNull();
 });
 
 it('can try again at once when offline', async () => {
   mockFetch.mockRejectedValue(new TypeError('Network request failed'));
   await sendNewLink();
 
-  expect(screen.getByText(AUTH_ERRORS.offline)).toBeOnTheScreen();
+  expect(screen.getByText(errorText('offline'))).toBeOnTheScreen();
   expect(button('Send a new link')).toBeEnabled();
 });
 
@@ -123,5 +123,5 @@ it('says so when there is no email app', async () => {
   jest.mocked(Linking.openURL).mockRejectedValue(new Error('No app'));
   await fireEvent.press(button('Open email app'));
   await wait(0);
-  expect(screen.getByText(AUTH_ERRORS.noEmailApp)).toBeOnTheScreen();
+  expect(screen.getByText(errorText('noEmailApp'))).toBeOnTheScreen();
 });

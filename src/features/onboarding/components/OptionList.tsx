@@ -4,11 +4,12 @@ import { View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
 import type { IconMove } from '../iconMoves';
+import type { TextKey } from '../types/text.types';
 import { OptionCard } from './OptionCard';
 
 export type Option = {
-  title: string;
-  description?: string;
+  titleKey: TextKey;
+  descriptionKey?: TextKey;
   icon?: LucideIcon;
   /** How the icon moves when it is picked. */
   move?: IconMove;

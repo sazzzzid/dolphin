@@ -13,6 +13,8 @@ State ownership today:
 
 Dependency direction: `app` → `providers` → `features` → `core` → `shared`.
 
+Texts: `src/locales/en/*.json`, one file per feature, read with `t()`. `src/core/i18n` sets up `i18next` and picks the language of the phone. Form schemas and error services return translation keys, and `useErrorText` turns them into text. Dates go through `useFormatters` (`features/preferences`). A new language needs its catalog files, a line in `resources.ts` and in `useFormatters`, and its code in `app.config.ts`.
+
 Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background`, `foreground`) applied as CSS variables. Tailwind keeps the default spacing scale. Radius is `sm` / `md` / `lg` / `xl`. Signed-in pages use Barlow Condensed and Inter with taller buttons, through `TypefaceContext` in `(app)/_layout.tsx`. Sign in and sign up keep the phone's font. Third-party `className` support is registered in `src/shared/theme/interop.ts`. The first render uses the default theme so web hydration matches; the saved preference applies after mount.
 
 ## Feature status
@@ -29,7 +31,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | profile | planned | No folder yet. |
 | notifications | planned | No folder yet. |
 | subscription | planned | No folder yet. |
-| preferences | in progress | Theme preference store, used by `ThemeProvider`. |
+| preferences | in progress | Theme preference store, used by `ThemeProvider`, and `useFormatters` for dates. No language setting yet, because there is only English. |
 
 ## Data & versions
 
@@ -43,6 +45,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 ## Dependencies & environment
 
 - Fonts: four files in `assets/fonts`, put into the app by the `expo-font` plugin. `expo-haptics` is used through `core/haptics`.
+- `i18next` and `react-i18next` for texts, `expo-localization` for the language of the phone (native).
 - Added `clsx` and `tailwind-merge` for `cn`.
 - Env vars: `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, and optional `EXPO_PUBLIC_SUPPORT_EMAIL`. Copy `.env.example` to `.env.local`.
 - `@sentry/react-native` is listed in `app.config.ts` plugins but is not installed.
@@ -76,7 +79,8 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - `primary` text on the `light` theme background has too little contrast (every link).
 - "Open email app" opens a new message on Android, not the inbox. The inbox needs `expo-intent-launcher`.
 - Jest loads Reanimated through mocks in `jest.env.js`, because its own resolver doesn't work with pnpm.
-- Register page text is plain English, not `t()`, because `i18next` is not installed.
+- Weights always use a decimal point, also where they are typed. A language with a decimal comma needs its own formatter.
+- `.claude/rules/user-text.md` still says that the translation packages aren't installed.
 - There is no `core/logger` yet, although `security-auth.md` wants all logging to go through it. Nothing logs so far.
 - `ui-design-system.md` says to use one font family per weight and never `fontWeight`. That is outdated: the `expo-font` plugin gives Android one family with several weights.
 - A changed font size or colour token only shows after `npx expo start --clear`.
@@ -85,6 +89,17 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — feat(i18n): all texts in a catalog
+
+- **Type:** feat, refactor
+- **Summary:** Installed the translation packages and moved every text into `src/locales/en`. No wording changed: every old text was compared with the catalog. A missing key now fails the typecheck, and an unused one fails a test.
+- **Areas:** `src/core/i18n`, `src/locales`, `src/shared/{hooks/useErrorText.ts,utils/format}`, `src/features/**`, `app.config.ts`, `jest.env.js`, `package.json` (tests run in UTC)
+- **Architecture impact:** See "Texts" in the snapshot. Formatters take a locale and a time zone. `formatHeight` moved into the onboarding feature, because it needs `t()`.
+- **Decisions & assumptions:** Sign in and sign up look and read the same, only their texts moved. No language setting and no unit setting until there is something to choose. English dates stay in the Indian order (8 January).
+- **Verification:** format, lint, types and tests ✅ (496) · date tests in three more time zones ✅ · Android emulator with a fake backend and production JavaScript: sign in, the gym page, all questions, plan, Home ✅ · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** Native build required (`expo-localization`).
+- **Follow-ups:** Other languages.
 
 ### 2026-12-26 — refactor(app): review against the rules, calmer animations
 

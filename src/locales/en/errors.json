@@ -1,0 +1,6 @@
+{
+  "offline": "You’re offline. Check your connection and try again.",
+  "rateLimited": "Too many attempts. Try again later.",
+  "server": "Something went wrong on our side. Please try again.",
+  "unknown": "Something went wrong. Please try again."
+}

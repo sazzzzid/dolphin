@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+
 import { type AppError, toAppError } from '@/core/errors';
 
 import { MEMBER_CODE_PREFIX } from '../constants';
@@ -6,6 +8,7 @@ import type { JoinRefusal, JoinRequest } from '../types/joinRequest.types';
 
 /** Why the request wasn't sent. */
 export type SendProblem = {
+  /** A translation key. */
   message: string;
   /** The codes to look at again. Empty when the codes may be fine. */
   fields: readonly CodeField[];
@@ -16,20 +19,18 @@ export type SendProblem = {
 const REFUSAL_PROBLEM: Record<JoinRefusal, SendProblem> = {
   // Never says which of the two is wrong, or codes could be guessed one at a time.
   noMatch: {
-    message: 'These codes don’t match a member. Check both with your gym and try again.',
+    message: 'gym:problem.noMatch',
     fields: ['gymCode', 'memberCode'],
   },
   memberCodeUsed: {
-    message: 'This code is already linked to another account. Ask your gym to check it.',
+    message: 'gym:problem.memberCodeUsed',
     fields: ['memberCode'],
   },
   gymClosed: {
-    message: 'This gym isn’t taking requests in the app right now. Ask at the front desk.',
+    message: 'gym:problem.gymClosed',
     fields: [],
   },
 };
-
-const SERVER_MESSAGE = 'Something went wrong on our side. Please try again.';
 
 export const toRefusalProblem = (reason: JoinRefusal): SendProblem => REFUSAL_PROBLEM[reason];
 
@@ -48,30 +49,35 @@ export function toSendProblem(error: unknown): SendProblem {
   const { code, options } = toAppError(error);
   if (code === 'NETWORK') {
     return {
-      message: 'You’re offline. Your codes are still here. Try again when you’re connected.',
+      message: 'gym:problem.offline',
       fields: [],
       isOffline: true,
     };
   }
   if (code === 'RATE_LIMITED') {
     return {
-      message: 'Too many attempts. Try again later.',
+      message: 'errors:rateLimited',
       fields: [],
       retryAfterSec: options.retryAfterSec,
     };
   }
-  return { message: SERVER_MESSAGE, fields: [] };
+  return { message: 'errors:server', fields: [] };
 }
 
-export function toCheckMessage(error: AppError): string {
-  return error.code === 'NETWORK'
-    ? 'You’re offline. Your request is still with the gym.'
-    : SERVER_MESSAGE;
+export function toCheckMessage(error: AppError): 'gym:waiting.offline' | 'errors:server' {
+  return error.code === 'NETWORK' ? 'gym:waiting.offline' : 'errors:server';
 }
 
 /** What the card says, for screen readers. */
-export function toCardLabel({ gymName, gymCode, memberCode }: JoinRequest): string {
-  return `Your card for ${gymName}. Gym code ${gymCode}, MEM code ${MEMBER_CODE_PREFIX}${memberCode}`;
+export function toCardLabel(
+  { gymName, gymCode, memberCode }: JoinRequest,
+  t: TFunction<['gym']>,
+): string {
+  return t('card.label', {
+    gymName,
+    gymCode,
+    memberCode: `${MEMBER_CODE_PREFIX}${memberCode}`,
+  });
 }
 
 type RequestWith<Status extends JoinRequest['status']> = Extract<JoinRequest, { status: Status }>;

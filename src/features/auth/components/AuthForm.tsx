@@ -1,12 +1,18 @@
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
 import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
 import { Button } from '@/shared/components/ui';
+import { useErrorText } from '@/shared/hooks';
 import { cn } from '@/shared/utils/cn';
 
 type AuthFormProps = {
-  /** React Hook Form's `errors.root`: a problem that no single field is to blame for. */
+  /**
+   * React Hook Form's `errors.root`: a problem that no single field is to blame for. Its message is
+   * a translation key.
+   */
   error: { type?: string | number; message?: string } | undefined;
   /** Something to know before filling in the form. An error takes its place. */
   notice?: string | null;
@@ -30,11 +36,14 @@ export function AuthForm({
   isUnderTitle = false,
   children,
 }: AuthFormProps): ReactElement {
+  const { t } = useTranslation(['common']);
+  const toErrorText = useErrorText();
   const isOffline = error?.type === 'offline';
+  const message = toErrorText(error?.message);
 
   const getBanner = () => {
-    if (error?.message) {
-      return { variant: isOffline ? 'offline' : 'error', message: error.message } as const;
+    if (message) {
+      return { variant: isOffline ? 'offline' : 'error', message } as const;
     }
     return notice ? ({ variant: 'info', message: notice } as const) : null;
   };
@@ -45,7 +54,7 @@ export function AuthForm({
       <View className={cn('gap-6', isUnderTitle && 'pt-2')}>
         {children}
         <Button
-          title={isOffline ? 'Try again' : submitTitle}
+          title={isOffline ? t('tryAgain') : submitTitle}
           isLoading={isSubmitting}
           disabled={isSubmitDisabled}
           onPress={onSubmit}

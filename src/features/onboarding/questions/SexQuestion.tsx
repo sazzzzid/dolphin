@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
-import { SEX_TITLE } from '../answerTexts';
+import { SEX_TITLE_KEY } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -18,12 +19,13 @@ import { type Option, OptionList } from '../components/OptionList';
 import { QuestionPage } from '../components/QuestionPage';
 
 const SEX_OPTION: Record<Sex, Option> = {
-  female: { title: SEX_TITLE.female },
-  male: { title: SEX_TITLE.male },
-  preferNotToSay: { title: SEX_TITLE.preferNotToSay },
+  female: { titleKey: SEX_TITLE_KEY.female },
+  male: { titleKey: SEX_TITLE_KEY.male },
+  preferNotToSay: { titleKey: SEX_TITLE_KEY.preferNotToSay },
 };
 
 export function SexQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const { answers } = useProfileAnswers();
   const form = useForm<SexStepFormInput, unknown, SexStepFormValues>({
     resolver: zodResolver(sexStepFormSchema),
@@ -36,14 +38,14 @@ export function SexQuestion(): ReactElement {
     form,
     schema: sexStepFormSchema,
     toAnswers: ({ sex }) => ({ sex }),
-    toLabel: ({ sex }) => SEX_TITLE[sex],
+    toLabel: ({ sex }) => t(SEX_TITLE_KEY[sex]),
   });
 
   return (
     <QuestionPage
       ref={scrollView}
-      title="What’s your sex?"
-      description="It makes your calorie estimate more accurate."
+      title={t('question.sex.title')}
+      description={t('question.sex.description')}
       error={fieldState.error?.message}
     >
       <OptionList

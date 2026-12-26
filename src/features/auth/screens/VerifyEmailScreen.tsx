@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect } from 'react';
 
 import { CircleCheck } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { useSessionStore } from '@/core/auth';
 import { toAppError } from '@/core/errors';
@@ -23,6 +24,7 @@ type VerifyEmailScreenProps = {
 };
 
 export function VerifyEmailScreen({ token }: VerifyEmailScreenProps): ReactElement {
+  const { t } = useTranslation(['auth', 'common']);
   const { mutate: verifyEmail, error, isPending, isSuccess } = useVerifyEmail();
   // 'idle' lasts one frame, before the request starts, and looks the same as 'pending'.
   const step = isSuccess ? 'verified' : isPending || !error ? 'verifying' : 'problem';
@@ -41,11 +43,18 @@ export function VerifyEmailScreen({ token }: VerifyEmailScreenProps): ReactEleme
       return (
         <AuthStatus
           icon={CircleCheck}
-          title="Email verified"
+          title={t('verifyEmail.verified')}
           description={
-            isSignedIn ? 'That account is ready.' : 'Your account is ready. Sign in to get started.'
+            isSignedIn
+              ? t('verifyEmail.signedInDescription')
+              : t('verifyEmail.signedOutDescription')
           }
-          footer={<Button title={isSignedIn ? 'Continue' : 'Sign in'} onPress={leaveAuthStep} />}
+          footer={
+            <Button
+              title={isSignedIn ? t('common:continue') : t('signIn')}
+              onPress={leaveAuthStep}
+            />
+          }
         />
       );
     }

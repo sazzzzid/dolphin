@@ -4,6 +4,7 @@ import { Keyboard, View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { setSignInEmail, useSessionStore } from '@/core/auth';
 import { type AppError, toAppError } from '@/core/errors';
@@ -34,6 +35,7 @@ type LoginFormProps = {
 };
 
 export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): ReactElement {
+  const { t } = useTranslation(['auth', 'common']);
   const { mutateAsync: login, reset: forgetRequest } = useLogin();
   const { secondsLeft, start: startLockout } = useCountdown();
   const form = useForm<LoginFormInput, unknown, LoginFormValues>({
@@ -95,7 +97,9 @@ export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): 
     <AuthForm
       error={isLockoutOver ? undefined : errors.root}
       notice={errors.root ? null : notice}
-      submitTitle={isLockedOut ? `Try again in ${formatCountdown(secondsLeft)}` : 'Sign in'}
+      submitTitle={
+        isLockedOut ? t('common:tryAgainIn', { time: formatCountdown(secondsLeft) }) : t('signIn')
+      }
       isSubmitting={isSubmitting}
       isSubmitDisabled={isLockedOut}
       onSubmit={submit}
@@ -105,6 +109,7 @@ export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): 
           <FormInput
             {...EMAIL_FIELD}
             {...NEXT_FIELD}
+            label={t('field.email')}
             control={form.control}
             name="email"
             textContentType="username"
@@ -113,6 +118,7 @@ export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): 
           />
           <FormInput
             {...CURRENT_PASSWORD_FIELD}
+            label={t('field.password')}
             control={form.control}
             name="password"
             autoFocus={defaultEmail !== ''}
@@ -121,7 +127,7 @@ export function LoginForm({ defaultEmail, notice, onBlocked }: LoginFormProps): 
           />
         </View>
         <Button
-          title="Forgot password?"
+          title={t('login.forgotPassword')}
           variant="ghost"
           accessibilityRole="link"
           onPress={openForgotPassword}

@@ -1,5 +1,7 @@
 import { type ReactElement, useState } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import { checkSession } from '@/core/auth';
 import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
 import { StepTransition } from '@/shared/components/layout/StepTransition';
@@ -18,6 +20,7 @@ type ResetPasswordScreenProps = {
 };
 
 export function ResetPasswordScreen({ token }: ResetPasswordScreenProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   const newLinkRequest = useForgotPassword();
   const leaveAuthStep = useLeaveAuthStep();
   const [result, setResult] = useState<ResetResult | null>(null);
@@ -33,18 +36,14 @@ export function ResetPasswordScreen({ token }: ResetPasswordScreenProps): ReactE
     if (result === 'deleted') return <ClosedAccount kind="deleted" />;
     if (result === 'maybeSaved') {
       return (
-        <DeadLink
-          kind="reset"
-          description="Your new password may already be saved. Try signing in with it first, or get a new link."
-          request={newLinkRequest}
-        />
+        <DeadLink kind="reset" description={t('deadLink.maybeSaved')} request={newLinkRequest} />
       );
     }
     if (!token || result === 'deadLink') return <DeadLink kind="reset" request={newLinkRequest} />;
 
     return (
       <ScrollScreen>
-        <AuthHeader leave="close" onLeave={leaveAuthStep} title="Choose a new password" />
+        <AuthHeader leave="close" onLeave={leaveAuthStep} title={t('resetPassword.title')} />
         <ResetPasswordForm token={token} onFinished={finish} />
       </ScrollScreen>
     );

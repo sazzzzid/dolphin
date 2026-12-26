@@ -2,13 +2,14 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { ArrowLeft, X } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { PageTitle } from '@/shared/components/layout/PageTitle';
 import { IconButton } from '@/shared/components/ui';
 
 const LEAVE = {
-  back: { icon: ArrowLeft, accessibilityLabel: 'Back' },
-  close: { icon: X, accessibilityLabel: 'Close' },
+  back: { icon: ArrowLeft, labelKey: 'back' },
+  close: { icon: X, labelKey: 'close' },
 } as const;
 
 type AuthHeaderProps = {
@@ -19,9 +20,15 @@ type AuthHeaderProps = {
 };
 
 export function AuthHeader({ leave, onLeave, title, description }: AuthHeaderProps): ReactElement {
+  const { t } = useTranslation(['common']);
   return (
     <View className="mb-6">
-      <IconButton {...LEAVE[leave]} onPress={onLeave} className="-ml-3" />
+      <IconButton
+        icon={LEAVE[leave].icon}
+        accessibilityLabel={t(LEAVE[leave].labelKey)}
+        onPress={onLeave}
+        className="-ml-3"
+      />
       <PageTitle title={title} description={description} className="mt-1" />
     </View>
   );

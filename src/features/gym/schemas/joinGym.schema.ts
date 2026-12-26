@@ -10,8 +10,8 @@ const codeSchema = (empty: string, short: string) =>
  * Whether the codes exist is up to the backend.
  */
 export const joinCodesSchema = z.object({
-  gymCode: codeSchema('Enter your gym code.', 'Enter all 4 digits of the gym code.'),
-  memberCode: codeSchema('Enter your MEM code.', 'Enter all 4 digits after MEM-.'),
+  gymCode: codeSchema('gym:codeError.gymMissing', 'gym:codeError.gymShort'),
+  memberCode: codeSchema('gym:codeError.memberMissing', 'gym:codeError.memberShort'),
 });
 
 export type JoinCodes = z.output<typeof joinCodesSchema>;

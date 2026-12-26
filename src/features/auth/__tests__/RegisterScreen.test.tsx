@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AUTH_ERRORS } from '../constants';
 import { RegisterScreen } from '../screens/RegisterScreen';
+import { errorText } from './errorText';
 
 jest.mock('expo-router', () => ({
   router: {},
@@ -78,20 +78,20 @@ it('registers, then asks the user to check their email', async () => {
 it('shows errors under empty fields and sends nothing', async () => {
   await pressCreate();
 
-  expect(await screen.findByText(AUTH_ERRORS.emailInvalid)).toBeOnTheScreen();
-  expect(screen.getByText(AUTH_ERRORS.passwordLength)).toBeOnTheScreen();
+  expect(await screen.findByText(errorText('emailInvalid'))).toBeOnTheScreen();
+  expect(screen.getByText(errorText('passwordLength'))).toBeOnTheScreen();
   expect(mockFetch).not.toHaveBeenCalled();
 });
 
 it.each([
-  ['a taken email', refuse(409, 'EMAIL_ALREADY_EXISTS'), AUTH_ERRORS.emailTaken],
+  ['a taken email', refuse(409, 'EMAIL_ALREADY_EXISTS'), errorText('emailTaken')],
   [
     'a rejected password',
     refuse(422, 'VALIDATION_ERROR', { password: 'raw server text' }),
-    AUTH_ERRORS.passwordLength,
+    errorText('passwordLength'),
   ],
-  ['too many attempts', refuse(429, 'RATE_LIMIT_EXCEEDED'), AUTH_ERRORS.rateLimited],
-  ['a server failure', refuse(500, 'INTERNAL_SERVER_ERROR'), AUTH_ERRORS.server],
+  ['too many attempts', refuse(429, 'RATE_LIMIT_EXCEEDED'), errorText('rateLimited')],
+  ['a server failure', refuse(500, 'INTERNAL_SERVER_ERROR'), errorText('server')],
 ])('explains %s in our own words', async (_name, response, message) => {
   mockFetch.mockResolvedValue(response);
   await fillAndSubmit();
@@ -105,7 +105,7 @@ it('keeps everything typed when offline, and sends it again', async () => {
   mockFetch.mockResolvedValueOnce(created);
   await fillAndSubmit();
 
-  expect(await screen.findByText(AUTH_ERRORS.offlineForm)).toBeOnTheScreen();
+  expect(await screen.findByText(errorText('offlineForm'))).toBeOnTheScreen();
   expect(screen.getByLabelText('Email').props.value).toBe('maya@example.com');
   expect(screen.getByLabelText('Password').props.value).toBe(PASSWORD);
 

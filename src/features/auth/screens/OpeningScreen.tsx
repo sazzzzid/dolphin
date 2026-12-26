@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { Spinner } from '@/shared/components/ui';
@@ -27,6 +28,7 @@ type OpeningScreenProps = {
  * logo has the size and place it has on the splash screen (`app.config.ts`).
  */
 export function OpeningScreen({ onLogoReady, fadesIn = false }: OpeningScreenProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   return (
     <Animated.View
       entering={fadesIn ? FadeIn.duration(motion.base) : undefined}
@@ -40,7 +42,7 @@ export function OpeningScreen({ onLogoReady, fadesIn = false }: OpeningScreenPro
         <View
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel="Opening FitMyFeat"
+          accessibilityLabel={t('opening')}
           className="absolute inset-x-0 top-full items-center pt-8"
         >
           <Spinner size={24} color={primary} />

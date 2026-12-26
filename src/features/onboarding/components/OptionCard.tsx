@@ -2,6 +2,7 @@ import { type ReactElement, type ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Check } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { haptics } from '@/core/haptics';
@@ -42,12 +43,15 @@ type OptionCardProps = Option & {
 /** One answer in a list where only one can be picked. */
 export function OptionCard({
   icon: Icon,
-  title,
-  description,
+  titleKey,
+  descriptionKey,
   move,
   isSelected,
   onPress,
 }: OptionCardProps): ReactElement {
+  const { t } = useTranslation(['onboarding']);
+  const title = t(titleKey);
+  const description = descriptionKey && t(descriptionKey);
   const { colors } = useTheme();
   const focusRing = useFocusRing();
   const isMotionReduced = useReducedMotion();
@@ -64,7 +68,7 @@ export function OptionCard({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={description ? `${title}. ${description}` : title}
+      accessibilityLabel={description ? t('optionLabel', { title, description }) : title}
       accessibilityState={{ checked: isSelected }}
       onPress={handlePress}
       {...focusRing}

@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import { Image } from '@/shared/theme/interop';
 
 type LogoProps = {
@@ -8,6 +10,7 @@ type LogoProps = {
 };
 
 export function Logo({ onReady }: LogoProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   return (
     <Image
       source={require('@assets/images/logo.png')}
@@ -15,7 +18,7 @@ export function Logo({ onReady }: LogoProps): ReactElement {
       onLoad={onReady}
       onError={onReady}
       accessibilityRole="image"
-      accessibilityLabel="FitMyFeat"
+      accessibilityLabel={t('logo')}
       className="h-24 w-44"
     />
   );

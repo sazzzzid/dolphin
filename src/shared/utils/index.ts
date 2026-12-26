@@ -1,7 +1,6 @@
-export { formatDayAndDate, formatShortDate } from './format/date';
+export { formatDayAndDate, formatPlainDate, formatShortDate, listMonthNames } from './format/date';
 export {
   CM_PER_IN,
-  formatHeight,
   fromWholeHeight,
   type HeightUnit,
   IN_PER_FT,

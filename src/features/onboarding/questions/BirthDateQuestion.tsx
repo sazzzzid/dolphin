@@ -3,11 +3,14 @@ import { View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { useFormatters } from '@/features/preferences';
 
 import { QuestionPage } from '../components/QuestionPage';
 import { Wheel } from '../components/Wheel';
 import { WheelBand } from '../components/WheelBand';
-import { FIRST_SHOWN_BIRTH_DATE, MAX_AGE_YEARS, MIN_AGE_YEARS, MONTH_NAMES } from '../constants';
+import { FIRST_SHOWN_BIRTH_DATE, MAX_AGE_YEARS, MIN_AGE_YEARS } from '../constants';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -22,7 +25,6 @@ import {
   fromPlainDate,
   withExistingDay,
 } from '../services/birthDate.service';
-import { formatBirthDate } from '../services/details.service';
 
 /** Always 31, so the wheel keeps its length. It turns back from a day the month doesn't have. */
 const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1));
@@ -30,6 +32,9 @@ const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1));
 const YEAR_COUNT = MAX_AGE_YEARS - MIN_AGE_YEARS + 1;
 
 export function BirthDateQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding']);
+  const { plainDate, monthNames } = useFormatters();
+  const [months] = useState(monthNames);
   const { answers } = useProfileAnswers();
   const [lastYear] = useState(() => new Date().getFullYear() - MIN_AGE_YEARS);
   const form = useForm<BirthDateStepFormInput, unknown, BirthDateStepFormValues>({
@@ -59,7 +64,7 @@ export function BirthDateQuestion(): ReactElement {
     form,
     schema: birthDateStepFormSchema,
     toAnswers: ({ birthDate }) => ({ birthDate }),
-    toLabel: ({ birthDate }) => formatBirthDate(birthDate),
+    toLabel: ({ birthDate }) => plainDate(birthDate),
     // Takes what is in the band right now, also when a wheel still turns.
     beforeSubmit: () =>
       form.setValue('birthDate', { ...form.getValues('birthDate'), ...turningParts.current }),
@@ -68,13 +73,14 @@ export function BirthDateQuestion(): ReactElement {
   return (
     <QuestionPage
       ref={scrollView}
-      title="When were you born?"
-      description="We use your age to set the right effort level."
+      title={t('question.birthDate.title')}
+      description={t('question.birthDate.description')}
       error={fieldState.error?.message}
+      errorValues={{ years: MIN_AGE_YEARS }}
     >
       <View className="mt-8 flex-row">
         <Wheel
-          label="Day"
+          label={t('question.birthDate.day')}
           items={DAYS}
           index={day - 1}
           lastIndex={countDaysInMonth({ month, year }) - 1}
@@ -83,14 +89,14 @@ export function BirthDateQuestion(): ReactElement {
           bandClassName="rounded-s-lg"
         />
         <Wheel
-          label="Month"
-          items={MONTH_NAMES}
+          label={t('question.birthDate.month')}
+          items={months}
           index={month - 1}
           onChange={(index, isSettled) => change('month', index + 1, isSettled)}
           className="w-5/12"
         />
         <Wheel
-          label="Year"
+          label={t('question.birthDate.year')}
           items={years}
           index={lastYear - year}
           onChange={(index, isSettled) => change('year', lastYear - index, isSettled)}

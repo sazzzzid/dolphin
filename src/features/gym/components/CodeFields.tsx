@@ -1,13 +1,17 @@
 import { type ComponentRef, type ReactElement, useEffect, useRef } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
+import { useErrorText } from '@/shared/hooks';
+
 import { useMembershipCard } from '../hooks/useMembershipCard';
 import type { CodeField } from '../schemas/joinGym.schema';
 import { changeCode } from '../services/codes.service';
 
 const FIELDS = [
-  { field: 'gymCode', label: 'Gym code' },
-  { field: 'memberCode', label: 'MEM code' },
+  { field: 'gymCode', labelKey: 'code.gym' },
+  { field: 'memberCode', labelKey: 'code.member' },
 ] as const;
 
 /**
@@ -16,6 +20,8 @@ const FIELDS = [
  * don't open the phone's keyboard, because the page has its own keys.
  */
 export function CodeFields({ isLocked }: { isLocked: boolean }): ReactElement[] {
+  const { t } = useTranslation(['gym']);
+  const toErrorText = useErrorText();
   const { draft, changeDraft, problem } = useMembershipCard();
   const inputs = useRef<Partial<Record<CodeField, ComponentRef<typeof TextInput> | null>>>({});
   const { activeField } = draft;
@@ -26,7 +32,7 @@ export function CodeFields({ isLocked }: { isLocked: boolean }): ReactElement[] 
     if (isTyping) inputs.current[activeField]?.focus();
   }, [activeField]);
 
-  return FIELDS.map(({ field, label }) => (
+  return FIELDS.map(({ field, labelKey }) => (
     <TextInput
       key={field}
       ref={(input) => {
@@ -42,8 +48,8 @@ export function CodeFields({ isLocked }: { isLocked: boolean }): ReactElement[] 
         }
       }}
       showSoftInputOnFocus={false}
-      accessibilityLabel={label}
-      accessibilityHint={problem?.fields.includes(field) ? problem.message : undefined}
+      accessibilityLabel={t(labelKey)}
+      accessibilityHint={problem?.fields.includes(field) ? toErrorText(problem.message) : undefined}
       autoComplete="off"
       autoCorrect={false}
       cursorColor="transparent"

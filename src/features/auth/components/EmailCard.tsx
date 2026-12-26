@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
 import { Button, Text } from '@/shared/components/ui';
 
 type EmailCardProps = {
@@ -10,6 +12,7 @@ type EmailCardProps = {
 };
 
 export function EmailCard({ label, email, onChange }: EmailCardProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   return (
     <View className="flex-row items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3">
       <View className="flex-1">
@@ -19,9 +22,9 @@ export function EmailCard({ label, email, onChange }: EmailCardProps): ReactElem
         <Text className="font-semibold">{email}</Text>
       </View>
       <Button
-        title="Change"
+        title={t('emailCard.change')}
         variant="ghost"
-        accessibilityLabel="Change email"
+        accessibilityLabel={t('emailCard.changeLabel')}
         onPress={onChange}
         className="-my-1 -mr-4"
       />

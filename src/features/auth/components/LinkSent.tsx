@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { Mail } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
 import { Fold } from '@/shared/components/layout/Fold';
@@ -17,17 +18,15 @@ import { EmailCard } from './EmailCard';
 
 const COPY = {
   verification: {
-    description:
-      'Open the link we sent you to finish creating your account. It works once, for 30 minutes.',
-    emailLabel: 'Sent to',
-    newLinkSent: 'New link sent. The old link no longer works.',
+    description: 'linkSent.verification.description',
+    emailLabel: 'linkSent.verification.emailLabel',
+    newLinkSent: 'linkSent.verification.newLinkSent',
   },
   // Never says whether the account exists.
   reset: {
-    description:
-      'If this email has an account, we sent a reset link. It works once, for 30 minutes.',
-    emailLabel: 'Email',
-    newLinkSent: 'If this email has an account, we sent a new link. The old link no longer works.',
+    description: 'linkSent.reset.description',
+    emailLabel: 'linkSent.reset.emailLabel',
+    newLinkSent: 'linkSent.reset.newLinkSent',
   },
 } as const;
 
@@ -48,29 +47,34 @@ export function LinkSent({
   onChangeEmail,
   onBack,
 }: LinkSentProps): ReactElement {
+  const { t } = useTranslation(['auth', 'errors']);
   const { status, secondsLeft, sendLink } = resend;
   const { hasFailed: hasNoEmailApp, openEmailApp } = useOpenEmailApp();
   const isCoolingDown = status === 'sent' && secondsLeft > 0;
-  const problem =
-    resend.problem ??
-    (hasNoEmailApp ? ({ variant: 'error', message: AUTH_ERRORS.noEmailApp } as const) : null);
 
-  const success =
-    status === 'sent' ? ({ variant: 'success', message: COPY[kind].newLinkSent } as const) : null;
+  const getBanner = () => {
+    if (resend.problem) return { ...resend.problem, message: t(resend.problem.message) };
+    if (hasNoEmailApp) return { variant: 'error', message: t(AUTH_ERRORS.noEmailApp) } as const;
+    return status === 'sent'
+      ? ({ variant: 'success', message: t(COPY[kind].newLinkSent) } as const)
+      : null;
+  };
 
   useHardwareBack(onChangeEmail);
 
   return (
     <AuthStatus
       icon={Mail}
-      title="Check your email"
-      description={COPY[kind].description}
+      title={t('linkSent.title')}
+      description={t(COPY[kind].description)}
       footer={
         <>
-          <Button title="Open email app" onPress={() => void openEmailApp()} />
+          <Button title={t('linkSent.openEmailApp')} onPress={() => void openEmailApp()} />
           <Button
             title={
-              isCoolingDown ? `Send again in ${formatCountdown(secondsLeft)}` : 'Send a new link'
+              isCoolingDown
+                ? t('linkSent.sendAgainIn', { time: formatCountdown(secondsLeft) })
+                : t('sendNewLink')
             }
             variant="secondary"
             isLoading={status === 'sending'}
@@ -81,11 +85,11 @@ export function LinkSent({
         </>
       }
     >
-      <EmailCard label={COPY[kind].emailLabel} email={email} onChange={onChangeEmail} />
-      <BannerSlot banner={problem ?? success} className="pt-4" />
+      <EmailCard label={t(COPY[kind].emailLabel)} email={email} onChange={onChangeEmail} />
+      <BannerSlot banner={getBanner()} className="pt-4" />
       <Fold isOpen={status !== 'blocked'}>
         <Text variant="bodySm" className="pt-4 text-foreground-secondary">
-          Can’t find it? Check your spam folder.
+          {t('linkSent.spamHint')}
         </Text>
       </Fold>
     </AuthStatus>

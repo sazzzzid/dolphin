@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { haptics } from '@/core/haptics';
 import { Text } from '@/shared/components/ui';
@@ -18,7 +19,6 @@ import {
   type TrainingDaysStepFormInput,
   type TrainingDaysStepFormValues,
 } from '../schemas/profileSetup.schema';
-import { toDays } from '../services/details.service';
 import { Barbell } from '../components/Barbell';
 import { Note } from '../components/Note';
 import { QuestionPage } from '../components/QuestionPage';
@@ -30,12 +30,13 @@ const MAX_FONT_SCALE = 1.3;
 type DayButtonProps = { dayCount: number; isSelected: boolean; onPress: () => void };
 
 function DayButton({ dayCount, isSelected, onPress }: DayButtonProps): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const focusRing = useFocusRing();
 
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={toDays(dayCount)}
+      accessibilityLabel={t('days', { count: dayCount })}
       accessibilityState={{ checked: isSelected }}
       onPress={() => {
         haptics.tap();
@@ -59,14 +60,8 @@ function DayButton({ dayCount, isSelected, onPress }: DayButtonProps): ReactElem
   );
 }
 
-function getNote(dayCount: number): string {
-  const restDays = DAYS_PER_WEEK - dayCount;
-  return restDays === 0
-    ? 'Every day. We’ll make some of them light.'
-    : `Leaves ${toDays(restDays)} for rest.`;
-}
-
 export function TrainingDaysQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const { answers } = useProfileAnswers();
   const form = useForm<TrainingDaysStepFormInput, unknown, TrainingDaysStepFormValues>({
     resolver: zodResolver(trainingDaysStepFormSchema),
@@ -79,14 +74,14 @@ export function TrainingDaysQuestion(): ReactElement {
     form,
     schema: trainingDaysStepFormSchema,
     toAnswers: ({ trainingDays }) => ({ trainingDays }),
-    toLabel: ({ trainingDays }) => toDays(trainingDays),
+    toLabel: ({ trainingDays }) => t('days', { count: trainingDays }),
   });
 
   return (
     <QuestionPage
       ref={scrollView}
-      title="How many days a week can you train?"
-      description="Each day adds a plate."
+      title={t('question.trainingDays.title')}
+      description={t('question.trainingDays.description')}
       error={fieldState.error?.message}
     >
       <Barbell plateCount={dayCount ?? 0} />
@@ -102,7 +97,14 @@ export function TrainingDaysQuestion(): ReactElement {
       </View>
       {dayCount ? (
         <View className="pt-5">
-          <Note title={`${toDays(dayCount)} a week`} text={getNote(dayCount)} />
+          <Note
+            title={t('question.trainingDays.daysAWeek', { count: dayCount })}
+            text={
+              dayCount === DAYS_PER_WEEK
+                ? t('question.trainingDays.everyDay')
+                : t('question.trainingDays.restDays', { count: DAYS_PER_WEEK - dayCount })
+            }
+          />
         </View>
       ) : null}
     </QuestionPage>

@@ -3,8 +3,9 @@ import { Keyboard, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
-import { FIRST_SHOWN_WEIGHT_KG, LINES_PER_KG } from '../constants';
+import { FIRST_SHOWN_WEIGHT_KG, LINES_PER_KG, MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../constants';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -14,7 +15,7 @@ import {
   type WeightStepFormValues,
 } from '../schemas/profileSetup.schema';
 import {
-  formatWeight,
+  formatKilos,
   isAllowedWeight,
   toNearestHalf,
   toWeightLine,
@@ -24,6 +25,7 @@ import { WeightInput } from '../components/WeightInput';
 import { WeightRuler } from '../components/WeightRuler';
 
 export function WeightQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
   const { answers } = useProfileAnswers();
   const [isTyping, setIsTyping] = useState(false);
   const form = useForm<WeightStepFormInput, unknown, WeightStepFormValues>({
@@ -47,16 +49,21 @@ export function WeightQuestion(): ReactElement {
     form,
     schema: weightStepFormSchema,
     toAnswers: (values) => ({ weightKg: toNearestHalf(values.weightKg) }),
-    toLabel: (values) => `${formatWeight(toNearestHalf(values.weightKg))} kg`,
+    toLabel: (values) => formatKilos(toNearestHalf(values.weightKg), t),
     beforeSubmit: Keyboard.dismiss,
   });
 
   return (
-    <QuestionPage ref={scrollView} title="What do you weigh now?" error={fieldState.error?.message}>
+    <QuestionPage
+      ref={scrollView}
+      title={t('question.weight.title')}
+      error={fieldState.error?.message}
+      errorValues={{ min: MIN_WEIGHT_KG, max: MAX_WEIGHT_KG }}
+    >
       <View className="max-h-20 min-h-4 flex-1" />
       <View className="items-center pb-8">
         <WeightInput
-          label="Weight in kilograms"
+          label={t('question.weight.inputLabel')}
           size="hero"
           value={weightKg}
           onChange={change}
@@ -69,8 +76,8 @@ export function WeightQuestion(): ReactElement {
         />
       </View>
       <WeightRuler
-        label="Weight"
-        valueText={weightKg === null ? '' : `${formatWeight(weightKg)} kg`}
+        label={t('question.weight.label')}
+        valueText={weightKg === null ? '' : formatKilos(weightKg, t)}
         line={toWeightLine(weightKg, isTyping)}
         isTyping={isTyping}
         onTouch={() => setIsTyping(false)}

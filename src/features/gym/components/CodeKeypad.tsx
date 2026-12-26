@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Delete } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { haptics } from '@/core/haptics';
 import { Text } from '@/shared/components/ui';
@@ -24,6 +25,7 @@ const MAX_FONT_SCALE = 1.3;
 type KeyProps = { codeKey: CodeKey; isRoomy: boolean; onPress: (key: CodeKey) => void };
 
 function Key({ codeKey, isRoomy, onPress }: KeyProps): ReactElement {
+  const { t } = useTranslation(['gym']);
   const { colors } = useTheme();
   const focusRing = useFocusRing();
   const isDelete = codeKey === 'delete';
@@ -36,7 +38,7 @@ function Key({ codeKey, isRoomy, onPress }: KeyProps): ReactElement {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={isDelete ? 'Delete' : codeKey}
+      accessibilityLabel={isDelete ? t('code.delete') : codeKey}
       onPress={handlePress}
       {...focusRing}
       className={cn(

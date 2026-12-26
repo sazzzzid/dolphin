@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { toAppError } from '@/core/errors';
 import { FormInput } from '@/shared/components/form/FormInput';
@@ -31,6 +32,7 @@ export function EmailForm({
   isUnderTitle,
   onSent,
 }: EmailFormProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   const form = useForm<EmailFormInput, unknown, EmailRequest>({
     resolver: zodResolver(emailFormSchema),
     defaultValues: { email: defaultEmail },
@@ -64,6 +66,7 @@ export function EmailForm({
     >
       <FormInput
         {...EMAIL_FIELD}
+        label={t('field.email')}
         control={form.control}
         name="email"
         editable={!isSubmitting}

@@ -170,7 +170,7 @@ describe('login', () => {
   it('asks to try again when a password reset ended the login halfway', async () => {
     const error = await getError(login, { status: 401, code: 'SESSION_REVOKED' });
     expect(toLoginBlock(error)).toBeNull();
-    expect(toFormError(error, '').message).toBe(AUTH_ERRORS.unknown);
+    expect(toFormError(error, AUTH_ERRORS.rateLimited).message).toBe(AUTH_ERRORS.unknown);
   });
 });
 

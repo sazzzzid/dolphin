@@ -8,8 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { type SessionEndReason, useSessionStore } from '@/core/auth';
 import { env } from '@/core/config';
 
-import { AUTH_ERRORS } from '../constants';
 import { LoginScreen } from '../screens/LoginScreen';
+import { errorText } from './errorText';
 
 const mockSecureStore = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
@@ -110,19 +110,19 @@ it('says the same for a wrong password and one that is too short to be right', a
   mockFetch.mockResolvedValue(refuse(401, 'INVALID_CREDENTIALS'));
   await open();
   await submit();
-  expect(await screen.findByText(AUTH_ERRORS.invalidLogin)).toBeOnTheScreen();
+  expect(await screen.findByText(errorText('invalidLogin'))).toBeOnTheScreen();
   expect(screen.getByLabelText('Password').props.value).toBe('');
 
   await submit('short');
-  expect(await screen.findByText(AUTH_ERRORS.invalidLogin)).toBeOnTheScreen();
+  expect(await screen.findByText(errorText('invalidLogin'))).toBeOnTheScreen();
   expect(mockFetch).toHaveBeenCalledTimes(1);
 });
 
 it('asks for both fields', async () => {
   await open();
   await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-  expect(await screen.findByText(AUTH_ERRORS.emailInvalid)).toBeOnTheScreen();
-  expect(screen.getByText(AUTH_ERRORS.passwordMissing)).toBeOnTheScreen();
+  expect(await screen.findByText(errorText('emailInvalid'))).toBeOnTheScreen();
+  expect(screen.getByText(errorText('passwordMissing'))).toBeOnTheScreen();
 });
 
 it('sends an unverified user a new link, and back with the email filled in', async () => {
@@ -148,12 +148,12 @@ it('keeps the password during a lockout, and tidies up when the timer ends', asy
   await open();
   await submit();
   await wait(0);
-  expect(screen.getByText(AUTH_ERRORS.lockedOut)).toBeOnTheScreen();
+  expect(screen.getByText(errorText('lockedOut'))).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Try again in 14:32' })).toBeDisabled();
   expect(screen.getByLabelText('Password').props.value).toBe(PASSWORD);
 
   await wait(872);
-  expect(screen.queryByText(AUTH_ERRORS.lockedOut)).toBeNull();
+  expect(screen.queryByText(errorText('lockedOut'))).toBeNull();
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   jest.useRealTimers();
 });
@@ -162,7 +162,7 @@ it('lets the user try again when the backend does not say how long to wait', asy
   mockFetch.mockResolvedValue(refuse(429, 'RATE_LIMIT_EXCEEDED'));
   await open();
   await submit();
-  expect(await screen.findByText(AUTH_ERRORS.rateLimited)).toBeOnTheScreen();
+  expect(await screen.findByText(errorText('rateLimited'))).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   expect(screen.getByLabelText('Password').props.value).toBe(PASSWORD);
 });
@@ -179,7 +179,7 @@ it.each([
   breakBackend();
   await open();
   await submit();
-  expect(await screen.findByText(AUTH_ERRORS[message])).toBeOnTheScreen();
+  expect(await screen.findByText(errorText(message))).toBeOnTheScreen();
   expect(screen.getByLabelText('Password').props.value).toBe(PASSWORD);
   expect(screen.getByRole('button', { name: button })).toBeEnabled();
 });
@@ -209,8 +209,8 @@ it('makes room while the keyboard is open', async () => {
 });
 
 it.each([
-  ['expired', AUTH_ERRORS.sessionExpired],
-  ['revoked', AUTH_ERRORS.sessionRevoked],
+  ['expired', errorText('sessionExpired')],
+  ['revoked', errorText('sessionRevoked')],
 ] as const)('%s: says why once, and only asks for the password', async (reason, text) => {
   await open(reason, 'maya@example.com');
   expect(screen.getByText(text)).toBeOnTheScreen();

@@ -1,6 +1,7 @@
 import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
 import { Screen } from '@/shared/components/layout/Screen';
@@ -17,12 +18,13 @@ import type { JoinStep } from '../services/joinRequest.service';
 
 /** Only seen when the backend takes long to say whether there is a request. */
 function LoadingPage(): ReactElement {
+  const { t } = useTranslation(['common']);
   const { colors } = useTheme();
 
   return (
     <Screen className="items-center justify-center">
       <Animated.View entering={FadeIn.delay(motion.base)}>
-        <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading">
+        <View accessible accessibilityRole="progressbar" accessibilityLabel={t('loading')}>
           <Spinner size={32} color={colors.primary} />
         </View>
       </Animated.View>

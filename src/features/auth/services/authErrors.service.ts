@@ -1,6 +1,6 @@
 import type { AppError } from '@/core/errors';
 
-import { AUTH_ERRORS } from '../constants';
+import { AUTH_ERRORS, type AuthErrorKey } from '../constants';
 
 type FormErrorPlace = 'email' | 'password' | 'root';
 /** `offline` gets its own icon, and a "Try again" button. */
@@ -8,7 +8,7 @@ type FormErrorType = 'server' | 'offline';
 export type AuthFormError<Place extends FormErrorPlace = FormErrorPlace> = {
   place: Place;
   type: FormErrorType;
-  message: string;
+  message: AuthErrorKey;
 };
 
 export type ClosedAccountKind = 'suspended' | 'deleted';
@@ -24,7 +24,7 @@ export function isEmailTaken({ options }: AppError): boolean {
   return options.serverCode === 'EMAIL_ALREADY_EXISTS';
 }
 
-function toGeneralMessage({ code }: AppError, rateLimitedMessage: string): string {
+function toGeneralMessage({ code }: AppError, rateLimitedMessage: AuthErrorKey): AuthErrorKey {
   if (code === 'RATE_LIMITED') return rateLimitedMessage;
   if (code === 'NETWORK') return AUTH_ERRORS.offline;
   if (code === 'SERVER' || code === 'TIMEOUT') return AUTH_ERRORS.server;
@@ -32,7 +32,10 @@ function toGeneralMessage({ code }: AppError, rateLimitedMessage: string): strin
 }
 
 /** For a message above a form, when no single field is to blame. */
-export function toFormError(error: AppError, rateLimitedMessage: string): AuthFormError<'root'> {
+export function toFormError(
+  error: AppError,
+  rateLimitedMessage: AuthErrorKey,
+): AuthFormError<'root'> {
   return error.code === 'NETWORK'
     ? { place: 'root', type: 'offline', message: AUTH_ERRORS.offlineForm }
     : { place: 'root', type: 'server', message: toGeneralMessage(error, rateLimitedMessage) };
@@ -62,7 +65,7 @@ export function toEmailFormError(error: AppError): AuthFormError<'email' | 'root
     : toFormError(error, AUTH_ERRORS.rateLimited);
 }
 
-export type ResendProblem = { variant: 'error' | 'offline'; message: string };
+export type ResendProblem = { variant: 'error' | 'offline'; message: AuthErrorKey };
 
 export function toResendProblem(error: AppError): ResendProblem {
   return {
@@ -79,7 +82,7 @@ function toClosedAccount(serverCode: string | undefined): ClosedAccountKind | nu
   return null;
 }
 
-export function toVerifyMessage(error: AppError): string {
+export function toVerifyMessage(error: AppError): AuthErrorKey {
   return toGeneralMessage(error, AUTH_ERRORS.rateLimited);
 }
 

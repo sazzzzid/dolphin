@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { FormError } from '@/shared/components/form/FormError';
 import { SlideIn } from '@/shared/components/layout/SlideIn';
 import { Text } from '@/shared/components/ui';
+import { useErrorText } from '@/shared/hooks';
 
 import { useQuestionFlow } from '../hooks/useQuestionFlow';
 
@@ -12,7 +13,10 @@ type QuestionPageProps = {
   ref?: RefObject<ComponentRef<typeof ScrollView> | null>;
   title: string;
   description?: string;
+  /** The message of a form error: a translation key. */
   error?: string;
+  /** What the text of the error needs, such as the limits. */
+  errorValues?: Record<string, string | number>;
   children: ReactNode;
 };
 
@@ -22,8 +26,10 @@ export function QuestionPage({
   title,
   description,
   error,
+  errorValues,
   children,
 }: QuestionPageProps): ReactElement {
+  const toErrorText = useErrorText();
   const { direction } = useQuestionFlow();
 
   return (
@@ -44,7 +50,7 @@ export function QuestionPage({
       ) : null}
       <SlideIn order={2} direction={direction} isFilling>
         <View className="grow pt-6">{children}</View>
-        <FormError message={error} className="pt-3" />
+        <FormError message={toErrorText(error, errorValues)} className="pt-3" />
       </SlideIn>
     </ScrollView>
   );

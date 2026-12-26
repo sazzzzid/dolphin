@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
 import { QrCode } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/shared/components/ui';
 import { useFocusRing } from '@/shared/hooks';
@@ -13,6 +14,7 @@ import { TAB_LABEL_MAX_FONT_SCALE } from '../constants';
 
 /** Shows the membership card. Someone without a gym first gets the page to join one. */
 export function CheckInButton(): ReactElement {
+  const { t } = useTranslation(['home']);
   const { colors } = useTheme();
   const focusRing = useFocusRing();
   const isMember = useIsGymMember();
@@ -30,8 +32,8 @@ export function CheckInButton(): ReactElement {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Check-in"
-      accessibilityHint={isMember ? 'Shows your membership card' : 'Opens “Join your gym”'}
+      accessibilityLabel={t('checkIn.title')}
+      accessibilityHint={isMember ? t('checkIn.memberHint') : t('checkIn.guestHint')}
       onPress={handlePress}
       {...focusRing}
       className="w-1/5 items-center gap-1 rounded-card active:opacity-pressed"
@@ -45,7 +47,7 @@ export function CheckInButton(): ReactElement {
         maxFontSizeMultiplier={TAB_LABEL_MAX_FONT_SCALE}
         className="font-semibold"
       >
-        Check-in
+        {t('checkIn.title')}
       </Text>
     </Pressable>
   );

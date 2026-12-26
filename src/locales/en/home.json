@@ -1,0 +1,21 @@
+{
+  "tab": {
+    "home": "Home",
+    "progress": "Progress",
+    "shop": "Shop",
+    "workouts": "Workouts"
+  },
+  "checkIn": {
+    "title": "Check-in",
+    "memberHint": "Shows your membership card",
+    "guestHint": "Opens “Join your gym”"
+  },
+  "header": {
+    "greeting": "Hi there",
+    "greetingWithName": "Hi, {{name}}",
+    "streak_one": "Streak: {{count}} day",
+    "streak_other": "Streak: {{count}} days",
+    "noNotifications": "No new notifications",
+    "account": "Account"
+  }
+}

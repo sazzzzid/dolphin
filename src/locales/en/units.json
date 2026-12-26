@@ -1,0 +1,15 @@
+{
+  "symbol": {
+    "cm": "cm",
+    "ft": "ft",
+    "in": "in",
+    "kg": "kg"
+  },
+  "value": {
+    "cm": "{{value}} cm",
+    "ft": "{{value}} ft",
+    "ftAndIn": "{{feet}} ft {{inches}} in",
+    "kg": "{{value}} kg",
+    "min": "{{value}} min"
+  }
+}

@@ -3,8 +3,9 @@ import type { ReactElement } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Footprints, HardHat, Laptop } from 'lucide-react-native';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
-import { ACTIVITY_TITLE } from '../answerTexts';
+import { ACTIVITY_TITLE_KEY } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -20,26 +21,27 @@ import { QuestionPage } from '../components/QuestionPage';
 
 const ACTIVITY_OPTION: Record<Activity, Option> = {
   sitting: {
-    title: ACTIVITY_TITLE.sitting,
-    description: 'Desk job, studying or driving',
+    titleKey: ACTIVITY_TITLE_KEY.sitting,
+    descriptionKey: 'question.activity.sitting',
     icon: Laptop,
     move: 'beat',
   },
   onFeet: {
-    title: ACTIVITY_TITLE.onFeet,
-    description: 'Shop work, teaching or lots of walking',
+    titleKey: ACTIVITY_TITLE_KEY.onFeet,
+    descriptionKey: 'question.activity.onFeet',
     icon: Footprints,
     move: 'lift',
   },
   veryActive: {
-    title: ACTIVITY_TITLE.veryActive,
-    description: 'Building, farming or lifting at work',
+    titleKey: ACTIVITY_TITLE_KEY.veryActive,
+    descriptionKey: 'question.activity.veryActive',
     icon: HardHat,
     move: 'swing',
   },
 };
 
 export function ActivityQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const { answers } = useProfileAnswers();
   const form = useForm<ActivityStepFormInput, unknown, ActivityStepFormValues>({
     resolver: zodResolver(activityStepFormSchema),
@@ -52,14 +54,14 @@ export function ActivityQuestion(): ReactElement {
     form,
     schema: activityStepFormSchema,
     toAnswers: ({ activity }) => ({ activity }),
-    toLabel: ({ activity }) => ACTIVITY_TITLE[activity],
+    toLabel: ({ activity }) => t(ACTIVITY_TITLE_KEY[activity]),
   });
 
   return (
     <QuestionPage
       ref={scrollView}
-      title="How active is your day?"
-      description="Not counting your workouts."
+      title={t('question.activity.title')}
+      description={t('question.activity.description')}
       error={fieldState.error?.message}
     >
       <OptionList

@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { type AppError, toAppError } from '@/core/errors';
 import { Banner } from '@/shared/components/feedback/Banner';
@@ -31,6 +32,7 @@ type ResetPasswordFormProps = {
 };
 
 export function ResetPasswordForm({ token, onFinished }: ResetPasswordFormProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   const { mutateAsync: savePassword, reset: forgetRequest } = useResetPassword();
   const wasReplyLost = useRef(false);
   const form = useForm<ResetPasswordFormInput>({
@@ -74,7 +76,7 @@ export function ResetPasswordForm({ token, onFinished }: ResetPasswordFormProps)
   return (
     <AuthForm
       error={errors.root}
-      submitTitle="Save new password"
+      submitTitle={t('resetPassword.save')}
       isSubmitting={isSubmitting}
       onSubmit={submit}
       isUnderTitle
@@ -83,12 +85,12 @@ export function ResetPasswordForm({ token, onFinished }: ResetPasswordFormProps)
         {...NEW_PASSWORD_FIELD}
         control={form.control}
         name="newPassword"
-        label="New password"
+        label={t('field.newPassword')}
         startsRevealed
         editable={!isSubmitting}
         onSubmitEditing={submit}
       />
-      <Banner variant="info" message="Saving this signs you out on all your devices." />
+      <Banner variant="info" message={t('resetPassword.signOutNotice')} />
     </AuthForm>
   );
 }

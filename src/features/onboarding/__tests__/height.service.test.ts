@@ -1,4 +1,6 @@
-import { toRulerValue, toShownHeight } from '../services/height.service';
+import { i18n } from '@/core/i18n';
+
+import { formatHeight, toRulerValue, toShownHeight } from '../services/height.service';
 
 it.each([
   [172, 'cm', 172],
@@ -38,4 +40,12 @@ describe('the ruler', () => {
     expect(toRulerValue(3 * 12 + 8, 'ft', true)).toBe(48);
     expect(toRulerValue(9 * 12, 'ft', true)).toBe(86);
   });
+});
+
+it.each([
+  [172, 'cm', '172 cm'],
+  [68, 'ft', '5 ft 8 in'],
+  [72, 'ft', '6 ft 0 in'],
+] as const)('writes %d in %s as "%s"', (amount, unit, text) => {
+  expect(formatHeight(amount, unit, i18n.getFixedT('en', ['onboarding', 'units']))).toBe(text);
 });

@@ -1,0 +1,196 @@
+{
+  "progress": "Profile setup",
+  "seePlan": "See my plan",
+  "saved": "Saved",
+  "notSet": "Not set",
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "picked_zero": "None picked",
+  "picked_one": "{{count}} picked",
+  "picked_other": "{{count}} picked",
+  "optionLabel": "{{title}}. {{description}}",
+  "unitSwitch": {
+    "label": "Unit",
+    "cm": "Centimetres",
+    "ft": "Feet and inches"
+  },
+  "goal": {
+    "loseFat": "Lose fat",
+    "buildMuscle": "Build muscle",
+    "getStronger": "Get stronger",
+    "improveStamina": "Improve stamina",
+    "stayFit": "Stay fit"
+  },
+  "sex": {
+    "female": "Female",
+    "male": "Male",
+    "preferNotToSay": "Prefer not to say"
+  },
+  "experience": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "activity": {
+    "sitting": "Mostly sitting",
+    "onFeet": "On my feet",
+    "veryActive": "Very active"
+  },
+  "interest": {
+    "strength": "Strength",
+    "cardio": "Cardio",
+    "yoga": "Yoga",
+    "hiit": "HIIT",
+    "crossfit": "CrossFit",
+    "boxing": "Boxing",
+    "zumba": "Zumba",
+    "swimming": "Swimming",
+    "running": "Running",
+    "sports": "Sports"
+  },
+  "health": {
+    "none": "None",
+    "knee": "Knee",
+    "lowerBack": "Lower back",
+    "shoulder": "Shoulder",
+    "neck": "Neck",
+    "heartCondition": "Heart condition",
+    "highBloodPressure": "High blood pressure",
+    "diabetes": "Diabetes",
+    "asthma": "Asthma",
+    "other": "Other",
+    "preferNotToSay": "Prefer not to say"
+  },
+  "stepName": {
+    "name": "Name",
+    "goal": "Main goal",
+    "birthDate": "Date of birth",
+    "sex": "Sex",
+    "height": "Height",
+    "weight": "Weight now",
+    "target": "Target weight",
+    "experience": "Experience",
+    "trainingDays": "Training days",
+    "workoutLength": "Workout length",
+    "activity": "Daily activity",
+    "interests": "Interests",
+    "health": "Health"
+  },
+  "error": {
+    "nameMissing": "Enter your name.",
+    "nameTooLong": "Use at most {{max}} characters.",
+    "goalMissing": "Pick a goal to continue.",
+    "answerMissing": "Pick an answer to continue.",
+    "daysMissing": "Pick how many days to continue.",
+    "tooYoung": "You need to be at least {{years}} years old.",
+    "heightRange": "Enter a height from 120 to 220 cm, or 4 ft to 7 ft 2 in.",
+    "weightRange": "Enter a weight from {{min}} to {{max}} kg.",
+    "targetTooHigh": "To lose fat, pick a target under {{weight}} kg.",
+    "targetTooLow": "To build muscle, pick a target over {{weight}} kg."
+  },
+  "question": {
+    "name": {
+      "title": "What should we call you?",
+      "fromGym": "Filled in from your gym’s record. Change it if it’s wrong.",
+      "label": "Name"
+    },
+    "goal": {
+      "title": "What’s your main goal?",
+      "titleWithName": "Nice to meet you, {{name}}. What’s your main goal?"
+    },
+    "birthDate": {
+      "title": "When were you born?",
+      "description": "We use your age to set the right effort level.",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
+    "sex": {
+      "title": "What’s your sex?",
+      "description": "It makes your calorie estimate more accurate."
+    },
+    "height": {
+      "title": "How tall are you?",
+      "label": "Height",
+      "centimetresLabel": "Height in centimetres",
+      "feetLabel": "Feet",
+      "inchesLabel": "Inches"
+    },
+    "weight": {
+      "title": "What do you weigh now?",
+      "label": "Weight",
+      "inputLabel": "Weight in kilograms"
+    },
+    "target": {
+      "title": "Set your target",
+      "label": "Target weight",
+      "inputLabel": "Target weight in kilograms",
+      "pace": "Weekly pace",
+      "paceValue": "{{weight}} a week",
+      "noChange": "No change",
+      "noChangeHint": "Move the ruler to set your target.",
+      "toLose": "{{weight}} to lose",
+      "toGain": "{{weight}} to gain",
+      "weeks_one": "About {{count}} week at this pace.",
+      "weeks_other": "About {{count}} weeks at this pace.",
+      "today": "Today",
+      "chartLabel": "From {{weight}} today to {{target}} on {{date}}"
+    },
+    "experience": {
+      "title": "How much have you trained?",
+      "beginner": "New to the gym, or less than 6 months",
+      "intermediate": "Training regularly for 6 months to 2 years",
+      "advanced": "Training regularly for over 2 years"
+    },
+    "trainingDays": {
+      "title": "How many days a week can you train?",
+      "description": "Each day adds a plate.",
+      "daysAWeek_one": "{{count}} day a week",
+      "daysAWeek_other": "{{count}} days a week",
+      "restDays_one": "Leaves {{count}} day for rest.",
+      "restDays_other": "Leaves {{count}} days for rest.",
+      "everyDay": "Every day. We’ll make some of them light."
+    },
+    "workoutLength": {
+      "title": "How long is each workout?",
+      "description": "Include your warm-up.",
+      "label": "Workout length",
+      "minutesUnit": "minutes",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "activity": {
+      "title": "How active is your day?",
+      "description": "Not counting your workouts.",
+      "sitting": "Desk job, studying or driving",
+      "onFeet": "Shop work, teaching or lots of walking",
+      "veryActive": "Building, farming or lifting at work"
+    },
+    "interests": {
+      "title": "What do you enjoy?",
+      "description": "Pick as many as you like."
+    },
+    "health": {
+      "title": "Any injuries or health conditions?",
+      "description": "Pick all that apply.",
+      "consent": "By tapping Continue, you agree that we can use this to adjust your workouts."
+    }
+  },
+  "details": {
+    "title": "Check your details",
+    "rowLabel": "{{label}}: {{answer}}",
+    "rowHint": "Opens the question"
+  },
+  "plan": {
+    "title": "Your plan is ready",
+    "titleWithName": "Your plan is ready, {{name}}",
+    "goHome": "Go to Home",
+    "rowLabel": "{{number}} {{title}}. {{text}}",
+    "workouts": "{{days}} × {{minutes}}",
+    "workoutsUnit": "days × minutes",
+    "beginner": "{{goal}}, beginner level",
+    "intermediate": "{{goal}}, intermediate level",
+    "advanced": "{{goal}}, advanced level",
+    "targetDate": "kg by {{date}}"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "code": {
+    "gym": "Gym code",
+    "member": "MEM code",
+    "delete": "Delete"
+  },
+  "codeError": {
+    "gymMissing": "Enter your gym code.",
+    "gymShort": "Enter all 4 digits of the gym code.",
+    "memberMissing": "Enter your MEM code.",
+    "memberShort": "Enter all 4 digits after MEM-."
+  },
+  "problem": {
+    "noMatch": "These codes don’t match a member. Check both with your gym and try again.",
+    "memberCodeUsed": "This code is already linked to another account. Ask your gym to check it.",
+    "gymClosed": "This gym isn’t taking requests in the app right now. Ask at the front desk.",
+    "offline": "You’re offline. Your codes are still here. Try again when you’re connected."
+  },
+  "card": {
+    "label": "Your card for {{gymName}}. Gym code {{gymCode}}, MEM code {{memberCode}}",
+    "labelWithoutGym": "Your membership card. No gym yet",
+    "noGym": "No gym yet",
+    "tag": {
+      "waiting": "Waiting",
+      "approved": "Member",
+      "rejected": "Not approved"
+    }
+  },
+  "codes": {
+    "title": "Join your gym",
+    "description": "Ask your gym for these two codes.",
+    "send": "Send request",
+    "skip": "Skip for now"
+  },
+  "waiting": {
+    "title": "Waiting for approval",
+    "description": "We’ll show your gym’s answer here.",
+    "check": "Check again",
+    "noAnswer": "No answer yet. Your request is still with the gym.",
+    "offline": "You’re offline. Your request is still with the gym.",
+    "step": {
+      "label": "{{title}}: {{state}}",
+      "sent": "Request sent",
+      "checking": "Your gym is checking",
+      "approved": "Approved",
+      "stateDone": "done",
+      "stateNow": "in progress",
+      "stateNext": "not yet"
+    }
+  },
+  "cancel": {
+    "title": "Cancel this request?",
+    "description": "{{gymName}} won’t be able to approve it. You can send a new request at any time.",
+    "confirm": "Cancel request",
+    "keep": "Keep request",
+    "failed": "We couldn’t cancel your request. Please try again."
+  },
+  "approved": {
+    "title": "You’re in",
+    "message": "{{gymName}} approved your request. Next, a few questions to build your plan.",
+    "announcement": "You’re in. {{message}}",
+    "setUpProfile": "Set up my profile"
+  },
+  "rejected": {
+    "title": "Request not approved",
+    "gymMessage": "Message from the gym",
+    "sendNew": "Send a new request"
+  },
+  "signOutHint": "Signed in as {{email}}"
+}

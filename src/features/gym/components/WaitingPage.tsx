@@ -2,6 +2,7 @@ import { type ComponentProps, type ReactElement, useEffect, useEffectEvent, useS
 import { View } from 'react-native';
 
 import { useIsFocused } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { toAppError } from '@/core/errors';
 import type { Banner } from '@/shared/components/feedback/Banner';
@@ -24,6 +25,7 @@ type WaitingPageProps = { request: JoinRequest; hasEntrance: boolean };
 
 /** The request is with the gym. */
 export function WaitingPage({ request, hasEntrance }: WaitingPageProps): ReactElement {
+  const { t } = useTranslation(['gym', 'common', 'errors']);
   const { motion, changeDraft } = useMembershipCard();
   const { waiting: cardWidth } = useCardWidth();
   const isFocused = useIsFocused();
@@ -46,14 +48,14 @@ export function WaitingPage({ request, hasEntrance }: WaitingPageProps): ReactEl
         if (answer?.status !== 'pending') return;
         setNotice({
           variant: 'info',
-          message: 'No answer yet. Your request is still with the gym.',
+          message: t('waiting.noAnswer'),
         });
       },
       onError: (error) => {
         const appError = toAppError(error);
         setNotice({
           variant: appError.code === 'NETWORK' ? 'offline' : 'error',
-          message: toCheckMessage(appError),
+          message: t(toCheckMessage(appError)),
         });
       },
     });
@@ -75,24 +77,21 @@ export function WaitingPage({ request, hasEntrance }: WaitingPageProps): ReactEl
     <>
       <CardPage
         cardWidth={cardWidth}
-        cardLabel={toCardLabel(request)}
+        cardLabel={toCardLabel(request, t)}
         isEndNeeded={notice !== null}
         header={
           <>
             <SlideIn order={0} direction={hasEntrance ? 'forward' : null}>
-              <JoinHeader
-                title="Waiting for approval"
-                description="We’ll show your gym’s answer here."
-              />
+              <JoinHeader title={t('waiting.title')} description={t('waiting.description')} />
             </SlideIn>
             <View className="min-h-6 flex-1" />
           </>
         }
         footer={
           <View className="gap-2.5 px-4 pb-2 pt-3">
-            <Button title="Check again" isLoading={isChecking} onPress={checkAgain} />
+            <Button title={t('waiting.check')} isLoading={isChecking} onPress={checkAgain} />
             <Button
-              title="Cancel request"
+              title={t('cancel.confirm')}
               variant="secondary"
               disabled={isChecking}
               onPress={() => setIsAsking(true)}
@@ -111,12 +110,12 @@ export function WaitingPage({ request, hasEntrance }: WaitingPageProps): ReactEl
       </CardPage>
       <ConfirmSheet
         isOpen={isAsking}
-        title="Cancel this request?"
-        description={`${request.gymName} won’t be able to approve it. You can send a new request at any time.`}
-        confirmTitle={isError ? 'Try again' : 'Cancel request'}
-        cancelTitle="Keep request"
+        title={t('cancel.title')}
+        description={t('cancel.description', { gymName: request.gymName })}
+        confirmTitle={isError ? t('common:tryAgain') : t('cancel.confirm')}
+        cancelTitle={t('cancel.keep')}
         isConfirming={isCancelling}
-        error={isError ? 'We couldn’t cancel your request. Please try again.' : null}
+        error={isError ? t('cancel.failed') : null}
         onConfirm={confirmCancel}
         onClose={closeSheet}
       />

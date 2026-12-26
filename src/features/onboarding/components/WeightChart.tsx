@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
   useAnimatedProps,
@@ -14,9 +15,9 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { Text } from '@/shared/components/ui';
 import { motion, useTheme } from '@/shared/theme';
-import { formatShortDate } from '@/shared/utils';
+import { useFormatters } from '@/features/preferences';
 
-import { formatWeight, type WeightPlan } from '../services/weight.service';
+import { formatKilos, type WeightPlan } from '../services/weight.service';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -41,6 +42,8 @@ type WeightChartProps = { weightKg: number; targetWeightKg: number; plan: Weight
 
 /** A line from today's weight to the target. The longer it takes, the longer the line. */
 export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
+  const { shortDate } = useFormatters();
   const { colors } = useTheme();
   const isMotionReduced = useReducedMotion();
   const drawn = useSharedValue(isMotionReduced ? 1 : 0);
@@ -65,7 +68,11 @@ export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`From ${formatWeight(weightKg)} kg today to ${formatWeight(targetWeightKg)} kg on ${formatShortDate(plan.date)}`}
+      accessibilityLabel={t('question.target.chartLabel', {
+        weight: formatKilos(weightKg, t),
+        target: formatKilos(targetWeightKg, t),
+        date: shortDate(plan.date),
+      })}
       style={styles.chart}
     >
       <Svg width="100%" height="100%" viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
@@ -97,7 +104,7 @@ export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps
           { left: left(START_X + 12), top: top(isLoss ? startY - 34 : startY + 8) },
         ]}
       >
-        {formatWeight(weightKg)} kg
+        {formatKilos(weightKg, t)}
       </Text>
       <Animated.View style={[styles.end, { left: left(endX), top: top(endY) }, endStyle]}>
         <View className="size-5 rounded-full border-4 border-background bg-primary" />
@@ -108,7 +115,7 @@ export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps
           style={[styles.target, isLoss ? styles.below : styles.above]}
           className="font-bold text-primary"
         >
-          {formatWeight(targetWeightKg)} kg
+          {formatKilos(targetWeightKg, t)}
         </Text>
       </Animated.View>
       <Text
@@ -117,7 +124,7 @@ export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps
         style={[styles.text, { left: left(START_X), top: top(GROUND_Y + 6) }]}
         className="text-foreground-secondary"
       >
-        Today
+        {t('question.target.today')}
       </Text>
       <View style={[styles.date, { left: left(endX), top: top(GROUND_Y + 6) }]}>
         <Text
@@ -126,7 +133,7 @@ export function WeightChart({ weightKg, targetWeightKg, plan }: WeightChartProps
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           className="text-center text-foreground-secondary"
         >
-          {formatShortDate(plan.date)}
+          {shortDate(plan.date)}
         </Text>
       </View>
     </View>

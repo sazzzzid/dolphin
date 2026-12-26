@@ -3,8 +3,9 @@ import { View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
-import { HEALTH_TITLE } from '../answerTexts';
+import { HEALTH_TITLE_KEY } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import {
@@ -19,6 +20,7 @@ import { QuestionPage } from '../components/QuestionPage';
 
 /** These answers are sensitive. They must never reach a log, analytics or a notification. */
 export function HealthQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const { answers } = useProfileAnswers();
   const form = useForm<HealthStepFormValues>({
     resolver: zodResolver(healthStepFormSchema),
@@ -30,19 +32,19 @@ export function HealthQuestion(): ReactElement {
     schema: healthStepFormSchema,
     toAnswers: ({ health }) => ({ health }),
     // Never the answer itself: someone may be looking over the user's shoulder.
-    toLabel: () => 'Saved',
+    toLabel: () => t('saved'),
   });
 
   return (
-    <QuestionPage title="Any injuries or health conditions?" description="Pick all that apply.">
+    <QuestionPage title={t('question.health.title')} description={t('question.health.description')}>
       <ChoiceList
         answers={HEALTH_ANSWERS}
-        titles={HEALTH_TITLE}
+        titleKeys={HEALTH_TITLE_KEY}
         value={field.value}
         onToggle={(answer) => field.onChange(toggleHealth(field.value, answer))}
       />
       <View className="pt-5">
-        <Note text="By tapping Continue, you agree that we can use this to adjust your workouts." />
+        <Note text={t('question.health.consent')} />
       </View>
     </QuestionPage>
   );

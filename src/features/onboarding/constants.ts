@@ -2,20 +2,7 @@ import { CM_PER_IN, type HeightUnit, IN_PER_FT } from '@/shared/utils';
 
 import type { RulerScale } from './types/ruler.types';
 
-export const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-] as const;
+export const NAME_MAX_LENGTH = 100;
 
 export const MIN_AGE_YEARS = 18;
 /** Decides the first year that can be picked. */
@@ -49,7 +36,8 @@ export const HEIGHT_SCALE: Record<HeightUnit, RulerScale> = {
     step: 16,
     middleEvery: IN_PER_FT / 2,
     labelEvery: IN_PER_FT,
-    toLabel: (inches) => `${inches / IN_PER_FT} ft`,
+    toLabel: (inches) => String(inches / IN_PER_FT),
+    labelKey: 'units:value.ft',
   },
 };
 

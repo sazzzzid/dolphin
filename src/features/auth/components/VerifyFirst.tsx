@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { Mail } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { BannerSlot } from '@/shared/components/feedback/BannerSlot';
 import { Fold } from '@/shared/components/layout/Fold';
@@ -22,6 +23,7 @@ type VerifyFirstProps = {
 
 /** The password was right, but the email isn't verified yet. */
 export function VerifyFirst({ email, onBack }: VerifyFirstProps): ReactElement {
+  const { t } = useTranslation(['auth', 'errors']);
   const resend = useResendLink(email, useResendVerification());
 
   useHardwareBack(onBack);
@@ -43,12 +45,12 @@ export function VerifyFirst({ email, onBack }: VerifyFirstProps): ReactElement {
     return (
       <AuthStatus
         icon={Mail}
-        title="Verify your email first"
-        description="You need to verify your email before you can sign in. We can send you a new link."
+        title={t('verifyFirst.title')}
+        description={t('verifyFirst.description')}
         footer={
           <>
             <Button
-              title="Send a new link"
+              title={t('sendNewLink')}
               isLoading={resend.status === 'sending'}
               disabled={resend.secondsLeft > 0}
               onPress={resend.sendLink}
@@ -57,11 +59,14 @@ export function VerifyFirst({ email, onBack }: VerifyFirstProps): ReactElement {
           </>
         }
       >
-        <EmailCard label="Email" email={email} onChange={onBack} />
-        <BannerSlot banner={resend.problem} className="pt-4" />
+        <EmailCard label={t('field.email')} email={email} onChange={onBack} />
+        <BannerSlot
+          banner={resend.problem && { ...resend.problem, message: t(resend.problem.message) }}
+          className="pt-4"
+        />
         <Fold isOpen={resend.status !== 'blocked'}>
           <Text variant="bodySm" className="pt-4 text-foreground-secondary">
-            Your first link may be in your spam folder.
+            {t('verifyFirst.spamHint')}
           </Text>
         </Fold>
       </AuthStatus>

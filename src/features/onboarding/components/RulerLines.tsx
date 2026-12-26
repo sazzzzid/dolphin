@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
@@ -48,9 +49,15 @@ type RulerLinesProps = {
 
 /** Its own component, so the lines aren't drawn again for every value that passes. */
 export function RulerLines({ scale, hiddenLabel, from, to }: RulerLinesProps): ReactElement[] {
+  const { t } = useTranslation(['units']);
   const getLineClass = (value: number) => {
     if (value % scale.labelEvery === 0) return 'w-14 bg-muted';
     return value % scale.middleEvery === 0 ? 'w-9 bg-border-strong' : 'w-6 bg-border-strong';
+  };
+
+  const getLabel = (value: number) => {
+    const label = scale.toLabel(value);
+    return scale.labelKey ? t(scale.labelKey, { value: label }) : label;
   };
 
   return Array.from({ length: to - from }, (_, index) => {
@@ -62,7 +69,7 @@ export function RulerLines({ scale, hiddenLabel, from, to }: RulerLinesProps): R
         className="flex-row items-center justify-end"
       >
         {value % scale.labelEvery === 0 ? (
-          <RulerLabel text={scale.toLabel(value)} isVisible={value !== hiddenLabel} />
+          <RulerLabel text={getLabel(value)} isVisible={value !== hiddenLabel} />
         ) : null}
         <View className={cn('h-0.5', getLineClass(value))} />
       </View>

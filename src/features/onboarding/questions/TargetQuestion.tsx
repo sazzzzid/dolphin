@@ -3,10 +3,18 @@ import { Keyboard, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/shared/components/ui';
 
-import { FIRST_SHOWN_PACE_KG, FIRST_SHOWN_WEIGHT_KG, LINES_PER_KG, PACE_SCALE } from '../constants';
+import {
+  FIRST_SHOWN_PACE_KG,
+  FIRST_SHOWN_WEIGHT_KG,
+  LINES_PER_KG,
+  MAX_WEIGHT_KG,
+  MIN_WEIGHT_KG,
+  PACE_SCALE,
+} from '../constants';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -16,7 +24,7 @@ import {
   type TargetStepFormValues,
 } from '../schemas/profileSetup.schema';
 import {
-  formatWeight,
+  formatKilos,
   getFirstTarget,
   isAllowedWeight,
   planWeight,
@@ -31,6 +39,7 @@ import { WeightInput } from '../components/WeightInput';
 import { WeightRuler } from '../components/WeightRuler';
 
 export function TargetQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
   const { answers } = useProfileAnswers();
   const { goal = 'loseFat', weightKg = FIRST_SHOWN_WEIGHT_KG } = answers;
   const [now] = useState(() => new Date());
@@ -74,19 +83,24 @@ export function TargetQuestion(): ReactElement {
       targetWeightKg: toNearestHalf(targetWeightKg),
       weeklyPaceKg,
     }),
-    toLabel: ({ targetWeightKg }) => `${formatWeight(toNearestHalf(targetWeightKg))} kg`,
+    toLabel: ({ targetWeightKg }) => formatKilos(toNearestHalf(targetWeightKg), t),
     beforeSubmit: Keyboard.dismiss,
   });
 
   return (
-    <QuestionPage ref={scrollView} title="Set your target" error={fieldState.error?.message}>
+    <QuestionPage
+      ref={scrollView}
+      title={t('question.target.title')}
+      error={fieldState.error?.message}
+      errorValues={{ weight: weightKg, min: MIN_WEIGHT_KG, max: MAX_WEIGHT_KG }}
+    >
       <View className="-mt-4">
         <WeightChart weightKg={weightKg} targetWeightKg={shownTarget} plan={plan} />
       </View>
       <View className="flex-row flex-wrap items-center justify-between pt-3">
-        <Text className="font-semibold">Target weight</Text>
+        <Text className="font-semibold">{t('question.target.label')}</Text>
         <WeightInput
-          label="Target weight in kilograms"
+          label={t('question.target.inputLabel')}
           size="row"
           value={target}
           onChange={change}
@@ -99,38 +113,42 @@ export function TargetQuestion(): ReactElement {
         />
       </View>
       <WeightRuler
-        label="Target weight"
-        valueText={target === null ? '' : `${formatWeight(target)} kg`}
+        label={t('question.target.label')}
+        valueText={target === null ? '' : formatKilos(target, t)}
         line={toWeightLine(target, isTyping)}
         isTyping={isTyping}
         onTouch={() => setIsTyping(false)}
         onChange={(line) => change(line / LINES_PER_KG)}
       />
       <View className="flex-row flex-wrap items-center justify-between pt-3">
-        <Text className="font-semibold">Weekly pace</Text>
+        <Text className="font-semibold">{t('question.target.pace')}</Text>
         <View className="flex-row items-end gap-1.5">
           <Text variant="h1" accessibilityRole="none">
             {paceField.value}
           </Text>
           <Text variant="h3" accessibilityRole="none" className="pb-1 text-foreground-secondary">
-            kg
+            {t('units:symbol.kg')}
           </Text>
         </View>
       </View>
       <StepSlider
-        label="Weekly pace"
-        valueText={`${paceField.value} kg a week`}
+        label={t('question.target.pace')}
+        valueText={t('question.target.paceValue', {
+          weight: t('units:value.kg', { value: paceField.value }),
+        })}
         scale={PACE_SCALE}
         value={paceField.value}
         onChange={paceField.onChange}
       />
       <View className="pt-2">
         {plan.changeKg === 0 ? (
-          <Note title="No change" text="Move the ruler to set your target." />
+          <Note title={t('question.target.noChange')} text={t('question.target.noChangeHint')} />
         ) : (
           <Note
-            title={`${Math.abs(plan.changeKg)} kg to ${plan.changeKg < 0 ? 'lose' : 'gain'}`}
-            text={`About ${plan.weeks} ${plan.weeks === 1 ? 'week' : 'weeks'} at this pace.`}
+            title={t(plan.changeKg < 0 ? 'question.target.toLose' : 'question.target.toGain', {
+              weight: t('units:value.kg', { value: Math.abs(plan.changeKg) }),
+            })}
+            text={t('question.target.weeks', { count: plan.weeks })}
           />
         )}
       </View>

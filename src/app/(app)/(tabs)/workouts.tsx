@@ -1,7 +1,11 @@
 import type { ReactElement } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import { EmptyTabScreen } from '@/features/home';
 
 export default function WorkoutsRoute(): ReactElement {
-  return <EmptyTabScreen title="Workouts" />;
+  const { t } = useTranslation(['home']);
+
+  return <EmptyTabScreen title={t('tab.workouts')} />;
 }

@@ -17,19 +17,19 @@ it('never says which code is wrong', () => {
 
 it('names the first problem, and marks every code that is incomplete', () => {
   expect(findCodeProblem({ gymCode: '04', memberCode: '' })).toEqual({
-    message: 'Enter all 4 digits of the gym code.',
+    message: 'gym:codeError.gymShort',
     fields: ['gymCode', 'memberCode'],
   });
   expect(findCodeProblem({ gymCode: '0427', memberCode: '0163' })).toBeNull();
 });
 
 it.each([
-  [new AppError('NETWORK', 'x'), 'You’re offline.'],
-  [new AppError('RATE_LIMITED', 'x'), 'Too many attempts.'],
-  [new AppError('SERVER', 'x'), 'Something went wrong on our side.'],
-  [new AppError('TIMEOUT', 'x'), 'Something went wrong on our side.'],
+  [new AppError('NETWORK', 'x'), 'gym:problem.offline'],
+  [new AppError('RATE_LIMITED', 'x'), 'errors:rateLimited'],
+  [new AppError('SERVER', 'x'), 'errors:server'],
+  [new AppError('TIMEOUT', 'x'), 'errors:server'],
 ])('doesn’t blame the codes for %s', (error, message) => {
-  expect(toSendProblem(error).message).toContain(message);
+  expect(toSendProblem(error).message).toBe(message);
   expect(toSendProblem(error).fields).toEqual([]);
 });
 

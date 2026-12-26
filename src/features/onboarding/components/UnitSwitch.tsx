@@ -1,11 +1,13 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
 import { useFocusRing } from '@/shared/hooks';
 import { motion } from '@/shared/theme';
+import type { HeightUnit } from '@/shared/utils';
 import { cn } from '@/shared/utils/cn';
 
 const SEGMENT_WIDTH = 96;
@@ -37,27 +39,27 @@ function Segment({ title, accessibilityLabel, isSelected, onPress }: SegmentProp
   );
 }
 
-type UnitSwitchProps<Unit extends string> = {
-  units: readonly Unit[];
-  /** What screen readers say for each unit, such as "Centimetres". */
-  names: Record<Unit, string>;
-  value: Unit;
-  onChange: (unit: Unit) => void;
+type UnitSwitchProps = {
+  units: readonly HeightUnit[];
+  value: HeightUnit;
+  onChange: (unit: HeightUnit) => void;
 };
 
+/** Screen readers say the whole name, such as "Centimetres". */
+const UNIT_KEY = {
+  cm: { title: 'units:symbol.cm', name: 'unitSwitch.cm' },
+  ft: { title: 'units:symbol.ft', name: 'unitSwitch.ft' },
+} as const;
+
 /** Switches how a number is shown, such as cm or ft. */
-export function UnitSwitch<Unit extends string>({
-  units,
-  names,
-  value,
-  onChange,
-}: UnitSwitchProps<Unit>): ReactElement {
+export function UnitSwitch({ units, value, onChange }: UnitSwitchProps): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
   const isMotionReduced = useReducedMotion();
 
   return (
     <View
       accessibilityRole="radiogroup"
-      accessibilityLabel="Unit"
+      accessibilityLabel={t('unitSwitch.label')}
       className="flex-row self-center rounded-lg border border-border bg-surface px-1"
     >
       <Animated.View
@@ -75,8 +77,8 @@ export function UnitSwitch<Unit extends string>({
       {units.map((unit) => (
         <Segment
           key={unit}
-          title={unit}
-          accessibilityLabel={names[unit]}
+          title={t(UNIT_KEY[unit].title)}
+          accessibilityLabel={t(UNIT_KEY[unit].name)}
           isSelected={unit === value}
           onPress={() => onChange(unit)}
         />

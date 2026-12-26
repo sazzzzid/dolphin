@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,6 +64,7 @@ type ProfileSetupScreenProps = {
  * card, the progress and the button stay while only the question changes.
  */
 export function ProfileSetupScreen({ page, gymRecordName }: ProfileSetupScreenProps): ReactElement {
+  const { t } = useTranslation(['onboarding', 'common']);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const isMotionReduced = useReducedMotion();
@@ -109,7 +111,10 @@ export function ProfileSetupScreen({ page, gymRecordName }: ProfileSetupScreenPr
           </View>
         </QuestionFlowContext>
         <View className="px-4 pb-2 pt-3">
-          <Button title={step ? 'Continue' : 'See my plan'} onPress={setup.handleContinue} />
+          <Button
+            title={step ? t('common:continue') : t('seePlan')}
+            onPress={setup.handleContinue}
+          />
         </View>
       </KeyboardAvoider>
       {flight ? (

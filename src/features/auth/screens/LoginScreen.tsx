@@ -2,6 +2,7 @@ import { type ReactElement, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { forgetEndReason, type SessionEndReason, useSessionStore } from '@/core/auth';
 import { HideWithKeyboard } from '@/shared/components/layout/HideWithKeyboard';
@@ -35,6 +36,7 @@ function toFirstBlock(reason: SessionEndReason | null): LoginBlock | null {
 }
 
 export function LoginScreen(): ReactElement {
+  const { t } = useTranslation(['auth']);
   // Kept here, because the store forgets it as soon as this screen shows it.
   const [lastSession] = useState(readLastSession);
   const [endReason, setEndReason] = useState(lastSession.reason);
@@ -57,8 +59,8 @@ export function LoginScreen(): ReactElement {
       <ScrollScreen
         footer={
           <LinkPrompt
-            question="New to FitMyFeat?"
-            linkTitle="Create account"
+            question={t('login.newHere')}
+            linkTitle={t('createAccount')}
             onPress={() => router.navigate('/register')}
           />
         }
@@ -69,11 +71,11 @@ export function LoginScreen(): ReactElement {
           </View>
         </HideWithKeyboard>
         <Text variant="h1" className="mb-6 mt-5">
-          Sign in
+          {t('signIn')}
         </Text>
         <LoginForm
           defaultEmail={email}
-          notice={endReason === 'expired' || endReason === 'revoked' ? NOTICE[endReason] : null}
+          notice={endReason === 'expired' || endReason === 'revoked' ? t(NOTICE[endReason]) : null}
           onBlocked={showBlock}
         />
       </ScrollScreen>

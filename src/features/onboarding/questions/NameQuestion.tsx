@@ -3,11 +3,14 @@ import { TextInput, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
+import { useErrorText } from '@/shared/hooks';
 import { motion, useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
+import { NAME_MAX_LENGTH } from '../constants';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { nameStepFormSchema, type NameStepFormInput } from '../schemas/profileSetup.schema';
@@ -27,12 +30,16 @@ const SHAKE: CSSAnimationProperties = {
   animationDuration: motion.slow,
 };
 
+const ERROR_VALUES = { max: NAME_MAX_LENGTH };
+
 type NameQuestionProps = {
   /** The name in the gym's record. `null` when there is no record, such as after skipping. */
   gymRecordName: string | null;
 };
 
 export function NameQuestion({ gymRecordName }: NameQuestionProps): ReactElement {
+  const { t } = useTranslation(['onboarding']);
+  const toErrorText = useErrorText();
   const { colors, colorScheme } = useTheme();
   const isMotionReduced = useReducedMotion();
   const { answers } = useProfileAnswers();
@@ -55,11 +62,10 @@ export function NameQuestion({ gymRecordName }: NameQuestionProps): ReactElement
 
   return (
     <QuestionPage
-      title="What should we call you?"
-      description={
-        gymRecordName ? 'Filled in from your gym’s record. Change it if it’s wrong.' : undefined
-      }
+      title={t('question.name.title')}
+      description={gymRecordName ? t('question.name.fromGym') : undefined}
       error={error}
+      errorValues={ERROR_VALUES}
     >
       <Animated.View
         // Every failed try counts up, and shakes again.
@@ -83,8 +89,8 @@ export function NameQuestion({ gymRecordName }: NameQuestionProps): ReactElement
               onBlur();
             }}
             onSubmitEditing={submit}
-            accessibilityLabel="Name"
-            accessibilityHint={error}
+            accessibilityLabel={t('question.name.label')}
+            accessibilityHint={toErrorText(error, ERROR_VALUES)}
             autoCapitalize="words"
             autoCorrect={false}
             autoComplete="name"

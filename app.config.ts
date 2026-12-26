@@ -73,6 +73,8 @@ const config = {
       },
     ],
     'expo-image',
+    // Lists the app's languages in the phone's settings. Add a language here with its catalog.
+    ['expo-localization', { supportedLocales: ['en'] }],
     'expo-secure-store',
     'expo-sqlite',
   ],

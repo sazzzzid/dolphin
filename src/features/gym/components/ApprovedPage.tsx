@@ -2,6 +2,7 @@ import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
 import { View } from 'react-native';
 
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import Animated, { Keyframe, useReducedMotion } from 'react-native-reanimated';
 
 import { haptics } from '@/core/haptics';
@@ -27,14 +28,15 @@ const HEADLINE_IN = new Keyframe({
 
 /** The gym said yes. */
 export function ApprovedPage({ request }: { request: JoinRequest }): ReactElement {
+  const { t } = useTranslation(['gym']);
   const { motion: cardMotion, isJustApproved } = useMembershipCard();
   // Coming back to this page later doesn't repeat it.
   const [isNews] = useState(isJustApproved && !cardMotion.hasStamped);
   const isMotionReduced = useReducedMotion();
   const { result: cardWidth } = useCardWidth();
-  const message = `${request.gymName} approved your request. Next, a few questions to build your plan.`;
+  const message = t('approved.message', { gymName: request.gymName });
 
-  useAnnounce(`You’re in. ${message}`);
+  useAnnounce(t('approved.announcement', { message }));
 
   const celebrate = useEffectEvent(() =>
     isNews ? cardMotion.celebrate(haptics.success) : undefined,
@@ -44,12 +46,12 @@ export function ApprovedPage({ request }: { request: JoinRequest }): ReactElemen
   return (
     <CardPage
       cardWidth={cardWidth}
-      cardLabel={toCardLabel(request)}
+      cardLabel={toCardLabel(request, t)}
       header={<View className="min-h-16 flex-1" />}
       footer={
         <View className="px-4 pb-2 pt-3">
           <Button
-            title="Set up my profile"
+            title={t('approved.setUpProfile')}
             onPress={() =>
               router.navigate({ pathname: '/profile-setup/[step]', params: { step: 'name' } })
             }
@@ -60,7 +62,7 @@ export function ApprovedPage({ request }: { request: JoinRequest }): ReactElemen
       <Animated.View entering={isNews && !isMotionReduced ? HEADLINE_IN : undefined}>
         <View className="items-center gap-2 pt-12">
           <Text variant="display" className="text-center">
-            You’re in
+            {t('approved.title')}
           </Text>
           <Text className="text-center text-foreground-secondary">{message}</Text>
         </View>

@@ -1,4 +1,5 @@
 import type { ProfileAnswers } from './schemas/profileSetup.schema';
+import type { TextKey } from './types/text.types';
 
 /** The questions in their order. Also the last part of their address, `/profile-setup/goal`. */
 export const PROFILE_STEPS = [
@@ -24,20 +25,20 @@ export const PROFILE_PAGES = [...PROFILE_STEPS, 'details', 'plan'] as const;
 
 export type ProfilePage = (typeof PROFILE_PAGES)[number];
 
-export const STEP_LABEL: Record<ProfileStep, string> = {
-  name: 'Name',
-  goal: 'Main goal',
-  'birth-date': 'Date of birth',
-  sex: 'Sex',
-  height: 'Height',
-  weight: 'Weight now',
-  target: 'Target weight',
-  experience: 'Experience',
-  'training-days': 'Training days',
-  'workout-length': 'Workout length',
-  activity: 'Daily activity',
-  interests: 'Interests',
-  health: 'Health',
+export const STEP_LABEL_KEY: Record<ProfileStep, TextKey> = {
+  name: 'stepName.name',
+  goal: 'stepName.goal',
+  'birth-date': 'stepName.birthDate',
+  sex: 'stepName.sex',
+  height: 'stepName.height',
+  weight: 'stepName.weight',
+  target: 'stepName.target',
+  experience: 'stepName.experience',
+  'training-days': 'stepName.trainingDays',
+  'workout-length': 'stepName.workoutLength',
+  activity: 'stepName.activity',
+  interests: 'stepName.interests',
+  health: 'stepName.health',
 };
 
 /** The answer that shows that a question is done. */

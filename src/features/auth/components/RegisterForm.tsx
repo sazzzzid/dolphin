@@ -3,6 +3,7 @@ import { Keyboard, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { type AppError, toAppError } from '@/core/errors';
 import { FormInput } from '@/shared/components/form/FormInput';
@@ -26,6 +27,7 @@ type RegisterFormProps = {
 };
 
 export function RegisterForm({ registeredEmail, onRegistered }: RegisterFormProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   const { mutateAsync: registerAccount, reset: forgetRequest } = useRegister();
   const form = useForm<RegisterFormInput, unknown, RegisterRequest>({
     resolver: zodResolver(registerFormSchema),
@@ -65,7 +67,7 @@ export function RegisterForm({ registeredEmail, onRegistered }: RegisterFormProp
   return (
     <AuthForm
       error={errors.root}
-      submitTitle="Create account"
+      submitTitle={t('createAccount')}
       isSubmitting={isSubmitting}
       onSubmit={submit}
       isUnderTitle
@@ -74,6 +76,7 @@ export function RegisterForm({ registeredEmail, onRegistered }: RegisterFormProp
         <FormInput
           {...EMAIL_FIELD}
           {...NEXT_FIELD}
+          label={t('field.email')}
           control={form.control}
           name="email"
           editable={!isSubmitting}
@@ -81,6 +84,7 @@ export function RegisterForm({ registeredEmail, onRegistered }: RegisterFormProp
         />
         <FormInput
           {...NEW_PASSWORD_FIELD}
+          label={t('field.password')}
           control={form.control}
           name="password"
           editable={!isSubmitting}

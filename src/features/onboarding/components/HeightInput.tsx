@@ -1,6 +1,8 @@
 import { type ComponentRef, type ReactElement, useRef } from 'react';
 import { type TextInput, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
 import { type HeightUnit, IN_PER_FT, splitInches } from '@/shared/utils';
 
 import { BigNumberInput } from './BigNumberInput';
@@ -21,14 +23,15 @@ export function HeightInput({
   onChange,
   ...focusHandlers
 }: HeightInputProps): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
   const inchesField = useRef<ComponentRef<typeof TextInput>>(null);
 
   if (unit === 'cm') {
     return (
       <BigNumberInput
-        label="Height in centimetres"
+        label={t('question.height.centimetresLabel')}
         value={amount}
-        unit="cm"
+        unit={t('units:symbol.cm')}
         maxLength={3}
         onChange={onChange}
         {...focusHandlers}
@@ -51,18 +54,18 @@ export function HeightInput({
   return (
     <View className="flex-row gap-2">
       <BigNumberInput
-        label="Feet"
+        label={t('question.height.feetLabel')}
         value={feet}
-        unit="ft"
+        unit={t('units:symbol.ft')}
         maxLength={1}
         onChange={changeFeet}
         {...focusHandlers}
       />
       <BigNumberInput
         ref={inchesField}
-        label="Inches"
+        label={t('question.height.inchesLabel')}
         value={inches}
-        unit="in"
+        unit={t('units:symbol.in')}
         maxLength={2}
         onChange={changeInches}
         {...focusHandlers}

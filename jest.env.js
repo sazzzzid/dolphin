@@ -33,3 +33,6 @@ jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(async () => {}),
   performAndroidHapticsAsync: jest.fn(async () => {}),
 }));
+
+// Tests read the real English texts.
+require('./src/core/i18n');

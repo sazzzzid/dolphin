@@ -13,9 +13,6 @@ it.each([
 });
 
 it('says for each code what is missing', () => {
-  expect(check('', '')).toEqual(['Enter your gym code.', 'Enter your MEM code.']);
-  expect(check('042', '01')).toEqual([
-    'Enter all 4 digits of the gym code.',
-    'Enter all 4 digits after MEM-.',
-  ]);
+  expect(check('', '')).toEqual(['gym:codeError.gymMissing', 'gym:codeError.memberMissing']);
+  expect(check('042', '01')).toEqual(['gym:codeError.gymShort', 'gym:codeError.memberShort']);
 });

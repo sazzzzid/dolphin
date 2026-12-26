@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { TriangleAlert, WifiOff } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { startSession } from '@/core/auth';
 import { Button } from '@/shared/components/ui';
@@ -10,27 +11,30 @@ import { AuthStatus } from '../components/AuthStatus';
 const PROBLEM = {
   offline: {
     icon: WifiOff,
-    title: 'You’re offline',
-    description: 'You’re still signed in. Connect to the internet to carry on.',
-    retryTitle: 'Retry',
+    titleKey: 'launchProblem.offline.title',
+    descriptionKey: 'launchProblem.offline.description',
+    retryKey: 'launchProblem.offline.retry',
   },
   failed: {
     icon: TriangleAlert,
-    title: 'We couldn’t open the app',
-    description: 'Something went wrong on our side. Please try again.',
-    retryTitle: 'Try again',
+    titleKey: 'launchProblem.failed.title',
+    descriptionKey: 'launchProblem.failed.description',
+    retryKey: 'launchProblem.failed.retry',
   },
 } as const;
 
 /** The stored login couldn't be checked, so the app can't open yet. */
 export function LaunchProblemScreen({ problem }: { problem: keyof typeof PROBLEM }): ReactElement {
-  const { retryTitle, ...page } = PROBLEM[problem];
+  const { t } = useTranslation(['auth']);
+  const { icon, titleKey, descriptionKey, retryKey } = PROBLEM[problem];
 
   return (
     <AuthStatus
-      {...page}
+      icon={icon}
+      title={t(titleKey)}
+      description={t(descriptionKey)}
       tone="muted"
-      footer={<Button title={retryTitle} onPress={() => void startSession()} />}
+      footer={<Button title={t(retryKey)} onPress={() => void startSession()} />}
     />
   );
 }

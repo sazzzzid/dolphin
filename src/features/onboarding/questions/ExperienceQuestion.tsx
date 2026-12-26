@@ -3,8 +3,9 @@ import type { ReactElement } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Sprout, TrendingUp, Trophy } from 'lucide-react-native';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
-import { EXPERIENCE_TITLE } from '../answerTexts';
+import { EXPERIENCE_TITLE_KEY } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -20,26 +21,27 @@ import { QuestionPage } from '../components/QuestionPage';
 
 const EXPERIENCE_OPTION: Record<Experience, Option> = {
   beginner: {
-    title: EXPERIENCE_TITLE.beginner,
-    description: 'New to the gym, or less than 6 months',
+    titleKey: EXPERIENCE_TITLE_KEY.beginner,
+    descriptionKey: 'question.experience.beginner',
     icon: Sprout,
     move: 'flex',
   },
   intermediate: {
-    title: EXPERIENCE_TITLE.intermediate,
-    description: 'Training regularly for 6 months to 2 years',
+    titleKey: EXPERIENCE_TITLE_KEY.intermediate,
+    descriptionKey: 'question.experience.intermediate',
     icon: TrendingUp,
     move: 'lift',
   },
   advanced: {
-    title: EXPERIENCE_TITLE.advanced,
-    description: 'Training regularly for over 2 years',
+    titleKey: EXPERIENCE_TITLE_KEY.advanced,
+    descriptionKey: 'question.experience.advanced',
     icon: Trophy,
     move: 'swing',
   },
 };
 
 export function ExperienceQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const { answers } = useProfileAnswers();
   const form = useForm<ExperienceStepFormInput, unknown, ExperienceStepFormValues>({
     resolver: zodResolver(experienceStepFormSchema),
@@ -52,13 +54,13 @@ export function ExperienceQuestion(): ReactElement {
     form,
     schema: experienceStepFormSchema,
     toAnswers: ({ experience }) => ({ experience }),
-    toLabel: ({ experience }) => EXPERIENCE_TITLE[experience],
+    toLabel: ({ experience }) => t(EXPERIENCE_TITLE_KEY[experience]),
   });
 
   return (
     <QuestionPage
       ref={scrollView}
-      title="How much have you trained?"
+      title={t('question.experience.title')}
       error={fieldState.error?.message}
     >
       <OptionList

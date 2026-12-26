@@ -1,6 +1,8 @@
 import { type ComponentRef, type ReactElement, useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, StyleSheet, TextInput, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
 import { Text } from '@/shared/components/ui';
 import { useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
@@ -35,6 +37,7 @@ export function WeightInput({
   onFocus,
   onBlur,
 }: WeightInputProps): ReactElement {
+  const { t } = useTranslation(['units']);
   const { colors, colorScheme } = useTheme();
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   /** What is typed right now, because "72." isn't a number yet. `null` while nobody types. */
@@ -91,7 +94,7 @@ export function WeightInput({
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         className={cn('text-foreground-secondary', size === 'hero' ? 'pb-5' : 'pb-1')}
       >
-        kg
+        {t('symbol.kg')}
       </Text>
     </View>
   );

@@ -2,12 +2,13 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { haptics } from '@/core/haptics';
 import { FormError } from '@/shared/components/form/FormError';
 import { SlideIn } from '@/shared/components/layout/SlideIn';
 import { Button } from '@/shared/components/ui';
-import { useSubmitOnce } from '@/shared/hooks';
+import { useErrorText, useSubmitOnce } from '@/shared/hooks';
 import { cn } from '@/shared/utils/cn';
 import { formatCountdown, useCountdown } from '@/features/auth';
 
@@ -28,6 +29,8 @@ import { JoinHeader } from './JoinHeader';
 
 /** Type the two codes from the gym. */
 export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactElement {
+  const { t } = useTranslation(['gym', 'common']);
+  const toErrorText = useErrorText();
   const { motion, draft, changeDraft, problem, setProblem } = useMembershipCard();
   const { mutateAsync: send, isPending: isSending } = useSendJoinRequest();
   const { secondsLeft, start: startLockout } = useCountdown();
@@ -65,8 +68,8 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
   });
 
   const getSendTitle = () => {
-    if (isLockedOut) return `Try again in ${formatCountdown(secondsLeft)}`;
-    return problem?.isOffline ? 'Try again' : 'Send request';
+    if (isLockedOut) return t('common:tryAgainIn', { time: formatCountdown(secondsLeft) });
+    return problem?.isOffline ? t('common:tryAgain') : t('codes.send');
   };
 
   return (
@@ -76,7 +79,7 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
       header={
         <SlideIn order={0} direction={hasEntrance ? 'forward' : null}>
           <View className={isRoomy ? 'pb-5' : 'pb-3'}>
-            <JoinHeader title="Join your gym" description="Ask your gym for these two codes." />
+            <JoinHeader title={t('codes.title')} description={t('codes.description')} />
           </View>
         </SlideIn>
       }
@@ -92,7 +95,7 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
     >
       {/* On a normal phone the message has its own space, so nothing moves. */}
       <View className={cn('px-2 pb-3 pt-1', isRoomy && 'min-h-16')}>
-        <FormError message={problem?.message} />
+        <FormError message={toErrorText(problem?.message)} />
       </View>
       <Button
         title={getSendTitle()}
@@ -103,7 +106,7 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
       <View className="min-h-12 items-center">
         {isSending ? null : (
           <Button
-            title="Skip for now"
+            title={t('codes.skip')}
             variant="link"
             onPress={() =>
               router.navigate({ pathname: '/profile-setup/[step]', params: { step: 'name' } })

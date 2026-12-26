@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { Check } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
 import { Text } from '@/shared/components/ui';
@@ -17,25 +18,33 @@ const PULSE: CSSAnimationProperties = {
 };
 
 const STEPS = [
-  { title: 'Request sent', state: 'done' },
-  { title: 'Your gym is checking', state: 'now' },
-  { title: 'Approved', state: 'next' },
+  { titleKey: 'waiting.step.sent', state: 'done' },
+  { titleKey: 'waiting.step.checking', state: 'now' },
+  { titleKey: 'waiting.step.approved', state: 'next' },
 ] as const;
 
-const STATE_NAME = { done: 'done', now: 'in progress', next: 'not yet' } as const;
+const STATE_KEY = {
+  done: 'waiting.step.stateDone',
+  now: 'waiting.step.stateNow',
+  next: 'waiting.step.stateNext',
+} as const;
 
 /** How far a sent request is. */
 export function JoinSteps(): ReactElement {
+  const { t } = useTranslation(['gym']);
   const { colors } = useTheme();
   const isMotionReduced = useReducedMotion();
 
   return (
     <View>
-      {STEPS.map(({ title, state }, index) => (
+      {STEPS.map(({ titleKey, state }, index) => (
         <View
-          key={title}
+          key={state}
           accessible
-          accessibilityLabel={`${title}: ${STATE_NAME[state]}`}
+          accessibilityLabel={t('waiting.step.label', {
+            title: t(titleKey),
+            state: t(STATE_KEY[state]),
+          })}
           className="min-h-12 flex-row items-center gap-3.5"
         >
           {index > 0 ? (
@@ -62,7 +71,7 @@ export function JoinSteps(): ReactElement {
               state === 'next' && 'text-foreground-secondary',
             )}
           >
-            {title}
+            {t(titleKey)}
           </Text>
         </View>
       ))}

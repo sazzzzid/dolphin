@@ -1,0 +1,13 @@
+{
+  "back": "Back",
+  "close": "Close",
+  "continue": "Continue",
+  "loading": "Loading",
+  "signOut": "Sign out",
+  "tryAgain": "Try again",
+  "tryAgainIn": "Try again in {{time}}",
+  "password": {
+    "hide": "Hide password",
+    "show": "Show password"
+  }
+}

@@ -1,6 +1,7 @@
-import { type HeightUnit, toWholeHeight } from '@/shared/utils';
+import { type HeightUnit, splitInches, toWholeHeight } from '@/shared/utils';
 
 import { HEIGHT_SCALE, MAX_HEIGHT_CM, MIN_HEIGHT_CM } from '../constants';
+import type { Translate } from '../types/text.types';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -19,6 +20,13 @@ export function toShownHeight(heightCm: number | null, unit: HeightUnit): number
   const amount = toWholeHeight(heightCm, unit);
   const { min, max } = HEIGHT_SCALE[unit];
   return isAllowedHeight(heightCm) ? clamp(amount, min, max) : amount;
+}
+
+/** 172 cm, or 5 ft 8 in. Takes what `toShownHeight` gives. */
+export function formatHeight(amount: number, unit: HeightUnit, t: Translate): string {
+  return unit === 'cm'
+    ? t('units:value.cm', { value: amount })
+    : t('units:value.ftAndIn', splitInches(amount));
 }
 
 /** Another digit can still make it a height: 1 and 18 can become 180, but 95 never fits. */

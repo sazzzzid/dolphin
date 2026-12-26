@@ -3,9 +3,10 @@ import { Keyboard, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { StepTransition } from '@/shared/components/layout/StepTransition';
-import { formatHeight, fromWholeHeight, type HeightUnit } from '@/shared/utils';
+import { fromWholeHeight, type HeightUnit } from '@/shared/utils';
 
 import { HeightInput } from '../components/HeightInput';
 import { HeightFigure } from '../components/HeightFigure';
@@ -21,12 +22,17 @@ import {
   type HeightStepFormInput,
   type HeightStepFormValues,
 } from '../schemas/profileSetup.schema';
-import { isAllowedHeight, toRulerValue, toShownHeight } from '../services/height.service';
+import {
+  formatHeight,
+  isAllowedHeight,
+  toRulerValue,
+  toShownHeight,
+} from '../services/height.service';
 
 const UNITS = ['cm', 'ft'] as const;
-const UNIT_NAMES = { cm: 'Centimetres', ft: 'Feet and inches' } as const;
 
 export function HeightQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
   const { answers } = useProfileAnswers();
   // Only changes how the height is shown. The height itself stays in centimetres.
   const [unit, setUnit] = useState<HeightUnit>('cm');
@@ -60,14 +66,18 @@ export function HeightQuestion(): ReactElement {
     form,
     schema: heightStepFormSchema,
     toAnswers: ({ heightCm }) => ({ heightCm }),
-    toLabel: ({ heightCm }) => formatHeight(toShownHeight(heightCm, unit) ?? 0, unit),
+    toLabel: ({ heightCm }) => formatHeight(toShownHeight(heightCm, unit) ?? 0, unit, t),
     beforeSubmit: Keyboard.dismiss,
   });
 
   return (
-    <QuestionPage ref={scrollView} title="How tall are you?" error={fieldState.error?.message}>
+    <QuestionPage
+      ref={scrollView}
+      title={t('question.height.title')}
+      error={fieldState.error?.message}
+    >
       <View className="self-start">
-        <UnitSwitch units={UNITS} names={UNIT_NAMES} value={unit} onChange={setUnit} />
+        <UnitSwitch units={UNITS} value={unit} onChange={setUnit} />
       </View>
       <View className="max-h-112 mt-2 min-h-64 flex-1">
         <StepTransition step={unit}>
@@ -85,8 +95,8 @@ export function HeightQuestion(): ReactElement {
               />
             </View>
             <Ruler
-              label="Height"
-              valueText={amount === null ? '' : formatHeight(amount, unit)}
+              label={t('question.height.label')}
+              valueText={amount === null ? '' : formatHeight(amount, unit, t)}
               scale={HEIGHT_SCALE[unit]}
               value={rulerValue}
               isTyping={isTyping}

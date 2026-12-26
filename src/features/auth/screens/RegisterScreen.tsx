@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import { PageTitle } from '@/shared/components/layout/PageTitle';
 import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
 import { StepTransition } from '@/shared/components/layout/StepTransition';
@@ -12,6 +14,7 @@ import { useResendVerification } from '../hooks/useResendVerification';
 import { returnToSignIn } from '../navigation';
 
 export function RegisterScreen(): ReactElement {
+  const { t } = useTranslation(['auth']);
   const resendRequest = useResendVerification();
   const { sentTo, isSent, markSent, changeEmail } = useEmailStep();
 
@@ -31,15 +34,15 @@ export function RegisterScreen(): ReactElement {
       <ScrollScreen
         footer={
           <LinkPrompt
-            question="Already have an account?"
-            linkTitle="Sign in"
+            question={t('register.haveAccount')}
+            linkTitle={t('signIn')}
             onPress={returnToSignIn}
           />
         }
       >
         <PageTitle
-          title="Create account"
-          description="You’ll confirm your email before you sign in."
+          title={t('createAccount')}
+          description={t('register.description')}
           className="mb-6 mt-5"
         />
         <RegisterForm registeredEmail={sentTo} onRegistered={markSent} />

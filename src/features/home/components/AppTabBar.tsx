@@ -2,22 +2,25 @@ import { Fragment, type ReactElement } from 'react';
 import { View } from 'react-native';
 
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import type { ParseKeys } from 'i18next';
 import { ChartLine, Dumbbell, House, type LucideIcon, ShoppingBag } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CheckInButton } from './CheckInButton';
 import { TabButton } from './TabButton';
 
 /** By the name of the route file. */
-const TAB: Record<string, { icon: LucideIcon; title: string }> = {
-  home: { icon: House, title: 'Home' },
-  workouts: { icon: Dumbbell, title: 'Workouts' },
-  progress: { icon: ChartLine, title: 'Progress' },
-  shop: { icon: ShoppingBag, title: 'Shop' },
+const TAB: Partial<Record<string, { icon: LucideIcon; titleKey: ParseKeys<['home']> }>> = {
+  home: { icon: House, titleKey: 'tab.home' },
+  workouts: { icon: Dumbbell, titleKey: 'tab.workouts' },
+  progress: { icon: ChartLine, titleKey: 'tab.progress' },
+  shop: { icon: ShoppingBag, titleKey: 'tab.shop' },
 };
 
 /** The bottom of every tab: two tabs, the raised Check-in button, and two more tabs. */
 export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps): ReactElement {
+  const { t } = useTranslation(['home']);
   const { bottom } = useSafeAreaInsets();
   const middle = state.routes.length / 2;
 
@@ -44,7 +47,8 @@ export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps):
               <Fragment key={route.key}>
                 {index === middle ? <View className="flex-1" /> : null}
                 <TabButton
-                  {...tab}
+                  icon={tab.icon}
+                  title={t(tab.titleKey)}
                   isSelected={isSelected}
                   onPress={() => open(route, isSelected)}
                 />

@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
 import { Text } from '@/shared/components/ui';
 import { Image } from '@/shared/theme/interop';
 
@@ -14,24 +16,25 @@ import { CardPlate } from './CardPlate';
 import { CardShine } from './CardShine';
 import { CardTag } from './CardTag';
 
-const TAG_TITLE: Record<JoinStep['step'], string | null> = {
+const TAG_KEY = {
   codes: null,
-  waiting: 'Waiting',
-  approved: 'Member',
-  rejected: 'Not approved',
-};
+  waiting: 'card.tag.waiting',
+  approved: 'card.tag.approved',
+  rejected: 'card.tag.rejected',
+} as const satisfies Record<JoinStep['step'], string | null>;
 
 export function CardFront(): ReactElement {
+  const { t } = useTranslation(['gym']);
   const { motion, holder, draft, showsDraft, problem, joinStep, isJustApproved } =
     useMembershipCard();
   const request = joinStep && joinStep.step !== 'codes' ? joinStep.request : null;
   // After the approval it still says "Waiting", until the stamp comes down.
   const step = isJustApproved && !motion.hasStamped ? 'waiting' : (joinStep?.step ?? 'codes');
   const isMember = step === 'approved';
-  const tagTitle = TAG_TITLE[step];
+  const tagKey = TAG_KEY[step];
   const { gymCode, memberCode } = request ?? draft;
   const isEditable = request === null;
-  const gymName = request?.gymName ?? (showsDraft ? null : 'No gym yet');
+  const gymName = request?.gymName ?? (showsDraft ? null : t('card.noGym'));
 
   return (
     <CardFace isMember={isMember}>
@@ -50,14 +53,14 @@ export function CardFront(): ReactElement {
       {request || showsDraft ? (
         <View style={styles.codes} className="flex-row justify-between">
           <CardCode
-            label="Gym code"
+            label={t('code.gym')}
             code={gymCode}
             isEditable={isEditable}
             isActive={draft.activeField === 'gymCode'}
             isWrong={problem?.fields.includes('gymCode') ?? false}
           />
           <CardCode
-            label="MEM code"
+            label={t('code.member')}
             prefix={MEMBER_CODE_PREFIX}
             code={memberCode}
             isEditable={isEditable}
@@ -67,9 +70,9 @@ export function CardFront(): ReactElement {
         </View>
       ) : null}
       {holder.name ? <CardHolderRow {...holder} /> : null}
-      {tagTitle ? (
+      {tagKey ? (
         <CardTag
-          title={tagTitle}
+          title={t(tagKey)}
           isMember={isMember}
           isStamped={isMember && motion.isCelebrating}
         />

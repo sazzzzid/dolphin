@@ -6,9 +6,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSessionStore } from '@/core/auth';
 
-import { AUTH_ERRORS } from '../constants';
 import { ForgotPasswordScreen } from '../screens/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
+import { errorText } from './errorText';
 
 jest.mock('expo-router', () => ({
   router: {},
@@ -77,7 +77,7 @@ describe('asking for a link', () => {
     await open(<ForgotPasswordScreen />);
     await fireEvent.changeText(screen.getByLabelText('Email'), 'maya@example');
     await press('Send reset link');
-    expect(await screen.findByText(AUTH_ERRORS.emailInvalid)).toBeOnTheScreen();
+    expect(await screen.findByText(errorText('emailInvalid'))).toBeOnTheScreen();
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -89,7 +89,7 @@ describe('asking for a link', () => {
     await open(<ForgotPasswordScreen />);
     await press('Send reset link');
     const message = name === 'too many attempts' ? 'rateLimited' : 'emailInvalid';
-    expect(await screen.findByText(AUTH_ERRORS[message])).toBeOnTheScreen();
+    expect(await screen.findByText(errorText(message))).toBeOnTheScreen();
     expect(screen.getByLabelText('Email').props.value).toBe('maya@example.com');
     expect(screen.getByRole('button', { name: 'Send reset link' })).toBeEnabled();
   });
@@ -111,10 +111,10 @@ describe('choosing a new password', () => {
     await open(<ResetPasswordScreen token="t1" />);
     await fireEvent.changeText(screen.getByLabelText('New password'), 'deadlift');
     await fireEvent(screen.getByLabelText('New password'), 'blur');
-    expect(screen.queryByText(AUTH_ERRORS.passwordTooShort)).toBeNull();
+    expect(screen.queryByText(errorText('passwordTooShort'))).toBeNull();
 
     await press('Save new password');
-    expect(await screen.findByText(AUTH_ERRORS.passwordTooShort)).toBeOnTheScreen();
+    expect(await screen.findByText(errorText('passwordTooShort'))).toBeOnTheScreen();
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -140,7 +140,7 @@ describe('choosing a new password', () => {
     mockFetch.mockResolvedValueOnce(refuse(400, 'TOKEN_ALREADY_USED'));
     await open(<ResetPasswordScreen token="t1" />);
     await save();
-    expect(await screen.findByText(AUTH_ERRORS.offlineForm)).toBeOnTheScreen();
+    expect(await screen.findByText(errorText('offlineForm'))).toBeOnTheScreen();
     expect(screen.getByLabelText('New password').props.value).toBe(PASSWORD);
 
     await press('Try again');
@@ -151,7 +151,7 @@ describe('choosing a new password', () => {
     mockFetch.mockResolvedValue(refuse(429, 'RATE_LIMIT_EXCEEDED'));
     await open(<ResetPasswordScreen token="t1" />);
     await save();
-    expect(await screen.findByText(AUTH_ERRORS.rateLimited)).toBeOnTheScreen();
+    expect(await screen.findByText(errorText('rateLimited'))).toBeOnTheScreen();
     expect(screen.getByLabelText('New password').props.value).toBe(PASSWORD);
   });
 

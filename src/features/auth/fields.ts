@@ -8,11 +8,10 @@ const PLAIN_TEXT = {
 
 export const EMAIL_FIELD = {
   ...PLAIN_TEXT,
-  label: 'Email',
   keyboardType: 'email-address',
   autoComplete: 'email',
   textContentType: 'emailAddress',
-} as const satisfies TextInputProps & { label: string };
+} as const satisfies TextInputProps;
 
 /** For a field with another one below it. The keyboard stays open while the focus moves. */
 export const NEXT_FIELD = {
@@ -22,15 +21,14 @@ export const NEXT_FIELD = {
 
 export const CURRENT_PASSWORD_FIELD = {
   ...PLAIN_TEXT,
-  label: 'Password',
   secureTextEntry: true,
   autoComplete: 'current-password',
   textContentType: 'password',
   returnKeyType: 'done',
-} as const satisfies TextInputProps & { label: string };
+} as const satisfies TextInputProps;
 
 export const NEW_PASSWORD_FIELD = {
   ...CURRENT_PASSWORD_FIELD,
   autoComplete: 'new-password',
   textContentType: 'newPassword',
-} as const satisfies TextInputProps & { label: string };
+} as const satisfies TextInputProps;

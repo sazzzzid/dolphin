@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { CircleCheck } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui';
 
@@ -9,6 +10,7 @@ import { useLeaveAuthStep } from '../hooks/useLeaveAuthStep';
 import { AuthStatus } from './AuthStatus';
 
 export function PasswordUpdated(): ReactElement {
+  const { t } = useTranslation(['auth']);
   const leaveAuthStep = useLeaveAuthStep();
 
   // Back would otherwise return to "Check your email", which is finished.
@@ -17,9 +19,9 @@ export function PasswordUpdated(): ReactElement {
   return (
     <AuthStatus
       icon={CircleCheck}
-      title="Password updated"
-      description="You’ve been signed out on all your devices. Sign in with your new password."
-      footer={<Button title="Sign in" onPress={leaveAuthStep} />}
+      title={t('passwordUpdated.title')}
+      description={t('passwordUpdated.description')}
+      footer={<Button title={t('signIn')} onPress={leaveAuthStep} />}
     />
   );
 }

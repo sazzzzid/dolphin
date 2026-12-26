@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/shared/components/ui';
 
@@ -18,6 +19,7 @@ import { QuestionPage } from '../components/QuestionPage';
 import { StepSlider } from '../components/StepSlider';
 
 export function WorkoutLengthQuestion(): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
   const { answers } = useProfileAnswers();
   const form = useForm<WorkoutLengthStepFormValues>({
     resolver: zodResolver(workoutLengthStepFormSchema),
@@ -28,26 +30,29 @@ export function WorkoutLengthQuestion(): ReactElement {
     form,
     schema: workoutLengthStepFormSchema,
     toAnswers: ({ workoutMinutes }) => ({ workoutMinutes }),
-    toLabel: ({ workoutMinutes }) => `${workoutMinutes} min`,
+    toLabel: ({ workoutMinutes }) => t('units:value.min', { value: workoutMinutes }),
   });
 
   return (
-    <QuestionPage title="How long is each workout?" description="Include your warm-up.">
+    <QuestionPage
+      title={t('question.workoutLength.title')}
+      description={t('question.workoutLength.description')}
+    >
       <MinutesRing minutes={field.value} />
       <View className="pt-8">
         <StepSlider
-          label="Workout length"
-          valueText={`${field.value} minutes`}
+          label={t('question.workoutLength.label')}
+          valueText={t('question.workoutLength.minutes', { count: field.value })}
           scale={WORKOUT_SCALE}
           value={field.value}
           onChange={field.onChange}
         />
         <View className="flex-row justify-between">
           <Text variant="bodySm" className="text-foreground-secondary">
-            {WORKOUT_SCALE.min} min
+            {t('units:value.min', { value: WORKOUT_SCALE.min })}
           </Text>
           <Text variant="bodySm" className="text-foreground-secondary">
-            {WORKOUT_SCALE.max} min
+            {t('units:value.min', { value: WORKOUT_SCALE.max })}
           </Text>
         </View>
       </View>

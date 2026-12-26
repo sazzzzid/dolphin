@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { Link2Off } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 import { StepTransition } from '@/shared/components/layout/StepTransition';
 
@@ -19,11 +20,8 @@ type DeadLinkProps = {
   request: LinkRequest;
 };
 
-export function DeadLink({
-  kind,
-  description = 'Links work once, for 30 minutes. A newer link also cancels the old one.',
-  request,
-}: DeadLinkProps): ReactElement {
+export function DeadLink({ kind, description, request }: DeadLinkProps): ReactElement {
+  const { t } = useTranslation(['auth']);
   const knownEmail = useKnownEmail();
   const { sentTo, isSent, markSent, changeEmail } = useEmailStep();
 
@@ -38,13 +36,13 @@ export function DeadLink({
       <AuthStatus
         icon={Link2Off}
         tone="muted"
-        title="This link no longer works"
-        description={description}
+        title={t('deadLink.title')}
+        description={description ?? t('deadLink.description')}
         footer={<BackToSignIn />}
       >
         <EmailForm
           defaultEmail={sentTo ?? knownEmail}
-          submitTitle={kind === 'reset' ? 'Send reset link' : 'Send a new link'}
+          submitTitle={kind === 'reset' ? t('sendResetLink') : t('sendNewLink')}
           request={request}
           onSent={markSent}
         />

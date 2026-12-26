@@ -1,17 +1,19 @@
 import { type ReactElement, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 
 import { SlideIn } from '@/shared/components/layout/SlideIn';
 import { Text } from '@/shared/components/ui';
 import { CardPlace, useCardWidth } from '@/features/gym';
+import { useFormatters } from '@/features/preferences';
 
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionFlow } from '../hooks/useQuestionFlow';
 import { getAnswerText } from '../services/details.service';
 import { getOpenStep, getSteps } from '../services/steps.service';
-import { type ProfileStep, STEP_LABEL } from '../steps';
+import { type ProfileStep, STEP_LABEL_KEY } from '../steps';
 import { DetailRow, getFoldMs } from './DetailRow';
 
 type DetailsPageProps = {
@@ -21,6 +23,8 @@ type DetailsPageProps = {
 
 /** All answers in one list. "See my plan" folds them into the membership card. */
 export function DetailsPage({ onEdit, onDone }: DetailsPageProps): ReactElement {
+  const { t } = useTranslation(['onboarding', 'units']);
+  const { plainDate } = useFormatters();
   const { answers } = useProfileAnswers();
   const { controls, direction } = useQuestionFlow();
   const { normal: cardWidth } = useCardWidth();
@@ -60,7 +64,7 @@ export function DetailsPage({ onEdit, onDone }: DetailsPageProps): ReactElement 
         contentContainerClassName="grow px-4 pb-4 pt-3"
       >
         <SlideIn order={0} direction={direction}>
-          <Text variant="h1">Check your details</Text>
+          <Text variant="h1">{t('details.title')}</Text>
         </SlideIn>
         <SlideIn order={1} direction={direction}>
           <View className="mt-4 py-0.5">
@@ -70,8 +74,8 @@ export function DetailsPage({ onEdit, onDone }: DetailsPageProps): ReactElement 
             {steps.map((step, index) => (
               <DetailRow
                 key={step}
-                label={STEP_LABEL[step]}
-                text={getAnswerText(step, answers)}
+                label={t(STEP_LABEL_KEY[step])}
+                text={getAnswerText(step, answers, { t, plainDate })}
                 index={index}
                 rowCount={steps.length}
                 isFolding={isFolding}

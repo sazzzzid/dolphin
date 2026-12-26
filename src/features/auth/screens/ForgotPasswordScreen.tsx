@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import { ScrollScreen } from '@/shared/components/layout/ScrollScreen';
 import { StepTransition } from '@/shared/components/layout/StepTransition';
 
@@ -12,6 +14,7 @@ import { useKnownEmail } from '../hooks/useKnownEmail';
 import { returnToSignIn } from '../navigation';
 
 export function ForgotPasswordScreen(): ReactElement {
+  const { t } = useTranslation(['auth']);
   const request = useForgotPassword();
   const knownEmail = useKnownEmail();
   const { sentTo, isSent, markSent, changeEmail } = useEmailStep();
@@ -28,12 +31,12 @@ export function ForgotPasswordScreen(): ReactElement {
         <AuthHeader
           leave="back"
           onLeave={returnToSignIn}
-          title="Forgot password"
-          description="Enter your account email and we’ll send you a reset link."
+          title={t('forgotPassword.title')}
+          description={t('forgotPassword.description')}
         />
         <EmailForm
           defaultEmail={sentTo ?? knownEmail}
-          submitTitle="Send reset link"
+          submitTitle={t('sendResetLink')}
           request={request}
           isUnderTitle
           onSent={markSent}

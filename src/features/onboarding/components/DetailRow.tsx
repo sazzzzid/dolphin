@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -41,6 +42,7 @@ export function DetailRow({
   isFolding,
   onPress,
 }: DetailRowProps): ReactElement {
+  const { t } = useTranslation(['onboarding']);
   const focusRing = useFocusRing();
   const fold = useSharedValue(0);
   const distance = ((rowCount - 1) / 2 - index) * DISTANCE_PER_ROW;
@@ -63,8 +65,8 @@ export function DetailRow({
     <Animated.View style={style}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${text}`}
-        accessibilityHint="Opens the question"
+        accessibilityLabel={t('details.rowLabel', { label, answer: text })}
+        accessibilityHint={t('details.rowHint')}
         disabled={isFolding}
         onPress={onPress}
         {...focusRing}

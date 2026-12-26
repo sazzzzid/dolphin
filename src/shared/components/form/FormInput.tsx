@@ -3,9 +3,10 @@ import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 import { Eye, EyeOff } from 'lucide-react-native';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/shared/components/ui';
-import { useFocusRing } from '@/shared/hooks';
+import { useErrorText, useFocusRing } from '@/shared/hooks';
 import { useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
@@ -33,6 +34,8 @@ export function FormInput<Input extends FieldValues, Output>({
   ...rest
 }: FormInputProps<Input, Output>): ReactElement {
   const { colors, colorScheme } = useTheme();
+  const { t } = useTranslation();
+  const toErrorText = useErrorText();
   const revealFocusRing = useFocusRing();
   const {
     field: { ref, value, onChange, onBlur },
@@ -40,7 +43,7 @@ export function FormInput<Input extends FieldValues, Output>({
   } = useController({ control, name });
   const [isRevealed, setIsRevealed] = useState(startsRevealed);
   const [isFocused, setIsFocused] = useState(false);
-  const error = fieldState.error?.message;
+  const error = toErrorText(fieldState.error?.message);
   const RevealIcon = isRevealed ? EyeOff : Eye;
 
   return (
@@ -78,7 +81,7 @@ export function FormInput<Input extends FieldValues, Output>({
           {secureTextEntry ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={isRevealed ? 'Hide password' : 'Show password'}
+              accessibilityLabel={isRevealed ? t('password.hide') : t('password.show')}
               onPress={() => setIsRevealed((wasRevealed) => !wasRevealed)}
               {...revealFocusRing}
               className="w-12 items-center justify-center self-stretch rounded-md active:opacity-pressed"
