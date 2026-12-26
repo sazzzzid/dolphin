@@ -15,7 +15,7 @@ import {
   MIN_WEIGHT_KG,
   PACE_SCALE,
 } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
 import {
@@ -26,11 +26,13 @@ import {
 import {
   formatKilos,
   getFirstTarget,
+  hasPossibleTarget,
   isAllowedWeight,
   planWeight,
   toNearestHalf,
   toWeightLine,
 } from '../services/weight.service';
+import { NoTarget } from '../components/NoTarget';
 import { Note } from '../components/Note';
 import { QuestionPage } from '../components/QuestionPage';
 import { StepSlider } from '../components/StepSlider';
@@ -38,9 +40,9 @@ import { WeightChart } from '../components/WeightChart';
 import { WeightInput } from '../components/WeightInput';
 import { WeightRuler } from '../components/WeightRuler';
 
-export function TargetQuestion(): ReactElement {
+function TargetForm(): ReactElement {
   const { t } = useTranslation(['onboarding', 'units']);
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   const { goal = 'loseFat', weightKg = FIRST_SHOWN_WEIGHT_KG } = answers;
   const [now] = useState(() => new Date());
   const [isTyping, setIsTyping] = useState(false);
@@ -78,12 +80,10 @@ export function TargetQuestion(): ReactElement {
 
   useQuestionForm({
     form,
+    field: 'targetWeightKg',
     schema,
-    toAnswers: ({ targetWeightKg, weeklyPaceKg }) => ({
-      targetWeightKg: toNearestHalf(targetWeightKg),
-      weeklyPaceKg,
-    }),
-    toLabel: ({ targetWeightKg }) => formatKilos(toNearestHalf(targetWeightKg), t),
+    toAnswers: ({ targetWeightKg, weeklyPaceKg }) => ({ targetWeightKg, weeklyPaceKg }),
+    toLabel: ({ targetWeightKg }) => formatKilos(targetWeightKg, t),
     beforeSubmit: Keyboard.dismiss,
   });
 
@@ -154,4 +154,13 @@ export function TargetQuestion(): ReactElement {
       </View>
     </QuestionPage>
   );
+}
+
+export function TargetQuestion(): ReactElement {
+  const { goal, weightKg } = useQuestionAnswers();
+
+  if (goal && weightKg !== undefined && !hasPossibleTarget(goal, weightKg)) {
+    return <NoTarget goal={goal} />;
+  }
+  return <TargetForm />;
 }

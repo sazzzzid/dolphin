@@ -5,17 +5,24 @@ import {
   HEALTH_TITLE_KEY,
   SEX_TITLE_KEY,
 } from '../answerTexts';
-import type { ProfileAnswers } from '../schemas/profileSetup.schema';
-import type { ProfileStep } from '../steps';
-import type { Translate } from '../types/text.types';
 import { formatHeight } from './height.service';
 import { formatKilos } from './weight.service';
+
+import type { HealthAnswer, ProfileAnswers, ProfileStep } from '@/features/profile';
+import type { Translate } from '../types/text.types';
 
 type Writers = {
   t: Translate;
   /** Writes a date like `YYYY-MM-DD` for people. */
   plainDate: (plainDate: string) => string;
 };
+
+function getHealthText(health: readonly HealthAnswer[], t: Translate): string {
+  const [first] = health;
+  return first && health.length === 1
+    ? t(HEALTH_TITLE_KEY[first])
+    : t('picked', { count: health.length });
+}
 
 /** `null` when there is no answer yet. */
 function findAnswerText(
@@ -51,11 +58,8 @@ function findAnswerText(
       return activity ? t(ACTIVITY_TITLE_KEY[activity]) : null;
     case 'interests':
       return interests ? t('picked', { count: interests.length }) : null;
-    case 'health': {
-      const [first, second] = health ?? [];
-      if (!first) return null;
-      return second ? t('picked', { count: health?.length }) : t(HEALTH_TITLE_KEY[first]);
-    }
+    case 'health':
+      return health ? getHealthText(health, t) : null;
   }
 }
 

@@ -8,12 +8,11 @@ import { SlideIn } from '@/shared/components/layout/SlideIn';
 import { Text } from '@/shared/components/ui';
 import { CardPlace, useCardWidth } from '@/features/gym';
 import { useFormatters } from '@/features/preferences';
+import { getOpenStep, getSteps, type ProfileStep, useProfile } from '@/features/profile';
 
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionFlow } from '../hooks/useQuestionFlow';
 import { getAnswerText } from '../services/details.service';
-import { getOpenStep, getSteps } from '../services/steps.service';
-import { type ProfileStep, STEP_LABEL_KEY } from '../steps';
+import { STEP_LABEL_KEY } from '../steps';
 import { DetailRow, getFoldMs } from './DetailRow';
 
 type DetailsPageProps = {
@@ -25,7 +24,7 @@ type DetailsPageProps = {
 export function DetailsPage({ onEdit, onDone }: DetailsPageProps): ReactElement {
   const { t } = useTranslation(['onboarding', 'units']);
   const { plainDate } = useFormatters();
-  const { answers } = useProfileAnswers();
+  const { answers } = useProfile();
   const { controls, direction } = useQuestionFlow();
   const { normal: cardWidth } = useCardWidth();
   const isMotionReduced = useReducedMotion();

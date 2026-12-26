@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,7 +10,7 @@ import { useFocusRing } from '@/shared/hooks';
 import { cn } from '@/shared/utils/cn';
 
 import { DAYS_PER_WEEK } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
 import {
@@ -22,6 +21,8 @@ import {
 import { Barbell } from '../components/Barbell';
 import { Note } from '../components/Note';
 import { QuestionPage } from '../components/QuestionPage';
+
+import type { ReactElement } from 'react';
 
 const DAY_COUNTS = Array.from({ length: DAYS_PER_WEEK }, (_, index) => index + 1);
 /** Seven buttons share one row, so larger digits would not fit. */
@@ -62,7 +63,7 @@ function DayButton({ dayCount, isSelected, onPress }: DayButtonProps): ReactElem
 
 export function TrainingDaysQuestion(): ReactElement {
   const { t } = useTranslation(['onboarding']);
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   const form = useForm<TrainingDaysStepFormInput, unknown, TrainingDaysStepFormValues>({
     resolver: zodResolver(trainingDaysStepFormSchema),
     defaultValues: { trainingDays: answers.trainingDays ?? null },
@@ -72,6 +73,7 @@ export function TrainingDaysQuestion(): ReactElement {
   const dayCount = field.value;
   useQuestionForm({
     form,
+    field: 'trainingDays',
     schema: trainingDaysStepFormSchema,
     toAnswers: ({ trainingDays }) => ({ trainingDays }),
     toLabel: ({ trainingDays }) => t('days', { count: trainingDays }),

@@ -51,6 +51,7 @@ src/features/auth/           # Login/register/forgot-password screens + mutation
   };
   ```
 - SecureStore values must stay small (≤ 2 KB). Store tokens and keys only, never JSON blobs.
+  - **One exception:** the answers of profile setup that the backend doesn't have yet (`profile_answers`, only through `features/profile/services/unsavedStorage.service.ts`). They can hold health details, and nothing else in the app is encrypted. They stay under 2 KB (a test checks it), belong to one user id, and are removed as soon as they are saved, on sign-out, and when another user signs in. Ask before adding another exception.
 - **iOS reinstall:** Keychain entries survive an app uninstall. On first launch, check a kv-store `installId` marker (which _is_ removed on uninstall). If it's missing, wipe all SecureStore keys before bootstrapping.
 - Android: set `android.allowBackup: false` in `app.config.ts`.
 - The app is phone only. SecureStore doesn't work on web, so never add a `localStorage` fallback for tokens.
@@ -95,7 +96,7 @@ src/features/auth/           # Login/register/forgot-password screens + mutation
 
 Source of truth: `dolphin-backend/openapi/v1.json`. Check it before changing auth code.
 
-- Endpoints: `register`, `verify-email`, `resend-verification`, `login`, `refresh`, `session` (GET), `logout`, `logout-all`, `forgot-password`, `reset-password`. There is no `/me` and no account-deletion endpoint yet.
+- Endpoints: `register`, `verify-email`, `resend-verification`, `login`, `refresh`, `session` (GET), `logout`, `logout-all`, `forgot-password`, `reset-password`. The profile of the signed-in user is `GET` and `PATCH /me/profile` (`features/profile`). There is no account-deletion endpoint yet.
 - Fields are **camelCase**. Success is `{ success: true, message, data }`. Errors are `{ success: false, error: { code, message, fields?, requestId? } }`.
 - **Register does not sign the user in.** They must open the email link (valid 30 minutes) first. Login before that returns `403` `EMAIL_NOT_VERIFIED`: show "Check your email" with a Resend button.
 - Login sends optional `device: { deviceId, platform, appVersion }`. `logout` and `logout-all` need a JSON body of `{}` and a valid access token.

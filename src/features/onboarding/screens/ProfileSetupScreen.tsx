@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
@@ -8,13 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoider } from '@/shared/components/layout/KeyboardAvoider';
 import { Button } from '@/shared/components/ui';
 import { useCardEffects } from '@/features/gym';
+import { type ProfileStep, STEP_ANSWERS, useProfile } from '@/features/profile';
 
 import { DetailsPage } from '../components/DetailsPage';
 import { FlyingAnswer } from '../components/FlyingAnswer';
 import { PlanPage } from '../components/PlanPage';
+import { SaveStatus } from '../components/SaveStatus';
 import { SetupHeader } from '../components/SetupHeader';
 import { SMALL_CARD_WIDTH } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useProfileSetup } from '../hooks/useProfileSetup';
 import { QuestionFlowContext } from '../hooks/useQuestionFlow';
 import { ActivityQuestion } from '../questions/ActivityQuestion';
@@ -30,7 +30,10 @@ import { TargetQuestion } from '../questions/TargetQuestion';
 import { TrainingDaysQuestion } from '../questions/TrainingDaysQuestion';
 import { WeightQuestion } from '../questions/WeightQuestion';
 import { WorkoutLengthQuestion } from '../questions/WorkoutLengthQuestion';
-import type { ProfilePage, ProfileStep } from '../steps';
+import { hasPossibleTarget } from '../services/weight.service';
+
+import type { ReactElement } from 'react';
+import type { ProfilePage } from '../steps';
 
 /** `name` is separate, because it also gets the name from the gym. */
 const QUESTION: Record<Exclude<ProfileStep, 'name'>, () => ReactElement> = {
@@ -69,18 +72,26 @@ export function ProfileSetupScreen({ page, gymRecordName }: ProfileSetupScreenPr
   const { width, height } = useWindowDimensions();
   const isMotionReduced = useReducedMotion();
   const { pulse: pulseCard } = useCardEffects();
-  const { isLoaded, save } = useProfileAnswers();
+  const { answers, refused, save } = useProfile();
   const setup = useProfileSetup(page);
   const { step, steps, direction, pageExit, controls, flight, finish } = setup;
 
   if (page === 'plan') {
     return (
       <View className="flex-1 bg-background">
-        {isLoaded ? <PlanPage hasEntrance={direction !== null} onDone={setup.goHome} /> : null}
+        <PlanPage hasEntrance={direction !== null} onDone={setup.goHome} />
       </View>
     );
   }
 
+  const isRefused = step !== null && STEP_ANSWERS[step].some((key) => refused[key] !== undefined);
+  const { goal, weightKg } = answers;
+  const getButtonTitle = () => {
+    if (!step) return t('seePlan');
+    const isDeadEnd =
+      step === 'target' && goal && weightKg !== undefined && !hasPossibleTarget(goal, weightKg);
+    return isDeadEnd ? t('question.target.changeGoal') : t('common:continue');
+  };
   const Question = step && step !== 'name' ? QUESTION[step] : null;
 
   return (
@@ -95,26 +106,24 @@ export function ProfileSetupScreen({ page, gymRecordName }: ProfileSetupScreenPr
         onBack={setup.goBack}
       />
       <KeyboardAvoider>
-        <QuestionFlowContext value={{ controls, direction, save, finish }}>
+        <QuestionFlowContext
+          value={{ controls, isRefused, direction, save, edit: setup.edit, finish }}
+        >
           <View className="flex-1">
-            {isLoaded ? (
-              <Animated.View
-                key={page}
-                exiting={isMotionReduced ? undefined : pageExit}
-                style={styles.page}
-              >
-                {step ? null : <DetailsPage onEdit={setup.edit} onDone={setup.showPlan} />}
-                {step === 'name' ? <NameQuestion gymRecordName={gymRecordName} /> : null}
-                {Question ? <Question /> : null}
-              </Animated.View>
-            ) : null}
+            <Animated.View
+              key={page}
+              exiting={isMotionReduced ? undefined : pageExit}
+              style={styles.page}
+            >
+              {step ? null : <DetailsPage onEdit={setup.edit} onDone={setup.showPlan} />}
+              {step === 'name' ? <NameQuestion gymRecordName={gymRecordName} /> : null}
+              {Question ? <Question /> : null}
+            </Animated.View>
           </View>
         </QuestionFlowContext>
         <View className="px-4 pb-2 pt-3">
-          <Button
-            title={step ? t('common:continue') : t('seePlan')}
-            onPress={setup.handleContinue}
-          />
+          {step ? null : <SaveStatus />}
+          <Button title={getButtonTitle()} onPress={setup.handleContinue} />
         </View>
       </KeyboardAvoider>
       {flight ? (

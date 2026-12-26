@@ -14,7 +14,7 @@ import { QuestionPage } from '../components/QuestionPage';
 import { Ruler } from '../components/Ruler';
 import { UnitSwitch } from '../components/UnitSwitch';
 import { FIRST_SHOWN_HEIGHT_CM, HEIGHT_SCALE } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
 import {
@@ -33,7 +33,7 @@ const UNITS = ['cm', 'ft'] as const;
 
 export function HeightQuestion(): ReactElement {
   const { t } = useTranslation(['onboarding', 'units']);
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   // Only changes how the height is shown. The height itself stays in centimetres.
   const [unit, setUnit] = useState<HeightUnit>('cm');
   const [isTyping, setIsTyping] = useState(false);
@@ -64,6 +64,7 @@ export function HeightQuestion(): ReactElement {
 
   useQuestionForm({
     form,
+    field: 'heightCm',
     schema: heightStepFormSchema,
     toAnswers: ({ heightCm }) => ({ heightCm }),
     toLabel: ({ heightCm }) => formatHeight(toShownHeight(heightCm, unit) ?? 0, unit, t),

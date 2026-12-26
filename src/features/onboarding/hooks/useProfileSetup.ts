@@ -10,13 +10,22 @@ import {
 
 import { useForgetEarlierPages } from '@/shared/hooks';
 import { createPageExit, type PageDirection } from '@/shared/theme/motion';
+import {
+  getOpenStep,
+  getOpenSteps,
+  getStepAfter,
+  getStepBefore,
+  getSteps,
+  type ProfileAnswers,
+  type ProfileStep,
+  useProfile,
+} from '@/features/profile';
 
-import type { ProfileAnswers } from '../schemas/profileSetup.schema';
-import { getOpenStep, getStepAfter, getStepBefore, getSteps } from '../services/steps.service';
-import type { ProfilePage, ProfileStep } from '../steps';
-import { useProfileAnswers } from './useProfileAnswers';
-import type { QuestionControls } from './useQuestionFlow';
+import { useRefusedStep } from './useRefusedStep';
 import { useTapPause } from './useTapPause';
+
+import type { ProfilePage } from '../steps';
+import type { QuestionControls } from './useQuestionFlow';
 
 type ProfileSetup = {
   /** `null` on "Check your details" and on the plan. */
@@ -39,15 +48,19 @@ type ProfileSetup = {
   handleContinue: () => void;
 };
 
+/** All other questions have an answer. The target may be open, because it depends on the others. */
+const isRestAnswered = (step: ProfileStep, answers: ProfileAnswers): boolean =>
+  getOpenSteps(answers).every((open) => open === step || open === 'target');
+
 /** The way through profile setup: which page is next, also for Back and for changing an answer. */
 export function useProfileSetup(page: ProfilePage): ProfileSetup {
   const isMotionReduced = useReducedMotion();
   const isFocused = useIsFocused();
   const forgetEarlierPages = useForgetEarlierPages();
-  const { answers, save } = useProfileAnswers();
+  const { answers, save, refusedStep } = useProfile();
   const [direction, setDirection] = useState<PageDirection | null>(null);
-  /** The question was opened from "Check your details", and returns there. */
-  const [isEditing, setIsEditing] = useState(false);
+  /** The question was opened on its own, such as from "Check your details". */
+  const [isEditing, setIsEditing] = useState(refusedStep !== null && refusedStep === page);
   const [flight, setFlight] = useState<ProfileSetup['flight']>(null);
   const isBack = useSharedValue(false);
   const [pageExit] = useState(() => createPageExit(isBack));
@@ -58,7 +71,9 @@ export function useProfileSetup(page: ProfilePage): ProfileSetup {
   const step = page === 'details' || page === 'plan' ? null : page;
 
   const getPreviousPage = (): ProfilePage | null => {
-    if (page === 'plan' || (step && isEditing)) return 'details';
+    if (page === 'plan') return 'details';
+    // Halfway through, there are no complete details to return to.
+    if (step && isEditing && isRestAnswered(step, answers)) return 'details';
     return step ? getStepBefore(step, answers) : (steps.at(-1) ?? null);
   };
   const previousPage = getPreviousPage();
@@ -71,13 +86,26 @@ export function useProfileSetup(page: ProfilePage): ProfileSetup {
     router.setParams({ step: next });
   };
 
+  const takeRefusedStep = useRefusedStep({
+    step,
+    isFocused,
+    onAsk: (asked) => {
+      setIsEditing(true);
+      open(asked, 'back');
+    },
+  });
+
   const finish = (added: ProfileAnswers, label: string) => {
     if (!step) return;
     tapPause.start();
-    save(added);
-    const next = { ...answers, ...added };
+    const next = save(added);
+    const refusedPage = takeRefusedStep();
+    if (refusedPage) setIsEditing(true);
+    const openStep = getOpenStep(next);
+    // From here on it is the normal way through the questions again.
+    if (!refusedPage && openStep && openStep !== 'target') setIsEditing(false);
     // A changed goal or weight can need another target. Everything else returns to the list.
-    const nextPage = (isEditing ? getOpenStep(next) : getStepAfter(step, next)) ?? 'details';
+    const nextPage = refusedPage ?? (isEditing ? openStep : getStepAfter(step, next)) ?? 'details';
     if (isMotionReduced) {
       open(nextPage, 'forward');
       return;

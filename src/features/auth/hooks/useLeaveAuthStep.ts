@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 
 import { useSessionStore } from '@/core/auth';
 import { useForgetEarlierPages } from '@/shared/hooks';
+import { useProfileLoading } from '@/features/profile';
 
 import { startPath } from '../navigation';
 
@@ -11,9 +12,11 @@ import { startPath } from '../navigation';
  */
 export function useLeaveAuthStep(): () => void {
   const forgetEarlierPages = useForgetEarlierPages();
+  const { getStart } = useProfileLoading();
 
   return () => {
-    router.navigate(startPath(useSessionStore.getState().status === 'signedIn'));
+    const isSignedIn = useSessionStore.getState().status === 'signedIn';
+    router.navigate(startPath(isSignedIn ? getStart() : null));
     forgetEarlierPages();
   };
 }

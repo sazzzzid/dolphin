@@ -102,7 +102,7 @@ New env var → `.env.example` and `core/config/env.ts`. Big decision with trade
 
 ## 14. Security Review
 
-No tokens, passwords or personal data in logs, URLs, Zustand, kv-store or the Query cache. All outside input goes through Zod. Nothing secret in `EXPO_PUBLIC_*`. The backend decides everything about access and money. Report any security concern, even outside the task.
+No tokens, passwords or personal data in logs, URLs, Zustand or kv-store. No tokens or passwords in the Query cache either. Personal data from the backend, such as the profile, may be there, but only in memory: never persist it, put the user's id in its query key, and clear it on sign-out. All outside input goes through Zod. Nothing secret in `EXPO_PUBLIC_*`. The backend decides everything about access and money. Report any security concern, even outside the task.
 
 ## 15. Performance Review
 

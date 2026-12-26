@@ -59,7 +59,9 @@
     "title": "You’re in",
     "message": "{{gymName}} approved your request. Next, a few questions to build your plan.",
     "announcement": "You’re in. {{message}}",
-    "setUpProfile": "Set up my profile"
+    "messageSetUp": "{{gymName}} approved your request.",
+    "setUpProfile": "Set up my profile",
+    "goHome": "Go to Home"
   },
   "rejected": {
     "title": "Request not approved",

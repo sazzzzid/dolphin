@@ -51,10 +51,13 @@ jest.mock('expo-splash-screen', () => ({
 }));
 jest.mock('@/providers', () => {
   const { QueryClientProvider } = jest.requireActual('@tanstack/react-query');
+  const { GestureHandlerRootView } = jest.requireActual('react-native-gesture-handler');
   const query = jest.requireActual('@/core/query');
   return {
     AppProviders: ({ children }: { children: unknown }) => (
-      <QueryClientProvider client={query.queryClient}>{children}</QueryClientProvider>
+      <GestureHandlerRootView>
+        <QueryClientProvider client={query.queryClient}>{children}</QueryClientProvider>
+      </GestureHandlerRootView>
     ),
   };
 });
@@ -80,6 +83,25 @@ const ROUTES = {
   '(links)/verify-email': VerifyEmailRoute,
 };
 const ID = '3f2b8c1e-7d4a-4c5b-9e6f-1a2b3c4d5e6f';
+const NEW_PROFILE = {
+  email: 'maya@example.com',
+  name: null,
+  goal: null,
+  birthDate: null,
+  sex: null,
+  heightCm: null,
+  weightKg: null,
+  targetWeightKg: null,
+  weeklyPaceKg: null,
+  experience: null,
+  trainingDays: null,
+  workoutMinutes: null,
+  activity: null,
+  interests: null,
+  health: null,
+  isComplete: false,
+  updatedAt: null,
+};
 const REPLIES: Record<string, unknown> = {
   refresh: {
     accessToken: 'access-1',
@@ -89,19 +111,39 @@ const REPLIES: Record<string, unknown> = {
   session: { user: { id: ID, email: 'maya@example.com' } },
 };
 const realFetch = globalThis.fetch;
-const mockFetch = jest.fn(async (url: string, _options: RequestInit) => ({
-  status: 200,
-  ok: true,
-  headers: { get: () => null },
-  text: async () =>
-    JSON.stringify({ success: true, data: REPLIES[url.split('/').pop() ?? ''] ?? null }),
-}));
+/** The profile that the backend has. A save adds to it. */
+let savedProfile: object = NEW_PROFILE;
+/** Replaces the reply of one address, such as `profile`. */
+let failing: Record<string, () => Promise<{ status: number }>> = {};
+const answerRequest = async (url: string, options: RequestInit) => {
+  const name = url.split('/').pop() ?? '';
+  const { status } = (await failing[name]?.()) ?? { status: 200 };
+  if (name === 'profile' && options.method === 'PATCH' && status === 200) {
+    savedProfile = { ...savedProfile, ...JSON.parse(String(options.body)) };
+  }
+  const data = name === 'profile' ? savedProfile : (REPLIES[name] ?? null);
+  return {
+    status,
+    ok: status === 200,
+    headers: { get: () => null },
+    text: async () =>
+      JSON.stringify(
+        status === 200
+          ? { success: true, data }
+          : { success: false, error: { code: 'X', message: 'x' } },
+      ),
+  };
+};
+const mockFetch = jest.fn(answerRequest);
 
 beforeEach(() => {
   useSessionStore.setState({ status: 'starting' }, true);
   mockStoreIsReady.current = Promise.resolve();
   mockSecureStore.clear();
+  savedProfile = NEW_PROFILE;
+  failing = {};
   mockFetch.mockClear();
+  mockFetch.mockImplementation(answerRequest);
   jest.mocked(SplashScreen.hide).mockClear();
   globalThis.fetch = mockFetch as unknown as typeof fetch;
 });
@@ -316,7 +358,7 @@ describe('joining a gym', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Go to Home' }));
     await waitFor(() => expect(screen).toHavePathname('/home'));
     expect(screen.getByRole('header', { name: 'Hi, Maya' })).toBeOnTheScreen();
-    expect(screen.getByLabelText(/^Your membership card/)).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByLabelText(/^Your membership card/)).toBeNull());
     // Back can't return into the finished setup.
     await waitFor(() => expect(router.canGoBack()).toBe(false));
 
@@ -405,5 +447,203 @@ describe('an email link while someone is signed in', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
     expect(screen).toHavePathname('/login');
     expect(screen.getByLabelText('Email').props.value).toBe('maya@example.com');
+  });
+});
+
+describe('where the app starts', () => {
+  const COMPLETE = {
+    ...NEW_PROFILE,
+    name: 'Maya Rao',
+    goal: 'stay_fit',
+    birthDate: '1998-03-14',
+    sex: 'female',
+    heightCm: 172,
+    weightKg: 72.5,
+    experience: 'beginner',
+    trainingDays: 4,
+    workoutMinutes: 60,
+    activity: 'sitting',
+    interests: [],
+    health: [],
+    isComplete: true,
+  };
+  const loader = () => screen.queryByRole('progressbar', { name: 'Opening FitMyFeat' });
+  const offline = async () => {
+    throw new TypeError('Network request failed');
+  };
+  /** Every page that was open, in order. */
+  const openAndWatch = async (initialUrl = '/') => {
+    const visited: string[] = [];
+    const watch = (path: string, Route: () => unknown) => () => {
+      if (visited.at(-1) !== path) visited.push(path);
+      return Route() as never;
+    };
+    await renderRouter(
+      {
+        ...ROUTES,
+        '(app)/join-gym': watch('gym', JoinGymRoute),
+        '(app)/profile-setup/[step]': watch('setup', ProfileSetupRoute),
+        '(app)/(tabs)/home': watch('home', HomeRoute),
+        '(auth)/login': watch('login', LoginRoute),
+      },
+      { initialUrl },
+    );
+    return visited;
+  };
+
+  beforeEach(() => mockSecureStore.set('refresh_token', 'refresh-0'));
+
+  it.each([
+    ['Home, when setup is complete', COMPLETE, '/home', 'home'],
+    [
+      'the first open question',
+      { ...COMPLETE, isComplete: false, sex: null },
+      '/profile-setup/sex',
+      'setup',
+    ],
+    ['the gym page, before the first answer', NEW_PROFILE, '/join-gym', 'gym'],
+    [
+      'the target, when the backend has cleared it',
+      { ...COMPLETE, isComplete: false, goal: 'lose_fat' },
+      '/profile-setup/target',
+      'setup',
+    ],
+  ])('opens %s, and no other page before it', async (_name, profile, path, page) => {
+    savedProfile = profile;
+    const visited = await openAndWatch();
+    await waitFor(() => expect(screen).toHavePathname(path));
+    expect(visited).toEqual([page]);
+    expect(router.canGoBack()).toBe(false);
+  });
+
+  it('does the same after signing in, without the opening screen', async () => {
+    mockSecureStore.clear();
+    savedProfile = COMPLETE;
+    const visited = await openAndWatch();
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    let finishLoading = () => {};
+    failing.profile = () =>
+      new Promise((resolve) => (finishLoading = () => resolve({ status: 200 })));
+
+    await act(async () => signIn(REPLIES.refresh as Parameters<typeof signIn>[0]));
+    // The sign-in page waits with a busy button.
+    expect(screen).toHavePathname('/login');
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeBusy();
+    expect(loader()).toBeNull();
+
+    await act(async () => finishLoading());
+    await waitFor(() => expect(screen).toHavePathname('/home'));
+    expect(visited).toEqual(['login', 'home']);
+    await waitFor(() => expect(router.canGoBack()).toBe(false));
+  });
+
+  it('shows the logo until the profile is there', async () => {
+    let finishLoading = () => {};
+    failing.profile = () =>
+      new Promise((resolve) => (finishLoading = () => resolve({ status: 200 })));
+    savedProfile = COMPLETE;
+    const visited = await openAndWatch();
+    await waitFor(() =>
+      expect(mockFetch.mock.calls.some(([url]) => url.endsWith('/me/profile'))).toBe(true),
+    );
+    expect(loader()).toBeOnTheScreen();
+    expect(visited).toEqual([]);
+    await act(async () => finishLoading());
+    await waitFor(() => expect(screen).toHavePathname('/home'));
+  });
+
+  it.each([
+    ['offline', offline, 'You’re offline', 'Retry'],
+    ['a broken server', async () => ({ status: 500 }), 'We couldn’t open the app', 'Try again'],
+    ['no such endpoint', async () => ({ status: 404 }), 'We couldn’t open the app', 'Try again'],
+  ])('never opens setup because of %s, and can try again', async (_name, fail, title, button) => {
+    savedProfile = COMPLETE;
+    failing.profile = fail;
+    const visited = await openAndWatch();
+    expect(await screen.findByText(title, undefined, { timeout: 4_000 })).toBeOnTheScreen();
+    expect(visited).toEqual([]);
+
+    failing = {};
+    await fireEvent.press(screen.getByRole('button', { name: button }));
+    await waitFor(() => expect(screen).toHavePathname('/home'));
+    expect(visited).toEqual(['home']);
+    expect(screen.queryByText(title)).toBeNull();
+  });
+
+  it('shows the same problem when loading fails right after signing in', async () => {
+    mockSecureStore.clear();
+    savedProfile = COMPLETE;
+    await openAndWatch();
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    failing.profile = async () => ({ status: 404 });
+    await act(async () => signIn(REPLIES.refresh as Parameters<typeof signIn>[0]));
+    expect(await screen.findByText('We couldn’t open the app')).toBeOnTheScreen();
+
+    failing = {};
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen).toHavePathname('/home'));
+  });
+
+  it('lets someone sign out whose profile never loads', async () => {
+    failing.profile = async () => ({ status: 404 });
+    await openAndWatch();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(screen).toHavePathname('/login'));
+    expect(mockSecureStore.has('refresh_token')).toBe(false);
+  });
+
+  it.each([
+    ['Home, when setup is complete', COMPLETE, '/home'],
+    [
+      'the first open question',
+      { ...COMPLETE, isComplete: false, sex: null },
+      '/profile-setup/sex',
+    ],
+  ])('goes on from the gym page to %s', async (_name, profile, path) => {
+    savedProfile = profile;
+    await openAndWatch('/join-gym');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Skip for now' }));
+    await waitFor(() => expect(screen).toHavePathname(path));
+  });
+
+  it('goes on where another phone has stopped, with the answers on this phone on top', async () => {
+    savedProfile = { ...NEW_PROFILE, name: 'Maya Rao' };
+    mockSecureStore.set(
+      'profile_answers',
+      JSON.stringify({ userId: ID, answers: { goal: 'stayFit', birthDate: '1998-03-14' } }),
+    );
+    await openAndWatch();
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/sex'));
+    await waitFor(() => expect(mockSecureStore.has('profile_answers')).toBe(false));
+    expect(savedProfile).toMatchObject({ name: 'Maya Rao', goal: 'stay_fit' });
+  });
+
+  it('opens a link to a page of the app as before', async () => {
+    savedProfile = COMPLETE;
+    await openAndWatch('/workouts');
+    await waitFor(() => expect(screen).toHavePathname('/workouts'));
+  });
+
+  it('asks for a refused answer again from Home', async () => {
+    savedProfile = COMPLETE;
+    mockSecureStore.set(
+      'profile_answers',
+      JSON.stringify({ userId: ID, answers: { birthDate: '2020-01-01' } }),
+    );
+    mockFetch.mockImplementation(async (url, options) => {
+      if (options.method !== 'PATCH' || !String(options.body).includes('2020')) {
+        return answerRequest(url, options);
+      }
+      const error = { code: 'VALIDATION_ERROR', message: 'x', fields: { birthDate: 'x' } };
+      return {
+        status: 422,
+        ok: false,
+        headers: { get: () => null },
+        text: async () => JSON.stringify({ success: false, error }),
+      };
+    });
+    await openAndWatch();
+    await waitFor(() => expect(screen).toHavePathname('/profile-setup/birth-date'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/at least 18 years old/);
   });
 });

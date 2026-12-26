@@ -6,7 +6,7 @@ import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { FIRST_SHOWN_WEIGHT_KG, LINES_PER_KG, MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
 import {
@@ -26,7 +26,7 @@ import { WeightRuler } from '../components/WeightRuler';
 
 export function WeightQuestion(): ReactElement {
   const { t } = useTranslation(['onboarding', 'units']);
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   const [isTyping, setIsTyping] = useState(false);
   const form = useForm<WeightStepFormInput, unknown, WeightStepFormValues>({
     resolver: zodResolver(weightStepFormSchema),
@@ -47,6 +47,7 @@ export function WeightQuestion(): ReactElement {
 
   useQuestionForm({
     form,
+    field: 'weightKg',
     schema: weightStepFormSchema,
     toAnswers: (values) => ({ weightKg: toNearestHalf(values.weightKg) }),
     toLabel: (values) => formatKilos(toNearestHalf(values.weightKg), t),

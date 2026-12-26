@@ -1,0 +1,20 @@
+/** The profile of a new user, as the backend sends it. */
+export const emptyReply = {
+  email: 'maya@example.com',
+  name: null,
+  goal: null,
+  birthDate: null,
+  sex: null,
+  heightCm: null,
+  weightKg: null,
+  targetWeightKg: null,
+  weeklyPaceKg: null,
+  experience: null,
+  trainingDays: null,
+  workoutMinutes: null,
+  activity: null,
+  interests: null,
+  health: null,
+  isComplete: false,
+  updatedAt: null,
+};

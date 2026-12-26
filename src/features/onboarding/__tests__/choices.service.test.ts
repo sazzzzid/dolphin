@@ -1,5 +1,6 @@
-import type { HealthAnswer } from '../schemas/profileSetup.schema';
 import { toggle, toggleHealth } from '../services/choices.service';
+
+import type { HealthAnswer } from '@/features/profile';
 
 it('adds an answer, and takes it away again', () => {
   expect(toggle(['yoga'], 'boxing')).toEqual(['yoga', 'boxing']);

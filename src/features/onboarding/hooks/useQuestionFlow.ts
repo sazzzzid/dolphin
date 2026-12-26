@@ -1,8 +1,7 @@
 import { createContext, type RefObject, useContext } from 'react';
 
 import type { PageDirection } from '@/shared/theme/motion';
-
-import type { ProfileAnswers } from '../schemas/profileSetup.schema';
+import type { ProfileAnswers, ProfileStep } from '@/features/profile';
 
 /** What the open question lets the page around it do. */
 export type QuestionControls = {
@@ -14,9 +13,13 @@ export type QuestionControls = {
 
 export type QuestionFlow = {
   controls: RefObject<QuestionControls | null>;
+  /** The backend has refused the answer to this question. */
+  isRefused: boolean;
   /** Where the question slides in from. `null` for the first one. */
   direction: PageDirection | null;
   save: (answers: ProfileAnswers) => void;
+  /** Opens another question to change its answer. */
+  edit: (step: ProfileStep) => void;
   /** Saves the answer and opens the next question. `label` flies into the membership card. */
   finish: (answers: ProfileAnswers, label: string) => void;
 };

@@ -1,2 +1,2 @@
-export { queryClient } from './client';
+export { queryClient, shouldRetryQuery } from './client';
 export { bindQueryFocusManager } from './focus';

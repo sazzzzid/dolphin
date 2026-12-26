@@ -1,13 +1,16 @@
-import type { ReactElement } from 'react';
-
 import { Stack } from 'expo-router';
 
-import { MembershipCardProvider } from '@/features/gym';
-import { ProfileAnswersProvider, useCardHolder } from '@/features/onboarding';
 import { SLIDING_PAGES } from '@/shared/constants/navigation';
 import { TypefaceContext } from '@/shared/theme';
+import { MembershipCardProvider } from '@/features/gym';
+import { useAskRefusedAgain, useCardHolder } from '@/features/onboarding';
+import { KeepProfile } from '@/features/profile';
+
+import type { ReactElement } from 'react';
 
 function PagesWithCard(): ReactElement {
+  useAskRefusedAgain();
+
   return (
     <MembershipCardProvider holder={useCardHolder()}>
       <Stack screenOptions={SLIDING_PAGES} />
@@ -18,9 +21,9 @@ function PagesWithCard(): ReactElement {
 export default function AppLayout(): ReactElement {
   return (
     <TypefaceContext value="brand">
-      <ProfileAnswersProvider>
+      <KeepProfile>
         <PagesWithCard />
-      </ProfileAnswersProvider>
+      </KeepProfile>
     </TypefaceContext>
   );
 }

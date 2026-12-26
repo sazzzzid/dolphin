@@ -11,10 +11,10 @@ import { motion, useTheme } from '@/shared/theme';
 import { cn } from '@/shared/utils/cn';
 
 import { NAME_MAX_LENGTH } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { nameStepFormSchema, type NameStepFormInput } from '../schemas/profileSetup.schema';
-import { getFirstName } from '../services/steps.service';
+import { getFirstName } from '../services/name.service';
 import { QuestionPage } from '../components/QuestionPage';
 
 const at = (translateX: number) => ({ transform: [{ translateX }] });
@@ -42,7 +42,7 @@ export function NameQuestion({ gymRecordName }: NameQuestionProps): ReactElement
   const toErrorText = useErrorText();
   const { colors, colorScheme } = useTheme();
   const isMotionReduced = useReducedMotion();
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   const [isFocused, setIsFocused] = useState(false);
   const form = useForm<NameStepFormInput>({
     resolver: zodResolver(nameStepFormSchema),
@@ -54,6 +54,7 @@ export function NameQuestion({ gymRecordName }: NameQuestionProps): ReactElement
   } = useController({ control: form.control, name: 'name' });
   const { submit } = useQuestionForm({
     form,
+    field: 'name',
     schema: nameStepFormSchema,
     toAnswers: ({ name }) => ({ name }),
     toLabel: ({ name }) => getFirstName(name) ?? name,

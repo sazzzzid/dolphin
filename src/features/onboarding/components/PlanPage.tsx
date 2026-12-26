@@ -7,12 +7,13 @@ import { SlideIn } from '@/shared/components/layout/SlideIn';
 import { Button, Text } from '@/shared/components/ui';
 import { CardPage, useCardEffects, useCardLabel, useCardWidth } from '@/features/gym';
 import { useFormatters } from '@/features/preferences';
+import { type Experience, hasWeightTarget, useProfile } from '@/features/profile';
 
 import { GOAL_TITLE_KEY } from '../answerTexts';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
-import type { Experience } from '../schemas/profileSetup.schema';
-import { getFirstName, hasWeightTarget } from '../services/steps.service';
+import { getFirstName } from '../services/name.service';
 import { formatWeight, planWeight } from '../services/weight.service';
+import { SaveStatus } from './SaveStatus';
+
 import type { TextKey } from '../types/text.types';
 
 type PlanRowProps = { number: string; title: string; text: string };
@@ -54,7 +55,7 @@ type PlanPageProps = {
 export function PlanPage({ hasEntrance, onDone }: PlanPageProps): ReactElement {
   const { t } = useTranslation(['onboarding', 'units']);
   const { shortDate } = useFormatters();
-  const { answers } = useProfileAnswers();
+  const { answers } = useProfile();
   const cardLabel = useCardLabel();
   const { normal: cardWidth } = useCardWidth();
   const { shine } = useCardEffects();
@@ -72,6 +73,7 @@ export function PlanPage({ hasEntrance, onDone }: PlanPageProps): ReactElement {
       cardWidth={cardWidth}
       cardLabel={cardLabel}
       showsDraft={false}
+      leavesAtOnce
       header={
         <SlideIn order={0} direction={direction}>
           <Text variant="h1" className="pb-6 pt-2">
@@ -81,6 +83,7 @@ export function PlanPage({ hasEntrance, onDone }: PlanPageProps): ReactElement {
       }
       footer={
         <View className="px-4 pb-2 pt-3">
+          <SaveStatus />
           <Button title={t('plan.goHome')} onPress={onDone} />
         </View>
       }

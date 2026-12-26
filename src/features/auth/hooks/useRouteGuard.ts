@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { router, useSegments } from 'expo-router';
 
 import { motion } from '@/shared/theme';
+import { useProfileLoading } from '@/features/profile';
 
 import { startPath } from '../navigation';
 
@@ -19,13 +20,16 @@ type RouteGuard = {
 export function useRouteGuard(isSignedIn: boolean): RouteGuard {
   const [wasSignedIn, setWasSignedIn] = useState(isSignedIn);
   const [group] = useSegments();
+  const { getStart } = useProfileLoading();
   const isChanging = wasSignedIn !== isSignedIn;
   const isOnOldPage = isChanging && group === (isSignedIn ? '(auth)' : '(app)');
+
+  const openStart = useEffectEvent(() => router.push(startPath(isSignedIn ? getStart() : null)));
 
   useEffect(() => {
     if (!isChanging) return;
     if (isOnOldPage) {
-      router.push(startPath(isSignedIn));
+      openStart();
       return;
     }
     const timer = setTimeout(() => setWasSignedIn(isSignedIn), motion.slow);

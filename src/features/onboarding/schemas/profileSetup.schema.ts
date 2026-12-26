@@ -1,6 +1,19 @@
 import { z } from 'zod';
 
 import {
+  type Activity,
+  ACTIVITY_LEVELS,
+  type Experience,
+  EXPERIENCE_LEVELS,
+  type Goal,
+  GOALS,
+  HEALTH_ANSWERS,
+  INTERESTS,
+  type Sex,
+  SEX_ANSWERS,
+} from '@/features/profile';
+
+import {
   DAYS_PER_WEEK,
   MAX_HEIGHT_CM,
   MAX_WEIGHT_KG,
@@ -11,6 +24,12 @@ import {
   WORKOUT_SCALE,
 } from '../constants';
 import { getLatestBirthDate, toPlainDate } from '../services/birthDate.service';
+import { toNearestHalf } from '../services/weight.service';
+
+/** Control characters, line breaks and broken halves of emoji. The backend refuses them. */
+const UNPRINTABLE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\ud800-\udfff]/u;
+/** Anything but spaces and invisible characters, which alone would look like an empty name. */
+const VISIBLE = /[^\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u;
 
 export const nameStepFormSchema = z.object({
   name: z
@@ -18,21 +37,14 @@ export const nameStepFormSchema = z.object({
     .trim()
     .normalize('NFC')
     .min(1, 'onboarding:error.nameMissing')
-    .max(NAME_MAX_LENGTH, 'onboarding:error.nameTooLong'),
+    .max(NAME_MAX_LENGTH, 'onboarding:error.nameTooLong')
+    .refine(
+      (name) => !UNPRINTABLE.test(name) && VISIBLE.test(name),
+      'onboarding:error.nameInvalid',
+    ),
 });
 
 export type NameStepFormInput = z.input<typeof nameStepFormSchema>;
-
-/** In the order they are shown. */
-export const GOALS = [
-  'loseFat',
-  'buildMuscle',
-  'getStronger',
-  'improveStamina',
-  'stayFit',
-] as const;
-
-export type Goal = (typeof GOALS)[number];
 
 const goalSchema = z.enum(GOALS, 'onboarding:error.goalMissing');
 
@@ -54,11 +66,6 @@ export const birthDateStepFormSchema = z.object({
 
 export type BirthDateStepFormInput = z.input<typeof birthDateStepFormSchema>;
 export type BirthDateStepFormValues = z.output<typeof birthDateStepFormSchema>;
-
-/** In the order they are shown. */
-export const SEX_ANSWERS = ['female', 'male', 'preferNotToSay'] as const;
-
-export type Sex = (typeof SEX_ANSWERS)[number];
 
 const sexSchema = z.enum(SEX_ANSWERS, 'onboarding:error.answerMissing');
 
@@ -99,21 +106,19 @@ const paceSchema = z.number().min(PACE_SCALE.min).max(PACE_SCALE.max);
 /** The target has to fit the goal, so the form needs both. */
 export const makeTargetStepFormSchema = ({ goal, weightKg }: { goal: Goal; weightKg: number }) =>
   z.object({
-    targetWeightKg: weightSchema.refine(
-      (target) => (goal === 'loseFat' ? target < weightKg : target > weightKg),
-      goal === 'loseFat' ? 'onboarding:error.targetTooHigh' : 'onboarding:error.targetTooLow',
-    ),
+    // Rounded first, because the rounded weight is what the backend compares.
+    targetWeightKg: weightSchema
+      .transform(toNearestHalf)
+      .refine(
+        (target) => (goal === 'loseFat' ? target < weightKg : target > weightKg),
+        goal === 'loseFat' ? 'onboarding:error.targetTooHigh' : 'onboarding:error.targetTooLow',
+      ),
     weeklyPaceKg: paceSchema,
   });
 
 type TargetStepFormSchema = ReturnType<typeof makeTargetStepFormSchema>;
 export type TargetStepFormInput = z.input<TargetStepFormSchema>;
 export type TargetStepFormValues = z.output<TargetStepFormSchema>;
-
-/** In the order they are shown. */
-export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
-
-export type Experience = (typeof EXPERIENCE_LEVELS)[number];
 
 const experienceSchema = z.enum(EXPERIENCE_LEVELS, 'onboarding:error.answerMissing');
 
@@ -139,11 +144,6 @@ export const workoutLengthStepFormSchema = z.object({
 
 export type WorkoutLengthStepFormValues = z.output<typeof workoutLengthStepFormSchema>;
 
-/** In the order they are shown. */
-export const ACTIVITY_LEVELS = ['sitting', 'onFeet', 'veryActive'] as const;
-
-export type Activity = (typeof ACTIVITY_LEVELS)[number];
-
 const activitySchema = z.enum(ACTIVITY_LEVELS, 'onboarding:error.answerMissing');
 
 export const activityStepFormSchema = z.object({
@@ -153,66 +153,10 @@ export const activityStepFormSchema = z.object({
 export type ActivityStepFormInput = z.input<typeof activityStepFormSchema>;
 export type ActivityStepFormValues = z.output<typeof activityStepFormSchema>;
 
-/** In the order they are shown. */
-export const INTERESTS = [
-  'strength',
-  'cardio',
-  'yoga',
-  'hiit',
-  'crossfit',
-  'boxing',
-  'zumba',
-  'swimming',
-  'running',
-  'sports',
-] as const;
-
-export type Interest = (typeof INTERESTS)[number];
-
 export const interestsStepFormSchema = z.object({ interests: z.array(z.enum(INTERESTS)) });
 
 export type InterestsStepFormValues = z.output<typeof interestsStepFormSchema>;
 
-/** In the order they are shown. */
-export const HEALTH_ANSWERS = [
-  'none',
-  'knee',
-  'lowerBack',
-  'shoulder',
-  'neck',
-  'heartCondition',
-  'highBloodPressure',
-  'diabetes',
-  'asthma',
-  'other',
-  'preferNotToSay',
-] as const;
-
-export type HealthAnswer = (typeof HEALTH_ANSWERS)[number];
-
 export const healthStepFormSchema = z.object({ health: z.array(z.enum(HEALTH_ANSWERS)) });
 
 export type HealthStepFormValues = z.output<typeof healthStepFormSchema>;
-
-/** Everything that is known so far. Also checks what comes back from the phone's storage. */
-export const profileAnswersSchema = z
-  .object({
-    name: z.string(),
-    goal: z.enum(GOALS),
-    /** `YYYY-MM-DD`. */
-    birthDate: z.iso.date(),
-    sex: z.enum(SEX_ANSWERS),
-    heightCm: z.number(),
-    weightKg: z.number(),
-    targetWeightKg: z.number(),
-    weeklyPaceKg: z.number(),
-    experience: z.enum(EXPERIENCE_LEVELS),
-    trainingDays: z.int(),
-    workoutMinutes: z.int(),
-    activity: z.enum(ACTIVITY_LEVELS),
-    interests: z.array(z.enum(INTERESTS)),
-    health: z.array(z.enum(HEALTH_ANSWERS)),
-  })
-  .partial();
-
-export type ProfileAnswers = z.output<typeof profileAnswersSchema>;

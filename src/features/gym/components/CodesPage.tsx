@@ -1,7 +1,5 @@
-import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { haptics } from '@/core/haptics';
@@ -12,6 +10,7 @@ import { useErrorText, useSubmitOnce } from '@/shared/hooks';
 import { cn } from '@/shared/utils/cn';
 import { formatCountdown, useCountdown } from '@/features/auth';
 
+import { useAfterGym } from '../hooks/useAfterGym';
 import { useCardWidth } from '../hooks/useCardWidth';
 import { useMembershipCard } from '../hooks/useMembershipCard';
 import { useSendJoinRequest } from '../hooks/useSendJoinRequest';
@@ -27,9 +26,12 @@ import { CodeFields } from './CodeFields';
 import { CodeKeypad } from './CodeKeypad';
 import { JoinHeader } from './JoinHeader';
 
+import type { ReactElement } from 'react';
+
 /** Type the two codes from the gym. */
 export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactElement {
   const { t } = useTranslation(['gym', 'common']);
+  const { goOn } = useAfterGym();
   const toErrorText = useErrorText();
   const { motion, draft, changeDraft, problem, setProblem } = useMembershipCard();
   const { mutateAsync: send, isPending: isSending } = useSendJoinRequest();
@@ -104,15 +106,7 @@ export function CodesPage({ hasEntrance }: { hasEntrance: boolean }): ReactEleme
         onPress={submit}
       />
       <View className="min-h-12 items-center">
-        {isSending ? null : (
-          <Button
-            title={t('codes.skip')}
-            variant="link"
-            onPress={() =>
-              router.navigate({ pathname: '/profile-setup/[step]', params: { step: 'name' } })
-            }
-          />
-        )}
+        {isSending ? null : <Button title={t('codes.skip')} variant="link" onPress={goOn} />}
       </View>
     </CardPage>
   );

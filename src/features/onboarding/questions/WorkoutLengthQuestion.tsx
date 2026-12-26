@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,8 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/shared/components/ui';
 
 import { FIRST_SHOWN_WORKOUT_MINUTES, WORKOUT_SCALE } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
+import { useRevealError } from '../hooks/useRevealError';
 import {
   workoutLengthStepFormSchema,
   type WorkoutLengthStepFormValues,
@@ -18,16 +18,20 @@ import { MinutesRing } from '../components/MinutesRing';
 import { QuestionPage } from '../components/QuestionPage';
 import { StepSlider } from '../components/StepSlider';
 
+import type { ReactElement } from 'react';
+
 export function WorkoutLengthQuestion(): ReactElement {
   const { t } = useTranslation(['onboarding', 'units']);
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   const form = useForm<WorkoutLengthStepFormValues>({
     resolver: zodResolver(workoutLengthStepFormSchema),
     defaultValues: { workoutMinutes: answers.workoutMinutes ?? FIRST_SHOWN_WORKOUT_MINUTES },
   });
-  const { field } = useController({ control: form.control, name: 'workoutMinutes' });
+  const { field, fieldState } = useController({ control: form.control, name: 'workoutMinutes' });
+  const scrollView = useRevealError(field.ref);
   useQuestionForm({
     form,
+    field: 'workoutMinutes',
     schema: workoutLengthStepFormSchema,
     toAnswers: ({ workoutMinutes }) => ({ workoutMinutes }),
     toLabel: ({ workoutMinutes }) => t('units:value.min', { value: workoutMinutes }),
@@ -35,8 +39,10 @@ export function WorkoutLengthQuestion(): ReactElement {
 
   return (
     <QuestionPage
+      ref={scrollView}
       title={t('question.workoutLength.title')}
       description={t('question.workoutLength.description')}
+      error={fieldState.error?.message}
     >
       <MinutesRing minutes={field.value} />
       <View className="pt-8">

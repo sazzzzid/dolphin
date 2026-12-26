@@ -6,12 +6,15 @@ Expo SDK 58 app. Routes are files in `src/app`. Providers compose gesture handli
 
 State ownership today:
 
-- Server data: TanStack Query client is configured. No feature has a query yet, only mutations.
+- Server data: TanStack Query. The profile (`['profile', userId]`) is read once after sign-in, before the first page opens.
+- Profile answers: `useProfile` in `features/profile` gives the saved answers with the unsaved ones on top. Saves go through one queue (`saveQueue.service.ts`): one request at a time, in the background.
 - Client preferences: `usePreferencesStore` (theme), persisted with expo-sqlite kv-store.
 - Session: `useSessionStore` in `core/auth` holds the login status and user, never tokens. `core/auth/session.ts` is the only code that changes it.
 - Secrets: the refresh token and the last email are in SecureStore. Signing out removes both. The access token is in memory only.
 
 Dependency direction: `app` → `providers` → `features` → `core` → `shared`.
+
+Start page: `getProfileStart` (`features/profile`) decides, and `startPath` (`features/auth`) turns it into an address. Complete → `/home`, some answers → the first open question, none → `/join-gym`. The app draws no signed-in page before the profile is there.
 
 Texts: `src/locales/en/*.json`, one file per feature, read with `t()`. `src/core/i18n` sets up `i18next` and picks the language of the phone. Form schemas and error services return translation keys, and `useErrorText` turns them into text. Dates go through `useFormatters` (`features/preferences`). A new language needs its catalog files, a line in `resources.ts` and in `useFormatters`, and its code in `app.config.ts`.
 
@@ -23,12 +26,12 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | --- | --- | --- |
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
 | gym | in progress | `/join-gym`: codes on the membership card, waiting, approved, rejected, cancelling and every error. **It talks to a mock** (`fetchers/joinRequest.mock.ts`, which lists the test codes). |
-| onboarding | in progress | All 13 questions of profile setup, "Check your details" and the plan (`/profile-setup/[step]`), with the answers kept on the phone. Missing: calories in the plan, and sending the answers. |
-| home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home shows the membership card, the other tabs only have a title. The streak is always 0 and the bell does nothing. Check-in shows the card on Home, or opens `/join-gym` without a gym. No QR code yet. |
+| onboarding | in progress | All 13 questions of profile setup, "Check your details" and the plan (`/profile-setup/[step]`), saved in the backend and resumed on any phone. Missing: calories in the plan. |
+| home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home is empty until it is designed, the other tabs only have a title. The streak is always 0 and the bell does nothing. Check-in opens `/join-gym` without a gym, and only Home with one. No QR code yet. |
 | workouts | planned | No folder yet. |
 | nutrition | planned | No folder yet. |
 | progress | planned | No folder yet. |
-| profile | planned | No folder yet. |
+| profile | in progress | Data only: loading, saving and resuming the answers, also offline. The Profile page has no screen yet. |
 | notifications | planned | No folder yet. |
 | subscription | planned | No folder yet. |
 | preferences | in progress | Theme preference store, used by `ThemeProvider`, and `useFormatters` for dates. No language setting yet, because there is only English. |
@@ -36,7 +39,7 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 ## Data & versions
 
 - SQLite `user_version`: none. No migrations.
-- Profile answers: SecureStore key `profile_answers`, as JSON with the user's id. Removed on sign-out, and ignored for another user.
+- Unsaved profile answers: SecureStore key `profile_answers`, as JSON with the user's id. Each one is removed once the backend has it. Removed on sign-out, and when another user signs in. Answers of the earlier version have the same shape, and are uploaded.
 - Join request: TanStack Query key `joinRequest`. Production builds never use the mock: sending then shows a server error.
 - Persisted Zustand: `preferences` version 1 (theme only).
 - API version: `v1` (`src/core/config/env.ts`).
@@ -55,15 +58,16 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - `dolphin-backend` `/v1/auth/*`: all ten endpoints have a fetcher and a hook. screens use all of them except `logout-all`. Only `core/auth` calls `/auth/refresh` and `/auth/session`.
 - Email links open `/verify-email` and `/reset-password` on `FRONTEND_URL`. Nothing opens the app from there yet, so both screens are only reachable with a `fitmyfeat://` link.
 - Joining a gym: `dolphin-backend` has no endpoint for join requests. The app needs to: send both codes (accepted with the gym's name, or refused: no match, MEM code already used, gym closed, too many attempts with a waiting time), read the current request (waiting, approved, or rejected with the owner's message), and cancel it. Wrong codes must get one shared answer, and attempts must be limited. The owner needs a way to answer on the admin website. The code formats come from `fitmyfeat-backend`: a gym code is `0427`, a member code is `MEM-0163`.
-- Profile setup: no endpoint stores a profile. The app needs to save and read the 13 answers, know if setup is finished, and get the member's name with an approved join request (`memberName`, a sample in the mock). `fitmyfeat-backend` keeps only the day and month of a member's birthday, not the year.
+- Profile setup: `GET` and `PATCH /v1/me/profile`. Only `profile.schema.ts` knows how the API writes the values. Every save of `health` records a new consent, so an unchanged answer is never sent again. The member's name from an approved join request (`memberName`) is still a sample in the mock. `fitmyfeat-backend` keeps only the day and month of a member's birthday, not the year.
 
 ## Tech debt & known issues
 
+- ESLint doesn't check the import order of `absolute-imports.md`. Files from before the profile work don't put type-only imports last.
 - Four packages are not used anywhere yet: `@shopify/flash-list`, `@shopify/react-native-skia`, `expo-notifications` and `expo-web-browser`. Skia is large. Removing them needs a new native build, so ask first.
-- After a restart the app opens the gym page again, also for someone who has finished profile setup. It needs the backend to say who has a gym and a profile.
+- The backend can't say who has a gym, so the gym page only comes before the first answer. After that it opens from Check-in.
 - With text at 200% on a small phone, the membership card slides over the clock when its page is scrolled.
 - Jest doesn't run Reanimated's worklets. Calling a normal function inside one only crashes on a phone, so new animations must be tried there.
-- The profile answers are JSON in SecureStore, although `security-auth.md` allows only tokens and keys there. They hold health details, and no other storage in the app is encrypted. Move them to the backend, or to an encrypted database.
+- Signing out while offline loses answers that were never saved, because none may stay on the phone.
 - `app.config.ts` does not set `android.allowBackup: false`, which `security-auth.md` asks for. It needs a new native build.
 - Android can empty a page that is removed while it is on screen, before its slide starts. So never use `router.replace` on a visible page: push the new one and remove the old one after the slide (`useRouteGuard`, `useLeaveAuthStep`).
 - When an email link starts the app, the first page may still show a short gap on leaving. Not checked with a real cold start.
@@ -89,6 +93,52 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — fix(profile): findings of the review before the commit
+
+- **Type:** fix, test
+- **Summary:** Nine problems in the uncommitted profile work, each with a test that failed first.
+- **Fixed:** Back on the health question saved the answer, which the backend records as consent · an answer refused behind the opening screen was never asked again · a refused target survived a new goal or weight · Back could jump to "Check your details" halfway through setup · nobody could sign out when the profile didn't load · a 429 held the opening screen for a minute · "Try again" could do nothing · Check-in led finished users through all questions again · a refused birth date outside of the wheel couldn't be corrected.
+- **Areas:** `src/features/{profile,onboarding,gym,auth}/**`, `src/app/_layout.tsx`
+- **Architecture impact:** The gym feature reads the profile, to know which page comes next.
+- **Decisions & assumptions:** The problem page has a "Sign out" button, which the design doesn't show. Picks on the health question are lost when going back.
+- **Verification:** format, lint, types and tests ✅ (656) · Android emulator: Back and "Continue" on health, signing out from the problem page, Check-in for a finished user ✅ · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** None. `security-auth.md` now allows the unsaved answers in SecureStore (user), and a test keeps them under its 2 KB.
+
+### 2026-12-26 — feat(home): no membership card on Home
+
+- **Type:** feat
+- **Summary:** Home no longer shows the membership card. The card now leaves with the plan page.
+- **Areas:** `src/features/home/**`, `src/features/gym/components/{CardPage,CardPlace}.tsx`, `src/features/onboarding/components/PlanPage.tsx`
+- **Architecture impact:** None.
+- **Decisions & assumptions:** Removed by the user. Check-in only opens Home for a gym member, until checking in is designed.
+- **Verification:** format, lint, types and tests ✅ (642) · Android emulator: Home, and the slide from the plan filmed ✅ · Check-in as a gym member, iOS and a real phone ⚠️ not run
+- **Release impact:** JS only.
+- **Follow-ups:** The content of Home, and what Check-in does for members.
+
+### 2026-12-26 — docs(rules): profile endpoint and Query cache
+
+- **Type:** docs
+- **Summary:** `security-auth.md` names `/me/profile`, and `ai-development.md` allows personal data in the Query cache, in memory only.
+- **Areas:** `.claude/rules/{security-auth,ai-development}.md`
+- **Architecture impact:** None. The rules now match the code.
+- **Decisions & assumptions:** Approved by the user.
+- **Verification:** `prettier --check` on the three files ✅
+- **Release impact:** None.
+- **Follow-ups:** None.
+
+### 2026-12-26 — feat(profile): setup answers in the backend
+
+- **Type:** feat, refactor, test
+- **Summary:** The 13 answers are loaded from and saved to `dolphin-backend`. "Continue" never waits: a queue saves in the background, keeps unsaved answers on the phone, and asks a refused answer again. The app starts on Home, on the first open question or on the gym page.
+- **Areas:** `src/features/profile/**` (new), `src/features/onboarding/**`, `src/features/auth/{navigation.ts,hooks,screens}`, `src/app/{_layout,index}.tsx`, `src/app/(app)/_layout.tsx`, `test/navigation.test.tsx`
+- **Architecture impact:** Answer types and the order of the questions moved from `onboarding` to `profile`, or `auth → onboarding → gym → auth` would be a cycle. `ProfileAnswersProvider` is replaced by `ProfileProvider` at the root.
+- **Decisions & assumptions:** Approved by the user: the sign-in button stays busy until the profile is there, a refused question opens at the next "Continue", unsaved answers don't block "Go to Home", the texts for 30 and 200 kg, "None picked" for empty health. Own choice: a refusal after setup opens its question from the tabs.
+- **Fixed afterwards:** an email link that opens in a browser showed an error, because `ProfileProvider` couldn't be drawn on the server.
+- **Verification:** format, lint, types and tests ✅ (642) · Android emulator with the current backend code, its own database and production JavaScript: whole setup, resume halfway, offline and back, killed with unsaved answers, retry from the background, goal back and forth, 30 kg, a change from another login, two users ✅ · a refused answer, 429 and a profile that doesn't load only in tests · afterwards the imports, the queue and the form hooks were tidied to follow the rules, checked with tests only · iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only. Needs a backend with `/me/profile` and its migration: without it nobody gets past the opening screen.
+- **Follow-ups:** The Profile page.
 
 ### 2026-12-26 — chore(deps): current Expo SDK 58 packages
 

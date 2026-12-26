@@ -11,7 +11,7 @@ import { QuestionPage } from '../components/QuestionPage';
 import { Wheel } from '../components/Wheel';
 import { WheelBand } from '../components/WheelBand';
 import { FIRST_SHOWN_BIRTH_DATE, MAX_AGE_YEARS, MIN_AGE_YEARS } from '../constants';
-import { useProfileAnswers } from '../hooks/useProfileAnswers';
+import { useQuestionAnswers } from '../hooks/useQuestionAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
 import {
@@ -24,6 +24,7 @@ import {
   countDaysInMonth,
   fromPlainDate,
   withExistingDay,
+  withYearOnWheel,
 } from '../services/birthDate.service';
 
 /** Always 31, so the wheel keeps its length. It turns back from a day the month doesn't have. */
@@ -35,12 +36,14 @@ export function BirthDateQuestion(): ReactElement {
   const { t } = useTranslation(['onboarding']);
   const { plainDate, monthNames } = useFormatters();
   const [months] = useState(monthNames);
-  const { answers } = useProfileAnswers();
+  const answers = useQuestionAnswers();
   const [lastYear] = useState(() => new Date().getFullYear() - MIN_AGE_YEARS);
   const form = useForm<BirthDateStepFormInput, unknown, BirthDateStepFormValues>({
     resolver: zodResolver(birthDateStepFormSchema),
     defaultValues: {
-      birthDate: answers.birthDate ? fromPlainDate(answers.birthDate) : FIRST_SHOWN_BIRTH_DATE,
+      birthDate: answers.birthDate
+        ? withYearOnWheel(fromPlainDate(answers.birthDate), lastYear)
+        : FIRST_SHOWN_BIRTH_DATE,
     },
   });
   const { field, fieldState } = useController({ control: form.control, name: 'birthDate' });
@@ -62,6 +65,7 @@ export function BirthDateQuestion(): ReactElement {
 
   useQuestionForm({
     form,
+    field: 'birthDate',
     schema: birthDateStepFormSchema,
     toAnswers: ({ birthDate }) => ({ birthDate }),
     toLabel: ({ birthDate }) => plainDate(birthDate),

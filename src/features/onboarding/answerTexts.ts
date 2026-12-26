@@ -1,11 +1,4 @@
-import type {
-  Activity,
-  Experience,
-  Goal,
-  HealthAnswer,
-  Interest,
-  Sex,
-} from './schemas/profileSetup.schema';
+import type { Activity, Experience, Goal, HealthAnswer, Interest, Sex } from '@/features/profile';
 import type { TextKey } from './types/text.types';
 
 export const GOAL_TITLE_KEY = {

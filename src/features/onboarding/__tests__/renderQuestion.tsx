@@ -9,12 +9,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSessionStore } from '@/core/auth';
 import { secureStorage } from '@/core/storage/secure';
+import { apiClient } from '@/core/api';
+import { AppError } from '@/core/errors';
 import { MembershipCardProvider } from '@/features/gym';
+import { type ProfileAnswers, ProfileProvider, useProfileLoading } from '@/features/profile';
 
-import { ProfileAnswersProvider } from '../components/ProfileAnswersProvider';
 import { useCardHolder } from '../hooks/useCardHolder';
-import type { ProfileAnswers } from '../schemas/profileSetup.schema';
 import { ProfileSetupScreen } from '../screens/ProfileSetupScreen';
+
+import type { z } from 'zod';
 import type { ProfilePage } from '../steps';
 
 // Jest's stand-in for the text field doesn't have it.
@@ -28,11 +31,52 @@ const METRICS = {
 export const USER_ID = 'user-1';
 
 const stored = new Map<string, string>();
+/** The profile as the backend sends it, before the first answer. */
+const EMPTY_REPLY = {
+  email: 'maya@example.com',
+  name: null,
+  goal: null,
+  birthDate: null,
+  sex: null,
+  heightCm: null,
+  weightKg: null,
+  targetWeightKg: null,
+  weeklyPaceKg: null,
+  experience: null,
+  trainingDays: null,
+  workoutMinutes: null,
+  activity: null,
+  interests: null,
+  health: null,
+  isComplete: false,
+  updatedAt: null,
+};
+type Body = Record<string, unknown>;
+
+const checkReply = (options: unknown, reply: unknown) =>
+  (options as { schema: z.ZodType }).schema.parse(reply) as never;
+
+/** What the backend does with a save. Without a connection, unless a test says otherwise. */
+export const mockSave = jest.fn<Promise<Body | void>, [Body]>();
+const rejectOffline = async () => {
+  throw new AppError('NETWORK', 'Test');
+};
+/** Accepts every answer, like the backend. */
+export function acceptSaves(saved: Body = {}): void {
+  let profile: Body = { ...EMPTY_REPLY, ...saved };
+  mockSave.mockImplementation(async (body) => (profile = { ...profile, ...body }));
+}
+
 /** What is on the phone right now. */
 export const readStored = (): { userId: string; answers: ProfileAnswers } =>
   JSON.parse(stored.get('profile_answers') ?? 'null');
 
 type SetupProps = { firstPage: ProfilePage; gymRecordName: string | null };
+
+/** The app draws no page before the profile is loaded either. */
+function WhenReady({ children }: { children: ReactElement }): ReactElement | null {
+  return useProfileLoading().status === 'ready' ? children : null;
+}
 
 function Setup({ firstPage, gymRecordName }: SetupProps): ReactElement {
   const [page, setPage] = useState(firstPage);
@@ -50,6 +94,8 @@ function Setup({ firstPage, gymRecordName }: SetupProps): ReactElement {
 type Options = {
   answers?: ProfileAnswers;
   gymRecordName?: string | null;
+  /** What the backend has already, in its own words. */
+  saved?: Body;
   /** Whose answers are on the phone. */
   storedFor?: string;
 };
@@ -60,13 +106,26 @@ type Options = {
  */
 export async function renderQuestion(
   firstPage: ProfilePage,
-  { answers = {}, gymRecordName = null, storedFor = USER_ID }: Options = {},
+  { answers = {}, gymRecordName = null, saved = {}, storedFor = USER_ID }: Options = {},
 ): Promise<void> {
   jest.mocked(router.navigate).mockClear();
   jest.mocked(router.setParams).mockClear();
   stored.clear();
   stored.set('profile_answers', JSON.stringify({ userId: storedFor, answers }));
+  if (!mockSave.getMockImplementation()) mockSave.mockImplementation(rejectOffline);
+  jest
+    .spyOn(apiClient, 'get')
+    .mockImplementation(async (...args: unknown[]) =>
+      checkReply(args[1], { ...EMPTY_REPLY, ...saved }),
+    );
+  jest.spyOn(apiClient, 'patch').mockImplementation(async (...args: unknown[]) =>
+    // As JSON, because that drops what is undefined.
+    checkReply(args[2], await mockSave(JSON.parse(JSON.stringify(args[1])))),
+  );
   jest.spyOn(secureStorage, 'get').mockImplementation(async (key) => stored.get(key) ?? null);
+  jest.spyOn(secureStorage, 'remove').mockImplementation(async (key) => {
+    stored.delete(key);
+  });
   jest.spyOn(secureStorage, 'set').mockImplementation(async (key, value) => {
     stored.set(key, value);
   });
@@ -79,11 +138,13 @@ export async function renderQuestion(
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}
       >
-        <ProfileAnswersProvider>
+        <ProfileProvider>
           <GestureHandlerRootView>
-            <Setup firstPage={firstPage} gymRecordName={gymRecordName} />
+            <WhenReady>
+              <Setup firstPage={firstPage} gymRecordName={gymRecordName} />
+            </WhenReady>
           </GestureHandlerRootView>
-        </ProfileAnswersProvider>
+        </ProfileProvider>
       </QueryClientProvider>
     </SafeAreaProvider>,
   );

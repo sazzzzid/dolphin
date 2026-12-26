@@ -1,4 +1,4 @@
-import type { HealthAnswer } from '../schemas/profileSetup.schema';
+import type { HealthAnswer } from '@/features/profile';
 
 /** Adds an answer, or takes it away again. */
 export function toggle<Answer>(answers: readonly Answer[], answer: Answer): Answer[] {

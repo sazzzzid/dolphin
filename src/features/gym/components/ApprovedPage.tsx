@@ -1,7 +1,6 @@
 import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
 import { View } from 'react-native';
 
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { Keyframe, useReducedMotion } from 'react-native-reanimated';
 
@@ -11,12 +10,14 @@ import { useAnnounce } from '@/shared/hooks';
 import { motion } from '@/shared/theme';
 import { EASE_OUT } from '@/shared/theme/motion';
 
+import { useAfterGym } from '../hooks/useAfterGym';
 import { CELEBRATION_MS } from '../hooks/useCelebration';
 import { useCardWidth } from '../hooks/useCardWidth';
 import { useMembershipCard } from '../hooks/useMembershipCard';
 import { toCardLabel } from '../services/joinRequest.service';
-import type { JoinRequest } from '../types/joinRequest.types';
 import { CardPage } from './CardPage';
+
+import type { JoinRequest } from '../types/joinRequest.types';
 
 /** Comes up when the stamp has hit the card. */
 const HEADLINE_IN = new Keyframe({
@@ -34,7 +35,10 @@ export function ApprovedPage({ request }: { request: JoinRequest }): ReactElemen
   const [isNews] = useState(isJustApproved && !cardMotion.hasStamped);
   const isMotionReduced = useReducedMotion();
   const { result: cardWidth } = useCardWidth();
-  const message = t('approved.message', { gymName: request.gymName });
+  const { isSetUp, goOn } = useAfterGym();
+  const message = t(isSetUp ? 'approved.messageSetUp' : 'approved.message', {
+    gymName: request.gymName,
+  });
 
   useAnnounce(t('approved.announcement', { message }));
 
@@ -51,10 +55,8 @@ export function ApprovedPage({ request }: { request: JoinRequest }): ReactElemen
       footer={
         <View className="px-4 pb-2 pt-3">
           <Button
-            title={t('approved.setUpProfile')}
-            onPress={() =>
-              router.navigate({ pathname: '/profile-setup/[step]', params: { step: 'name' } })
-            }
+            title={isSetUp ? t('approved.goHome') : t('approved.setUpProfile')}
+            onPress={goOn}
           />
         </View>
       }

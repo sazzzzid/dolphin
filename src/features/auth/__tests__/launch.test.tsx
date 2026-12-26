@@ -1,13 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { startSession } from '@/core/auth';
-
 import { LaunchProblemScreen } from '../screens/LaunchProblemScreen';
 import { OpeningScreen } from '../screens/OpeningScreen';
 
 jest.mock('expo-router', () => ({ router: {} }));
-jest.mock('@/core/auth', () => ({ startSession: jest.fn() }));
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 393, height: 852 },
@@ -28,13 +25,13 @@ it.each([
   ['offline', 'You’re offline', 'Retry'],
   ['failed', 'We couldn’t open the app', 'Try again'],
 ] as const)('%s: explains it and tries again', async (problem, title, button) => {
+  const onRetry = jest.fn();
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
-      <LaunchProblemScreen problem={problem} />
+      <LaunchProblemScreen problem={problem} onRetry={onRetry} />
     </SafeAreaProvider>,
   );
   expect(screen.getByText(title)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: button }));
-  expect(startSession).toHaveBeenCalledTimes(1);
-  jest.mocked(startSession).mockClear();
+  expect(onRetry).toHaveBeenCalledTimes(1);
 });

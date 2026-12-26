@@ -7,7 +7,7 @@
   },
   "checkIn": {
     "title": "Check-in",
-    "memberHint": "Shows your membership card",
+    "memberHint": "Opens Home",
     "guestHint": "Opens “Join your gym”"
   },
   "header": {

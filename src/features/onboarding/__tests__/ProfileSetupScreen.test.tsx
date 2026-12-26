@@ -1,8 +1,9 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
-import type { ProfileAnswers } from '../schemas/profileSetup.schema';
 import { readStored, renderQuestion, USER_ID } from './renderQuestion';
+
+import type { ProfileAnswers } from '@/features/profile';
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), setParams: jest.fn() },
@@ -246,7 +247,7 @@ describe('health', () => {
   it('can be left empty', async () => {
     await renderQuestion('health');
     await pressContinue();
-    expect(await screen.findByRole('button', { name: 'Health: Not set' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Health: None picked' })).toBeOnTheScreen();
   });
 });
 

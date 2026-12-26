@@ -7,12 +7,19 @@ import { View } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
-import { resumeSession, startSession, useSessionStore } from '@/core/auth';
-import { LaunchProblemScreen, MIN_OPENING_MS, OpeningScreen, useRouteGuard } from '@/features/auth';
-import { AppProviders } from '@/providers';
+import { resumeSession, type SessionState, startSession, useSessionStore } from '@/core/auth';
 import { SLIDING_PAGES, STILL_PAGES } from '@/shared/constants/navigation';
 import { useAppActive } from '@/shared/hooks';
 import { motion } from '@/shared/theme';
+import {
+  LaunchProblemScreen,
+  MIN_OPENING_MS,
+  OpeningScreen,
+  useLogout,
+  useRouteGuard,
+} from '@/features/auth';
+import { type ProfileLoading, ProfileProvider, useProfileLoading } from '@/features/profile';
+import { AppProviders } from '@/providers';
 
 void SplashScreen.preventAutoHideAsync();
 // Short, because the opening screen under it looks the same.
@@ -49,19 +56,38 @@ function Navigator({ isSignedIn, isAnimated }: NavigatorProps): ReactElement {
   );
 }
 
+/** Why the app can't open: the login couldn't be checked, or the profile didn't load. */
+function getProblem(
+  login: SessionState['status'],
+  profile: ProfileLoading['status'],
+): 'offline' | 'failed' | null {
+  if (login === 'offline' || login === 'failed') return login;
+  return profile === 'offline' || profile === 'failed' ? profile : null;
+}
+
 function Root(): ReactElement {
   const status = useSessionStore((state) => state.status);
+  const { status: profileStatus, reload: reloadProfile } = useProfileLoading();
+  const { mutate: signOut, isPending: isSigningOut } = useLogout();
   const pathname = usePathname();
   const [hasSeenLoader, setHasSeenLoader] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [isReopening, setIsReopening] = useState(false);
   const [isAnimated, setIsAnimated] = useState(false);
-  const isOpening = !hasSeenLoader || status === 'starting' || status === 'restoring';
-  const hasProblem = !isOpening && (status === 'offline' || status === 'failed');
+  /** A page is on screen, and not only the logo or a problem. */
+  const [hasPage, setHasPage] = useState(false);
+  const isSignedIn = status === 'signedIn';
+  const isCheckingLogin = status === 'starting' || status === 'restoring';
+  // After signing in, the sign-in page stays and waits with a busy button instead.
+  const isLoadingProfile = profileStatus === 'loading' && !hasPage;
+  const isOpening = !hasSeenLoader || isCheckingLogin || isLoadingProfile;
+  const problem = isOpening ? null : getProblem(status, profileStatus);
+  const hasProblem = problem !== null;
   const hasFirstScreen = !isOpening && (hasProblem || pathname !== START_PATH);
 
   // Later the app may pass through the start route again, and then the logo must not come back.
   if (hasFirstScreen && !hasOpened) setHasOpened(true);
+  if (hasFirstScreen && hasPage === hasProblem) setHasPage(!hasProblem);
   // A retry starts over, so the logo covers the empty start route again.
   if (isOpening && hasOpened) {
     setHasOpened(false);
@@ -92,9 +118,17 @@ function Root(): ReactElement {
 
   return (
     <View className="flex-1">
-      {hasProblem ? <LaunchProblemScreen problem={status} /> : null}
+      {problem ? (
+        <LaunchProblemScreen
+          problem={problem}
+          onRetry={isSignedIn ? reloadProfile : () => void startSession()}
+          // Or someone whose profile never loads could not even change the account.
+          onSignOut={isSignedIn ? () => signOut() : undefined}
+          isSigningOut={isSigningOut}
+        />
+      ) : null}
       {isOpening || hasProblem ? null : (
-        <Navigator isSignedIn={status === 'signedIn'} isAnimated={isAnimated} />
+        <Navigator isSignedIn={profileStatus === 'ready'} isAnimated={isAnimated} />
       )}
       {isOpening || !hasOpened ? (
         <OpeningScreen fadesIn={isReopening} onLogoReady={() => SplashScreen.hide()} />
@@ -106,7 +140,9 @@ function Root(): ReactElement {
 export default function RootLayout(): ReactElement {
   return (
     <AppProviders>
-      <Root />
+      <ProfileProvider>
+        <Root />
+      </ProfileProvider>
     </AppProviders>
   );
 }

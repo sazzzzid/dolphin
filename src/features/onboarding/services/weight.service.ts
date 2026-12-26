@@ -5,7 +5,8 @@ import {
   MIN_WEIGHT_KG,
   WEIGHT_SCALE,
 } from '../constants';
-import type { Goal } from '../schemas/profileSetup.schema';
+
+import type { Goal } from '@/features/profile';
 import type { Translate } from '../types/text.types';
 
 const DAYS_PER_WEEK = 7;
@@ -53,6 +54,11 @@ export function toWeightLine(weightKg: number | null, isTyping: boolean): number
 export function getFirstTarget(goal: Goal, weightKg: number): number {
   const change = goal === 'loseFat' ? -FIRST_SHOWN_WEIGHT_CHANGE_KG : FIRST_SHOWN_WEIGHT_CHANGE_KG;
   return clamp(toNearestHalf(weightKg + change), MIN_WEIGHT_KG, MAX_WEIGHT_KG);
+}
+
+/** `false` at the lowest weight for losing fat, and at the highest one for building muscle. */
+export function hasPossibleTarget(goal: Goal, weightKg: number): boolean {
+  return goal === 'loseFat' ? weightKg > MIN_WEIGHT_KG : weightKg < MAX_WEIGHT_KG;
 }
 
 export type WeightPlan = { changeKg: number; weeks: number; date: Date };
