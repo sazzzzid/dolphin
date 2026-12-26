@@ -3,8 +3,7 @@ import { View } from 'react-native';
 
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { ChartLine, Dumbbell, House, type LucideIcon, ShoppingBag } from 'lucide-react-native';
-
-import { SafeAreaView } from '@/shared/theme/interop';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CheckInButton } from './CheckInButton';
 import { TabButton } from './TabButton';
@@ -19,6 +18,7 @@ const TAB: Record<string, { icon: LucideIcon; title: string }> = {
 
 /** The bottom of every tab: two tabs, the raised Check-in button, and two more tabs. */
 export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps): ReactElement {
+  const { bottom } = useSafeAreaInsets();
   const middle = state.routes.length / 2;
 
   const open = (route: (typeof state.routes)[number], isSelected: boolean) => {
@@ -34,7 +34,7 @@ export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps):
     // Reaches over the page above. Android ignores touches outside of a parent, so the raised part
     // of the button has to lie inside this one.
     <View pointerEvents="box-none" className="-mt-8 pt-8">
-      <SafeAreaView edges={['bottom']} className="border-t border-border bg-background">
+      <View style={{ paddingBottom: bottom }} className="border-t border-border bg-background">
         <View accessibilityRole="tablist" className="flex-row pb-2">
           {state.routes.map((route, index) => {
             const tab = TAB[route.name];
@@ -52,7 +52,7 @@ export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps):
             );
           })}
         </View>
-      </SafeAreaView>
+      </View>
       <View pointerEvents="box-none" className="absolute inset-x-0 top-0 items-center">
         <CheckInButton />
       </View>

@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { BicepsFlexed, Dumbbell, Flame, HeartPulse, Smile } from 'lucide-react-native';
 import { useController, useForm } from 'react-hook-form';
 
+import { GOAL_TITLE } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -20,11 +21,11 @@ import { QuestionPage } from '../components/QuestionPage';
 
 const QUESTION = 'What’s your main goal?';
 const GOAL_OPTION: Record<Goal, Option> = {
-  loseFat: { title: 'Lose fat', icon: Flame, move: 'flicker' },
-  buildMuscle: { title: 'Build muscle', icon: Dumbbell, move: 'lift' },
-  getStronger: { title: 'Get stronger', icon: BicepsFlexed, move: 'flex' },
-  improveStamina: { title: 'Improve stamina', icon: HeartPulse, move: 'beat' },
-  stayFit: { title: 'Stay fit', icon: Smile, move: 'swing' },
+  loseFat: { title: GOAL_TITLE.loseFat, icon: Flame, move: 'flicker' },
+  buildMuscle: { title: GOAL_TITLE.buildMuscle, icon: Dumbbell, move: 'lift' },
+  getStronger: { title: GOAL_TITLE.getStronger, icon: BicepsFlexed, move: 'flex' },
+  improveStamina: { title: GOAL_TITLE.improveStamina, icon: HeartPulse, move: 'beat' },
+  stayFit: { title: GOAL_TITLE.stayFit, icon: Smile, move: 'swing' },
 };
 
 export function GoalQuestion(): ReactElement {
@@ -41,7 +42,7 @@ export function GoalQuestion(): ReactElement {
     form,
     schema: goalStepFormSchema,
     toAnswers: ({ goal }) => ({ goal }),
-    toLabel: ({ goal }) => GOAL_OPTION[goal].title,
+    toLabel: ({ goal }) => GOAL_TITLE[goal],
   });
 
   return (

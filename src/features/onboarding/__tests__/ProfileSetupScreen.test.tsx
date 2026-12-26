@@ -1,11 +1,13 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
+import type { ProfileAnswers } from '../schemas/profileSetup.schema';
 import { readStored, renderQuestion, USER_ID } from './renderQuestion';
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), setParams: jest.fn() },
   useIsFocused: () => true,
+  useNavigationContainerRef: () => ({ getRootState: () => undefined }),
 }));
 
 const TAP_PAUSE_MS = 400;
@@ -63,7 +65,7 @@ it('leads through all 13 questions, and keeps every answer on the phone', async 
   await header('Any injuries or health conditions?');
   await press('Knee', 'checkbox');
   await pressContinue();
-  await waitFor(() => expect(router.navigate).toHaveBeenCalledWith('/home'));
+  expect(await header('Check your details')).toBeOnTheScreen();
 
   await waitFor(() =>
     expect(readStored()).toEqual({
@@ -244,6 +246,100 @@ describe('health', () => {
   it('can be left empty', async () => {
     await renderQuestion('health');
     await pressContinue();
-    await waitFor(() => expect(router.navigate).toHaveBeenCalledWith('/home'));
+    expect(await screen.findByRole('button', { name: 'Health: Not set' })).toBeOnTheScreen();
+  });
+});
+
+describe('checking the details', () => {
+  const ALL: ProfileAnswers = {
+    name: 'Maya Rao',
+    goal: 'loseFat',
+    birthDate: '1998-03-14',
+    sex: 'female',
+    heightCm: 172,
+    weightKg: 72.5,
+    targetWeightKg: 67,
+    weeklyPaceKg: 0.5,
+    experience: 'beginner',
+    trainingDays: 4,
+    workoutMinutes: 60,
+    activity: 'sitting',
+    interests: ['yoga', 'boxing'],
+    health: ['knee'],
+  };
+  const pressSeePlan = async () => {
+    nowMs += TAP_PAUSE_MS;
+    await press('See my plan');
+  };
+
+  it('lists every answer', async () => {
+    await renderQuestion('details', { answers: ALL });
+    [
+      'Name: Maya Rao',
+      'Main goal: Lose fat',
+      'Date of birth: 14 Mar 1998',
+      'Sex: Female',
+      'Height: 172 cm',
+      'Weight now: 72.5 kg',
+      'Target weight: 67.0 kg',
+      'Experience: Beginner',
+      'Training days: 4 days',
+      'Workout length: 60 min',
+      'Daily activity: Mostly sitting',
+      'Interests: 2 picked',
+      'Health: Knee',
+    ].forEach((name) => expect(screen.getByRole('button', { name })).toBeOnTheScreen());
+  });
+
+  it('has no target for a goal without one', async () => {
+    await renderQuestion('details', { answers: { ...ALL, goal: 'stayFit' } });
+    expect(screen.queryByText('Target weight')).toBeNull();
+  });
+
+  it.each(['Continue', 'Back'])('opens a question, and %s returns to the list', async (button) => {
+    await renderQuestion('details', { answers: ALL });
+    await press('Training days: 4 days');
+    await header('How many days a week can you train?');
+    await press('6 days', 'radio');
+    nowMs += TAP_PAUSE_MS;
+    await press(button);
+    expect(await screen.findByRole('button', { name: 'Training days: 6 days' })).toBeOnTheScreen();
+  });
+
+  it('asks for a new target when the goal changes', async () => {
+    await renderQuestion('details', { answers: ALL });
+    await press('Main goal: Lose fat');
+    await header(/main goal/);
+    await press('Build muscle', 'radio');
+    await pressContinue();
+    await header('Set your target');
+    await pressContinue();
+    expect(await screen.findByRole('button', { name: 'Target weight: 77.5 kg' })).toBeOnTheScreen();
+  });
+
+  it('asks for a missing answer before the plan', async () => {
+    await renderQuestion('details', { answers: { ...ALL, sex: undefined } });
+    await pressSeePlan();
+    expect(await header('What’s your sex?')).toBeOnTheScreen();
+  });
+
+  it('leads to the plan, and then to Home', async () => {
+    await renderQuestion('details', { answers: ALL });
+    await pressSeePlan();
+    expect(
+      await screen.findByRole('header', { name: 'Your plan is ready, Maya' }, { timeout: 3000 }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('4 × 60 days × minutes. Lose fat, beginner level'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^67\.0 kg by .+\. 0\.5 kg a week$/)).toBeOnTheScreen();
+
+    await press('Go to Home');
+    expect(router.navigate).toHaveBeenCalledWith('/home');
+  });
+
+  it('shows no target weight in the plan for a goal without one', async () => {
+    await renderQuestion('plan', { answers: { ...ALL, goal: 'stayFit' } });
+    expect(screen.queryByText(/^kg by/)).toBeNull();
   });
 });

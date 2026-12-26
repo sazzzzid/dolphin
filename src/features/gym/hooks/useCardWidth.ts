@@ -14,6 +14,8 @@ const CODES_PAGE_HEIGHT = 428;
 const ROOMY_HEIGHT = 700;
 
 type CardWidths = {
+  /** With some space on both sides. */
+  normal: number;
   codes: number;
   waiting: number;
   result: number;
@@ -21,7 +23,7 @@ type CardWidths = {
   isRoomy: boolean;
 };
 
-/** How wide the card is on each page of joining a gym. */
+/** How wide the card is on each page. */
 export function useCardWidth(): CardWidths {
   const { width, height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
@@ -32,6 +34,7 @@ export function useCardWidth(): CardWidths {
   const fitting = ((heightLeft - CODES_PAGE_HEIGHT) * CARD_WIDTH) / CARD_HEIGHT;
 
   return {
+    normal,
     codes: isRoomy ? normal : Math.min(normal, Math.max(MIN_WIDTH, fitting)),
     waiting: normal * 0.9,
     result,

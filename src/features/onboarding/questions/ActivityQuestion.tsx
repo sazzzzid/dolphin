@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Footprints, HardHat, Laptop } from 'lucide-react-native';
 import { useController, useForm } from 'react-hook-form';
 
+import { ACTIVITY_TITLE } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -19,19 +20,19 @@ import { QuestionPage } from '../components/QuestionPage';
 
 const ACTIVITY_OPTION: Record<Activity, Option> = {
   sitting: {
-    title: 'Mostly sitting',
+    title: ACTIVITY_TITLE.sitting,
     description: 'Desk job, studying or driving',
     icon: Laptop,
     move: 'beat',
   },
   onFeet: {
-    title: 'On my feet',
+    title: ACTIVITY_TITLE.onFeet,
     description: 'Shop work, teaching or lots of walking',
     icon: Footprints,
     move: 'lift',
   },
   veryActive: {
-    title: 'Very active',
+    title: ACTIVITY_TITLE.veryActive,
     description: 'Building, farming or lifting at work',
     icon: HardHat,
     move: 'swing',
@@ -51,7 +52,7 @@ export function ActivityQuestion(): ReactElement {
     form,
     schema: activityStepFormSchema,
     toAnswers: ({ activity }) => ({ activity }),
-    toLabel: ({ activity }) => ACTIVITY_OPTION[activity].title,
+    toLabel: ({ activity }) => ACTIVITY_TITLE[activity],
   });
 
   return (

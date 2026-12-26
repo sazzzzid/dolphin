@@ -3,11 +3,11 @@ import { Pressable, View } from 'react-native';
 
 import { router } from 'expo-router';
 import { Bell, Flame, UserRound } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/shared/components/ui';
 import { useAppActive, useFocusRing } from '@/shared/hooks';
 import { useTheme } from '@/shared/theme';
-import { SafeAreaView } from '@/shared/theme/interop';
 import { formatDayAndDate } from '@/shared/utils';
 import { useFirstName } from '@/features/onboarding';
 
@@ -17,6 +17,7 @@ const STREAK_DAYS = 0;
 /** The top of every tab. */
 export function AppHeader(): ReactElement {
   const { colors } = useTheme();
+  const { top } = useSafeAreaInsets();
   const firstName = useFirstName();
   const profileFocusRing = useFocusRing();
   const [today, setToday] = useState(() => new Date());
@@ -25,7 +26,8 @@ export function AppHeader(): ReactElement {
   useAppActive(() => setToday(new Date()));
 
   return (
-    <SafeAreaView edges={['top']} className="bg-background">
+    // Not `SafeAreaView`: its space is added a few frames late, and the page under it would jump.
+    <View style={{ paddingTop: top }} className="bg-background">
       <View className="min-h-16 flex-row items-center px-4 py-2">
         <View className="flex-1 pe-2">
           <Text variant="bodySm" className="text-foreground-secondary">
@@ -70,6 +72,6 @@ export function AppHeader(): ReactElement {
           </View>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }

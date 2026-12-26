@@ -11,6 +11,8 @@ type CardPlaceOptions = {
   scrolledBy?: SharedValue<number>;
   /** The page where codes are typed, or already have been sent. */
   showsDraft: boolean;
+  /** Not for a page of a flow, where the card goes on to the next page. */
+  leavesAtOnce?: boolean;
 };
 
 type CardPlaceProps = {
@@ -19,7 +21,11 @@ type CardPlaceProps = {
 };
 
 /** Brings the membership card to a view of the open page, and lets it go when the page closes. */
-export function useCardPlace({ scrolledBy, showsDraft }: CardPlaceOptions): CardPlaceProps {
+export function useCardPlace({
+  scrolledBy,
+  showsDraft,
+  leavesAtOnce = false,
+}: CardPlaceOptions): CardPlaceProps {
   const { host, motion, setShowsDraft } = useMembershipCard();
   const isFocused = useIsFocused();
   const place = useRef<ComponentRef<typeof View>>(null);
@@ -35,7 +41,7 @@ export function useCardPlace({ scrolledBy, showsDraft }: CardPlaceOptions): Card
     setShowsDraft(showsDraft);
     moveCardHere();
   });
-  const hideCard = useEffectEvent(motion.leave);
+  const hideCard = useEffectEvent(() => motion.leave(leavesAtOnce));
 
   useEffect(() => {
     if (!isFocused) return undefined;

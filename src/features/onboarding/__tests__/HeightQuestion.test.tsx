@@ -8,6 +8,7 @@ import { mockSetSelection, renderQuestion } from './renderQuestion';
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), setParams: jest.fn() },
   useIsFocused: () => true,
+  useNavigationContainerRef: () => ({ getRootState: () => undefined }),
 }));
 
 const ERROR = /^Enter a height from 120 to 220 cm/;

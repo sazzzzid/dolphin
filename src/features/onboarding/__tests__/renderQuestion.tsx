@@ -15,7 +15,7 @@ import { ProfileAnswersProvider } from '../components/ProfileAnswersProvider';
 import { useCardHolder } from '../hooks/useCardHolder';
 import type { ProfileAnswers } from '../schemas/profileSetup.schema';
 import { ProfileSetupScreen } from '../screens/ProfileSetupScreen';
-import type { ProfileStep } from '../steps';
+import type { ProfilePage } from '../steps';
 
 // Jest's stand-in for the text field doesn't have it.
 export const mockSetSelection = jest.fn();
@@ -32,17 +32,17 @@ const stored = new Map<string, string>();
 export const readStored = (): { userId: string; answers: ProfileAnswers } =>
   JSON.parse(stored.get('profile_answers') ?? 'null');
 
-type SetupProps = { firstStep: ProfileStep; gymRecordName: string | null };
+type SetupProps = { firstPage: ProfilePage; gymRecordName: string | null };
 
-function Setup({ firstStep, gymRecordName }: SetupProps): ReactElement {
-  const [step, setStep] = useState(firstStep);
+function Setup({ firstPage, gymRecordName }: SetupProps): ReactElement {
+  const [page, setPage] = useState(firstPage);
   jest.mocked(router.setParams).mockImplementation((params) => {
-    setStep((params as { step: ProfileStep }).step);
+    setPage((params as { step: ProfilePage }).step);
   });
 
   return (
     <MembershipCardProvider holder={useCardHolder()}>
-      <ProfileSetupScreen step={step} gymRecordName={gymRecordName} />
+      <ProfileSetupScreen page={page} gymRecordName={gymRecordName} />
     </MembershipCardProvider>
   );
 }
@@ -56,10 +56,10 @@ type Options = {
 
 /**
  * Opens profile setup on one question. The test file has to mock `expo-router` with
- * `router.navigate`, `router.setParams` and `useIsFocused`.
+ * `router.navigate`, `router.setParams`, `useIsFocused` and `useNavigationContainerRef`.
  */
 export async function renderQuestion(
-  firstStep: ProfileStep,
+  firstPage: ProfilePage,
   { answers = {}, gymRecordName = null, storedFor = USER_ID }: Options = {},
 ): Promise<void> {
   jest.mocked(router.navigate).mockClear();
@@ -81,7 +81,7 @@ export async function renderQuestion(
       >
         <ProfileAnswersProvider>
           <GestureHandlerRootView>
-            <Setup firstStep={firstStep} gymRecordName={gymRecordName} />
+            <Setup firstPage={firstPage} gymRecordName={gymRecordName} />
           </GestureHandlerRootView>
         </ProfileAnswersProvider>
       </QueryClientProvider>

@@ -15,6 +15,8 @@ type CardPageProps = {
   cardWidth: number;
   /** What the card shows, for screen readers. Left out when `cardFields` already say it. */
   cardLabel?: string;
+  /** Codes that were never sent are only shown on the pages for joining a gym. */
+  showsDraft?: boolean;
   /** Lie over the card, such as the fields to type the codes. */
   cardFields?: ReactNode;
   /** Brings what is under the card into view, if it isn't already. Only matters on a small phone. */
@@ -29,6 +31,7 @@ export function CardPage({
   header,
   cardWidth,
   cardLabel,
+  showsDraft = true,
   cardFields,
   isEndNeeded = false,
   children,
@@ -38,7 +41,7 @@ export function CardPage({
   const insets = useSafeAreaInsets();
   const scrollView = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const scrolledBy = useSharedValue(0);
-  const place = useCardPlace({ scrolledBy, showsDraft: true });
+  const place = useCardPlace({ scrolledBy, showsDraft });
   const cardScroll = motion.values.scroll;
 
   const handleScroll = useAnimatedScrollHandler((event) => {

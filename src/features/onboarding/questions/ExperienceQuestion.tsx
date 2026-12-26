@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Sprout, TrendingUp, Trophy } from 'lucide-react-native';
 import { useController, useForm } from 'react-hook-form';
 
+import { EXPERIENCE_TITLE } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -19,19 +20,19 @@ import { QuestionPage } from '../components/QuestionPage';
 
 const EXPERIENCE_OPTION: Record<Experience, Option> = {
   beginner: {
-    title: 'Beginner',
+    title: EXPERIENCE_TITLE.beginner,
     description: 'New to the gym, or less than 6 months',
     icon: Sprout,
     move: 'flex',
   },
   intermediate: {
-    title: 'Intermediate',
+    title: EXPERIENCE_TITLE.intermediate,
     description: 'Training regularly for 6 months to 2 years',
     icon: TrendingUp,
     move: 'lift',
   },
   advanced: {
-    title: 'Advanced',
+    title: EXPERIENCE_TITLE.advanced,
     description: 'Training regularly for over 2 years',
     icon: Trophy,
     move: 'swing',
@@ -51,7 +52,7 @@ export function ExperienceQuestion(): ReactElement {
     form,
     schema: experienceStepFormSchema,
     toAnswers: ({ experience }) => ({ experience }),
-    toLabel: ({ experience }) => EXPERIENCE_OPTION[experience].title,
+    toLabel: ({ experience }) => EXPERIENCE_TITLE[experience],
   });
 
   return (

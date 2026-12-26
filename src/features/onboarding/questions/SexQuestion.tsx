@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
 
+import { SEX_TITLE } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import { useRevealError } from '../hooks/useRevealError';
@@ -17,9 +18,9 @@ import { type Option, OptionList } from '../components/OptionList';
 import { QuestionPage } from '../components/QuestionPage';
 
 const SEX_OPTION: Record<Sex, Option> = {
-  female: { title: 'Female' },
-  male: { title: 'Male' },
-  preferNotToSay: { title: 'Prefer not to say' },
+  female: { title: SEX_TITLE.female },
+  male: { title: SEX_TITLE.male },
+  preferNotToSay: { title: SEX_TITLE.preferNotToSay },
 };
 
 export function SexQuestion(): ReactElement {
@@ -35,7 +36,7 @@ export function SexQuestion(): ReactElement {
     form,
     schema: sexStepFormSchema,
     toAnswers: ({ sex }) => ({ sex }),
-    toLabel: ({ sex }) => SEX_OPTION[sex].title,
+    toLabel: ({ sex }) => SEX_TITLE[sex],
   });
 
   return (

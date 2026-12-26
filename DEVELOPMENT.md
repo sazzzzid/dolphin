@@ -21,8 +21,8 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 | --- | --- | --- |
 | auth | in progress | Launch, sign in, sign up, email verification, password reset and a basic account page with sign out. Missing: "Sign out of all devices". |
 | gym | in progress | `/join-gym`: codes on the membership card, waiting, approved, rejected, cancelling and every error. **It talks to a mock** (`fetchers/joinRequest.mock.ts`, which lists the test codes). |
-| onboarding | in progress | All 13 questions of profile setup (`/profile-setup/[step]`), with the answers kept on the phone. Missing: "Check your details" and the plan. |
-| home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home is empty, the other tabs only have a title. The streak is always 0, the bell does nothing, and Check-in opens `/join-gym`. |
+| onboarding | in progress | All 13 questions of profile setup, "Check your details" and the plan (`/profile-setup/[step]`), with the answers kept on the phone. Missing: calories in the plan, and sending the answers. |
+| home | in progress | Header, footer and four tabs (`/home`, `/workouts`, `/progress`, `/shop`). Home shows the membership card, the other tabs only have a title. The streak is always 0 and the bell does nothing. Check-in shows the card on Home, or opens `/join-gym` without a gym. No QR code yet. |
 | workouts | planned | Folder and empty public barrel only. |
 | nutrition | planned | Folder and empty public barrel only. |
 | progress | planned | Folder and empty public barrel only. |
@@ -56,6 +56,9 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 
 ## Tech debt & known issues
 
+- After a restart the app opens the gym page again, also for someone who has finished profile setup. It needs the backend to say who has a gym and a profile.
+- With text at 200% on a small phone, the membership card slides over the clock when its page is scrolled.
+- Jest doesn't run Reanimated's worklets. Calling a normal function inside one only crashes on a phone, so new animations must be tried there.
 - The profile answers are JSON in SecureStore, although `security-auth.md` allows only tokens and keys there. They hold health details, and no other storage in the app is encrypted. Move them to the backend, or to an encrypted database.
 - `app.config.ts` does not set `android.allowBackup: false`, which `security-auth.md` asks for. It needs a new native build.
 - 59 empty `.gitkeep` files remain in planned features, although `architecture.md` says to have none.
@@ -82,6 +85,17 @@ Theme colors are semantic tokens (`primary`, `muted`, `destructive`, `background
 - ESLint must stay on version 9. `eslint-config-expo` 58 crashes on ESLint 10.
 
 ## Development log
+
+### 2026-12-26 — feat(onboarding): details, plan and the card on Home
+
+- **Type:** feat, refactor
+- **Summary:** Last part of the redesign. After the questions comes a list of all answers, where each line opens its question. "See my plan" folds the answers into the membership card, and the card then stays with the user on the plan and on Home.
+- **Areas:** `src/features/onboarding/**`, `src/features/gym/**`, `src/features/home/**`, `src/shared/hooks/useForgetEarlierPages.ts`, `src/features/auth/hooks/useLeaveAuthStep.ts` (uses that hook now, same behaviour)
+- **Architecture impact:** `CardPage`, `CardPlace` and three card hooks are public in the gym feature. Texts of answers are in one file, `answerTexts.ts`.
+- **Decisions & assumptions:** No calories and no QR code (user). Back on Home leaves the app, not back into the finished setup. A changed goal or weight asks for a new target when the old one no longer fits.
+- **Verification:** format, lint, types and tests ✅ (468) · Android emulator with a fake backend and production JavaScript, filmed: the whole journey with and without a gym, editing, tabs, Check-in, Back, light, Reduce Motion, 360×640 with text at 200% ✅ · vibration, iOS, a real phone and a screen reader ⚠️ not run
+- **Release impact:** JS only, on top of the native build of part 1.
+- **Follow-ups:** Calories, QR code, and the endpoints for joining and for the profile.
 
 ### 2026-12-26 — feat(onboarding): all 13 questions with their animations
 

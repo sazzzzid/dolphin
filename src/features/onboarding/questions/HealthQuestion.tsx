@@ -4,11 +4,11 @@ import { View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
 
+import { HEALTH_TITLE } from '../answerTexts';
 import { useProfileAnswers } from '../hooks/useProfileAnswers';
 import { useQuestionForm } from '../hooks/useQuestionForm';
 import {
   HEALTH_ANSWERS,
-  type HealthAnswer,
   healthStepFormSchema,
   type HealthStepFormValues,
 } from '../schemas/profileSetup.schema';
@@ -16,20 +16,6 @@ import { toggleHealth } from '../services/choices.service';
 import { ChoiceList } from '../components/ChoiceList';
 import { Note } from '../components/Note';
 import { QuestionPage } from '../components/QuestionPage';
-
-const HEALTH_TITLE: Record<HealthAnswer, string> = {
-  none: 'None',
-  knee: 'Knee',
-  lowerBack: 'Lower back',
-  shoulder: 'Shoulder',
-  neck: 'Neck',
-  heartCondition: 'Heart condition',
-  highBloodPressure: 'High blood pressure',
-  diabetes: 'Diabetes',
-  asthma: 'Asthma',
-  other: 'Other',
-  preferNotToSay: 'Prefer not to say',
-};
 
 /** These answers are sensitive. They must never reach a log, analytics or a notification. */
 export function HealthQuestion(): ReactElement {

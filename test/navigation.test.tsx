@@ -294,11 +294,13 @@ describe('joining a gym', () => {
       'profile_answers',
       JSON.stringify({ userId: ID, answers: { name: 'Maya Rao', goal: 'stayFit' } }),
     );
-    await renderRouter(ROUTES, { initialUrl: '/profile-setup/health' });
-    await fireEvent.press(await screen.findByRole('checkbox', { name: 'None' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await renderRouter(ROUTES, { initialUrl: '/profile-setup/plan' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Go to Home' }));
     await waitFor(() => expect(screen).toHavePathname('/home'));
     expect(screen.getByRole('header', { name: 'Hi, Maya' })).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Your membership card/)).toBeOnTheScreen();
+    // Back can't return into the finished setup.
+    await waitFor(() => expect(router.canGoBack()).toBe(false));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Account' }));
     await waitFor(() => expect(screen).toHavePathname('/account'));

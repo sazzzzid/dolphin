@@ -36,6 +36,8 @@ export const CELEBRATION_MS = {
 const SPIN_MS = 1000;
 const SHINE_MS = 900;
 const BURST_MS = 1070;
+/** For a light without a celebration. The card is in its place by then. */
+const SHINE_DELAY_MS = 500;
 
 export type CardPlace = { x: number; y: number; width: number };
 
@@ -67,12 +69,15 @@ export type CardMotion = {
   hasStamped: boolean;
   isCelebrating: boolean;
   moveTo: (place: CardPlace, scrolledBy: number) => void;
-  leave: () => void;
+  /** Waits a moment for the next page to call it, unless `isAtOnce`. */
+  leave: (isAtOnce: boolean) => void;
   /** Resolves when the card is gone. */
   flyAway: () => Promise<void>;
   shake: () => void;
   setFloating: (isFloating: boolean) => void;
   pulse: () => void;
+  /** Lets a light sweep over the card. */
+  shine: () => void;
   /** Returns a function that skips to the end. */
   celebrate: (onStamp: () => void) => () => void;
 };
@@ -122,8 +127,13 @@ export function useCardMotion(): CardMotion {
     isShown.current = true;
   };
 
-  const leave = () => {
+  const leave = (isAtOnce: boolean) => {
     clearTimeout(leaveTimer.current);
+    if (isAtOnce) {
+      isShown.current = false;
+      opacity.set(0);
+      return;
+    }
     leaveTimer.current = setTimeout(() => {
       isShown.current = false;
       opacity.set(withTiming(0, { duration: motion.fast }));
@@ -148,6 +158,13 @@ export function useCardMotion(): CardMotion {
     if (isMotionReduced) return;
     const half = { duration: PULSE_MS / 2 };
     pulse.set(withSequence(withTiming(1, half), withTiming(0, half)));
+  };
+
+  const shineOnce = () => {
+    if (isMotionReduced) return;
+    const sweep = { duration: SHINE_MS, easing: Easing.inOut(Easing.ease) };
+    shine.set(0);
+    shine.set(withDelay(SHINE_DELAY_MS, withTiming(1, sweep)));
   };
 
   const setFloating = (isFloating: boolean) => {
@@ -211,6 +228,7 @@ export function useCardMotion(): CardMotion {
     shake: shakeOnce,
     setFloating,
     pulse: pulseOnce,
+    shine: shineOnce,
     celebrate,
   };
 }

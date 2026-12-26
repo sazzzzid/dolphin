@@ -19,6 +19,27 @@ export const PROFILE_STEPS = [
 
 export type ProfileStep = (typeof PROFILE_STEPS)[number];
 
+/** What comes after the questions, with an address like theirs. */
+export const PROFILE_PAGES = [...PROFILE_STEPS, 'details', 'plan'] as const;
+
+export type ProfilePage = (typeof PROFILE_PAGES)[number];
+
+export const STEP_LABEL: Record<ProfileStep, string> = {
+  name: 'Name',
+  goal: 'Main goal',
+  'birth-date': 'Date of birth',
+  sex: 'Sex',
+  height: 'Height',
+  weight: 'Weight now',
+  target: 'Target weight',
+  experience: 'Experience',
+  'training-days': 'Training days',
+  'workout-length': 'Workout length',
+  activity: 'Daily activity',
+  interests: 'Interests',
+  health: 'Health',
+};
+
 /** The answer that shows that a question is done. */
 export const STEP_ANSWER: Record<ProfileStep, keyof ProfileAnswers> = {
   name: 'name',

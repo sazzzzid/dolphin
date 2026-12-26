@@ -6,6 +6,7 @@ import { renderQuestion } from './renderQuestion';
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), setParams: jest.fn() },
   useIsFocused: () => true,
+  useNavigationContainerRef: () => ({ getRootState: () => undefined }),
 }));
 
 const ERROR = 'You need to be at least 18 years old.';

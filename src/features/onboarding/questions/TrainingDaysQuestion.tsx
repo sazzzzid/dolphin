@@ -18,6 +18,7 @@ import {
   type TrainingDaysStepFormInput,
   type TrainingDaysStepFormValues,
 } from '../schemas/profileSetup.schema';
+import { toDays } from '../services/details.service';
 import { Barbell } from '../components/Barbell';
 import { Note } from '../components/Note';
 import { QuestionPage } from '../components/QuestionPage';
@@ -25,8 +26,6 @@ import { QuestionPage } from '../components/QuestionPage';
 const DAY_COUNTS = Array.from({ length: DAYS_PER_WEEK }, (_, index) => index + 1);
 /** Seven buttons share one row, so larger digits would not fit. */
 const MAX_FONT_SCALE = 1.3;
-
-const toDays = (count: number): string => `${count} ${count === 1 ? 'day' : 'days'}`;
 
 type DayButtonProps = { dayCount: number; isSelected: boolean; onPress: () => void };
 

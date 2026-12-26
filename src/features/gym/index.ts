@@ -1,5 +1,9 @@
+export { CardPage } from './components/CardPage';
 export { CardPlace } from './components/CardPlace';
 export { MembershipCardProvider } from './components/MembershipCardProvider';
-export { useCardPulse } from './hooks/useCardPulse';
+export { useCardEffects } from './hooks/useCardEffects';
+export { useCardLabel } from './hooks/useCardLabel';
+export { useCardWidth } from './hooks/useCardWidth';
 export { useGymRecordName } from './hooks/useGymRecordName';
+export { useIsGymMember } from './hooks/useIsGymMember';
 export { JoinGymScreen } from './screens/JoinGymScreen';

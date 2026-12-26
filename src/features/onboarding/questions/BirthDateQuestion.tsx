@@ -4,8 +4,6 @@ import { View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
 
-import { formatShortDate } from '@/shared/utils';
-
 import { QuestionPage } from '../components/QuestionPage';
 import { Wheel } from '../components/Wheel';
 import { WheelBand } from '../components/WheelBand';
@@ -24,6 +22,7 @@ import {
   fromPlainDate,
   withExistingDay,
 } from '../services/birthDate.service';
+import { formatBirthDate } from '../services/details.service';
 
 /** Always 31, so the wheel keeps its length. It turns back from a day the month doesn't have. */
 const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1));
@@ -60,10 +59,7 @@ export function BirthDateQuestion(): ReactElement {
     form,
     schema: birthDateStepFormSchema,
     toAnswers: ({ birthDate }) => ({ birthDate }),
-    toLabel: ({ birthDate }) => {
-      const answer = fromPlainDate(birthDate);
-      return formatShortDate(new Date(answer.year, answer.month - 1, answer.day));
-    },
+    toLabel: ({ birthDate }) => formatBirthDate(birthDate),
     // Takes what is in the band right now, also when a wheel still turns.
     beforeSubmit: () =>
       form.setValue('birthDate', { ...form.getValues('birthDate'), ...turningParts.current }),

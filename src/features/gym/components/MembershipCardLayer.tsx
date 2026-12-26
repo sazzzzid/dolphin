@@ -12,6 +12,10 @@ import { CardSparks } from './CardSparks';
 const FLIGHT_STEPS = [0, 0.3, 1];
 /** How strongly the card tilts in depth. A smaller number is stronger. */
 const PERSPECTIVE = 1100;
+/** How much a pulse adds. The large card already fills the width of the screen. */
+const SMALL_PULSE = 0.35;
+const LARGE_PULSE = 0.04;
+const SMALL_UNTIL_SCALE = 0.5;
 
 /**
  * Draws the card over the pages, at the place that the open page keeps free (`CardPage`). It is only
@@ -44,7 +48,9 @@ export function MembershipCardLayer(): ReactElement {
       transform: [
         { perspective: PERSPECTIVE },
         { translateX: shake.get() },
-        { scale: 1 + 0.35 * pulse.get() },
+        {
+          scale: 1 + (scale.get() < SMALL_UNTIL_SCALE ? SMALL_PULSE : LARGE_PULSE) * pulse.get(),
+        },
         { translateY: 7 * thud.get() - 9 * float.get() },
         { rotateX: `${7 * float.get() - 6 * thud.get()}deg` },
         { rotateY: `${turn}deg` },
